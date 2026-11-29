@@ -81,3 +81,268 @@ input:-webkit-autofill:focus {
     color: ButtonText;
   }
 }
+
+/*
+ * Motion. Everything here animates only transform and opacity, so it runs on
+ * the compositor and causes no layout shift. All of it is off for visitors who
+ * ask for reduced motion: they see the finished, static state.
+ */
+@keyframes trace-bar {
+  0% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  16%,
+  78% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  90%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+@keyframes harness-flow {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(400%);
+  }
+}
+
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.trace-bar {
+  transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .trace-bar {
+    animation: trace-bar 7s cubic-bezier(0.22, 1, 0.36, 1) infinite both;
+    animation-delay: var(--trace-delay, 0s);
+  }
+
+  .harness-flow {
+    animation: harness-flow 4.5s linear infinite;
+  }
+
+  /* Fades sections in as they scroll into view. Browsers without scroll-driven
+     animations skip this and show the section as normal. */
+  @supports (animation-timeline: view()) {
+    .reveal-on-scroll {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .harness-flow {
+    display: none;
+  }
+}
+
+/*
+ * Looping motion inside <AnimateInView>. Each element sets its own delay with
+ * --d; the wrapper adds --anim-base to stagger cards. "armed" holds the start
+ * frame until the wrapper scrolls into view, so nothing is hidden without JS.
+ */
+@keyframes a-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes a-fade-left {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+}
+
+@keyframes a-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes a-grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes a-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes a-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes a-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes a-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  80%,
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+/* Agent steps take turns lighting up, like a run in progress. */
+@keyframes a-step {
+  0%,
+  36%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(243, 108, 6, 0);
+  }
+  6%,
+  28% {
+    box-shadow: 0 0 0 1px rgba(243, 108, 6, 0.55);
+  }
+}
+
+.a-grow-x {
+  transform-origin: left center;
+}
+
+.a-grow-y {
+  transform-origin: top center;
+}
+
+.a-draw {
+  stroke-dasharray: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Off screen: freeze whatever is mid-animation, including the ambient loops. */
+  [data-anim][data-paused] * {
+    animation-play-state: paused !important;
+  }
+
+  /* Loop: <AnimateInView> fades its contents out, then replays the build. */
+  [data-anim] > * {
+    transition: opacity 0.45s ease;
+  }
+
+  [data-anim='out'] > * {
+    opacity: 0;
+  }
+
+  [data-anim='armed'] :is(.a-fade-up, .a-fade-left, .a-pop, .a-fade, .a-step) {
+    opacity: 0;
+  }
+
+  [data-anim='armed'] .a-grow-x {
+    transform: scaleX(0);
+  }
+
+  [data-anim='armed'] .a-grow-y {
+    transform: scaleY(0);
+  }
+
+  [data-anim='armed'] .a-draw {
+    stroke-dashoffset: 1;
+  }
+
+  [data-anim='play'] :is(.a-fade-up, .a-fade-left, .a-grow-x, .a-grow-y, .a-pop, .a-draw, .a-fade) {
+    animation-duration: 0.55s;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    animation-fill-mode: both;
+    animation-delay: calc(var(--anim-base, 0ms) + var(--d, 0ms));
+  }
+
+  [data-anim='play'] .a-fade-up {
+    animation-name: a-fade-up;
+  }
+
+  [data-anim='play'] .a-fade-left {
+    animation-name: a-fade-left;
+  }
+
+  [data-anim='play'] .a-grow-x {
+    animation-name: a-grow-x;
+    animation-duration: 0.9s;
+  }
+
+  [data-anim='play'] .a-grow-y {
+    animation-name: a-grow-y;
+  }
+
+  [data-anim='play'] .a-pop {
+    animation-name: a-pop;
+    animation-duration: 0.45s;
+  }
+
+  [data-anim='play'] .a-draw {
+    animation-name: a-draw;
+    animation-duration: 1.4s;
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  [data-anim='play'] .a-fade {
+    animation-name: a-fade;
+    animation-duration: 0.8s;
+  }
+
+  /* Ambient loops, after the entrance. */
+  [data-anim='play'] .a-ping {
+    animation: a-ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+    animation-delay: calc(var(--anim-base, 0ms) + var(--d, 0ms));
+  }
+
+  [data-anim='play'] .a-step {
+    animation:
+      a-fade-left 0.55s cubic-bezier(0.22, 1, 0.36, 1) both,
+      a-step 3.6s ease-in-out infinite;
+    animation-delay:
+      calc(var(--anim-base, 0ms) + var(--d, 0ms)),
+      calc(var(--anim-base, 0ms) + var(--d-loop, 0ms));
+  }
+}
+
+/*
+ * Skip rendering of below-the-fold blocks until they near the viewport.
+ * Pair with an inline contain-intrinsic-size so skipped blocks keep their
+ * height. Browsers without support render normally.
+ */
+.cv-auto {
+  content-visibility: auto;
+}
+
+/* Hero loops stop while the hero is scrolled out of view. */
+[data-offscreen] :is(.trace-bar, .harness-flow) {
+  animation-play-state: paused;
+}

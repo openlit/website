@@ -114,14 +114,16 @@ export default async function ShortWatchPage({ params }: PageProps) {
     watchPageUrl: watchUrl,
   })
 
+  // Start the feed at this short, in the HTML as well as on screen, so it is
+  // the first and main video on its own watch page. Google does not index a
+  // video as a watch-page video when other videos come before it.
+  const index = catalog.shorts.findIndex((item) => item.id === video.id)
+  const ordered = [...catalog.shorts.slice(index), ...catalog.shorts.slice(0, index)]
+
   return (
     <div className="w-full">
       <JsonLd data={createJsonLdGraph([pageSchema, videoSchema])} />
-      <ShortsFeed
-        shorts={catalog.shorts}
-        initialId={video.id}
-        channelUrl={getYoutubeChannelUrl()}
-      />
+      <ShortsFeed shorts={ordered} initialId={video.id} channelUrl={getYoutubeChannelUrl()} />
     </div>
   )
 }

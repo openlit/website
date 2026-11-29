@@ -4,12 +4,27 @@ import { Dialog, DialogContent, DialogTrigger } from '../ui/dialog'
 import { HERO_LEAD } from 'constants/hero'
 import { MarkedWord } from '@/components/common/marker-underline'
 import { HarnessCanvas, useHarnessSelection } from './harness-canvas'
+import { useEffect, useRef } from 'react'
 
 export default function Hero() {
   const { activeLabel, toggle, setActiveLabel } = useHarnessSelection(null)
+  const rootRef = useRef<HTMLDivElement>(null)
+
+  // Pause the hero's looping CSS animations once it scrolls out of view, so
+  // they stop costing frames while the visitor reads the rest of the page.
+  useEffect(() => {
+    const node = rootRef.current
+    if (!node || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) delete node.dataset.offscreen
+      else node.dataset.offscreen = ''
+    })
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [])
 
   return (
-    <div className="relative w-full bg-white dark:bg-stone-950">
+    <div ref={rootRef} className="relative w-full bg-white dark:bg-stone-950">
       <section className="relative mx-auto flex w-full max-w-6xl flex-col items-center px-4 pb-10 pt-10 md:pt-14">
         <div className="relative z-10 mx-auto max-w-4xl text-center">
           <h1 className="text-balance text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl lg:text-7xl">

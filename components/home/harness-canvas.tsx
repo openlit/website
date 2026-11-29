@@ -1,6 +1,9 @@
 'use client'
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { RIVE_ASSETS } from 'constants/rive'
+import { RiveAnimation } from '@/components/common/rive-animation'
+import { TraceWaterfall } from './trace-waterfall'
 
 export type HarnessStage = {
   label: string
@@ -126,11 +129,18 @@ function ZoneVideo({ src, label }: { src: string; label: string }) {
       })
     }
 
-    const onMeta = () => {
-      fit()
-      video.currentTime = 0
+    // Respect reduced motion: show the first frame with controls instead of
+    // autoplaying the loop.
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    video.controls = reduceMotion
+    if (reduceMotion) {
+      video.preload = 'metadata'
+    } else {
+      // play() also starts the download, which preload="none" holds back.
       void video.play().catch(() => {})
     }
+
+    const onMeta = () => fit()
 
     video.addEventListener('loadedmetadata', onMeta)
     if (video.readyState >= 1) onMeta()
@@ -158,7 +168,6 @@ function ZoneVideo({ src, label }: { src: string; label: string }) {
           ref={ref}
           key={src}
           src={src}
-          autoPlay
           muted
           loop
           playsInline
@@ -188,6 +197,20 @@ export function BrowserChrome({
       </div>
       {children}
     </div>
+  )
+}
+
+const IDLE_CAPTION = 'Select a stage to preview'
+
+/** Idle state: the Rive harness loop when its file exists, else a CSS trace. */
+function HarnessIdle() {
+  return (
+    <RiveAnimation
+      asset={RIVE_ASSETS.harnessLoop}
+      label="An agent run traced by OpenLIT: LLM calls, a tool call, and an evaluation"
+      className="h-full w-full"
+      fallback={<TraceWaterfall caption={IDLE_CAPTION} />}
+    />
   )
 }
 
@@ -244,8 +267,8 @@ function MobileHarness({
             ) : null}
           </div>
         ) : (
-          <div className="flex min-h-[12rem] items-center justify-center px-4">
-            <p className="text-center text-xs text-stone-400">Select a stage to preview</p>
+          <div className="min-h-[12rem]">
+            <HarnessIdle />
           </div>
         )}
       </div>
@@ -290,8 +313,10 @@ function DesktopHarness({
 
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-[20%] h-8 -translate-y-1/2 bg-[#F36C06]/30 sm:h-10"
-      />
+        className="pointer-events-none absolute inset-x-0 top-[20%] h-8 -translate-y-1/2 overflow-hidden bg-[#F36C06]/30 sm:h-10"
+      >
+        <span className="harness-flow absolute inset-y-0 left-0 w-1/4 bg-gradient-to-r from-transparent via-white/60 to-transparent dark:via-amber-200/30" />
+      </div>
 
       <div
         data-harness-keep
@@ -328,8 +353,8 @@ function DesktopHarness({
             ) : null}
           </div>
         ) : (
-          <div className="flex h-full items-center justify-center rounded-sm border border-dashed border-stone-300/70 dark:border-stone-600/60">
-            <p className="pointer-events-none text-xs text-stone-400">Select a stage to preview</p>
+          <div className="h-full rounded-sm border border-dashed border-stone-300/70 dark:border-stone-600/60">
+            <HarnessIdle />
           </div>
         )}
       </div>

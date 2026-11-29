@@ -29,7 +29,9 @@ export default function SidebarBrand() {
           className="size-9 shrink-0 object-contain"
           src="/static/images/logo.png"
           alt="OpenLIT logo"
-          priority
+          // Above the fold, so not lazy, but never the LCP element: leave high
+          // priority (and the preload that comes with it) to the page's main image.
+          loading="eager"
           width={36}
           height={36}
         />

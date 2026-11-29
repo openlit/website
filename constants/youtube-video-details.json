@@ -1,0 +1,182 @@
+{
+  "_XY28a192Io": {
+    "publishedAt": "2025-07-14T11:13:20-07:00",
+    "description": "Use the Statistics Widget in OpenLIT to display key metrics at a glance with ClickHouse-backed queries and dynamic parameter bindings. Perfect for tracking real-time KPIs like active users, total revenue, or system uptime—all front and center.\n\n📌 What you’ll learn:\n\nAdding a Statistics widget\n\nFormatting values (e.g., %, currency, decimals)\n\nUsing dynamic bindings in your query\n\nUse cases for KPI dashboards across teams\n💻 Check out the project on GitHub → https://github.com/openlit/openlit\n\n#OpenLIT #StatsWidget #KPITracking #ClickHouse #RealTimeAnalytics #CustomDashboards",
+    "duration": "PT54S"
+  },
+  "3fxqgg3HsjU": {
+    "publishedAt": "2026-09-22T12:10:32-07:00",
+    "description": "GitHub: https://github.com/openlit/openlit\nDocs: https://docs.openlit.io\nSite: https://openlit.io\n\nPrompts still hardcoded in the repo? OpenLIT Prompt Hub versions and deploys prompts without a code deploy — linked to traces and evals.\n\n#Shorts #OpenLIT #PromptEngineering #PromptManagement #LLMOps #OpenSource #AIEngineering",
+    "duration": "PT25S"
+  },
+  "3kIfid-jwIA": {
+    "publishedAt": "2026-09-22T12:10:44-07:00",
+    "description": "GitHub: https://github.com/openlit/openlit\nDocs: https://docs.openlit.io\nSite: https://openlit.io\n\nTired of proprietary LLM telemetry? OpenLIT is open-source AI engineering for LLM observability, evals, prompts, and cost — built on OpenTelemetry. Self-host free under Apache 2.0.\n\n#Shorts #OpenLIT #LLMObservability #OpenTelemetry #OpenSource #AIObservability #DevTools #LLM",
+    "duration": "PT34S"
+  },
+  "4ciEi2LcVNk": {
+    "publishedAt": "2025-07-14T11:12:43-07:00",
+    "description": "Learn how to add and customize the Area Chart Widget in OpenLIT to visualize trends and patterns over time with dynamic bindings using time limit parameters in direct ClickHouse queries. Area charts are great for tracking metrics like traffic, revenue, or usage that evolve over time.\n\n📌 What you’ll learn:\n\nAdding an Area Chart widget to a dashboard\n\nConfiguring data sources from ClickHouse\n\nStyling options: colors\n\nUse cases for area charts in product and business dashboards\n\n💻 Check out the project on GitHub → https://github.com/openlit/openlit\n\n#OpenLIT #AreaChart #DataVisualization #TimeSeries #CustomDashboards #ClickHouseDashboard",
+    "duration": "PT1M1S"
+  },
+  "6dDEnDPbp14": {
+    "publishedAt": "2026-09-22T12:10:36-07:00",
+    "description": "GitHub: https://github.com/openlit/openlit\nDocs: https://docs.openlit.io\nSite: https://openlit.io\n\nPicking a model from a blog benchmark? OpenGround compares LLMs on your prompts — latency, cost, and quality — before you ship.\n\n#Shorts #OpenLIT #ModelComparison #LLM #AIEngineering #OpenSource #DevTools",
+    "duration": "PT19S"
+  },
+  "7CGZmTTC3v4": {
+    "publishedAt": "2026-09-25T09:40:31-07:00",
+    "description": "Docs: https://docs.openlit.io/latest/openlit/connectors/overview\nGitHub: https://github.com/openlit/openlit\nDocs: https://docs.openlit.io\nSite: https://openlit.io\n\nYour traces, agent memory, and repos all live in different tools. OpenLIT Connectors plug into them from one place (Configuration → Connectors), scoped to your project and environment.\n\n• Data sources: keep ClickHouse, Grafana Tempo, Loki, Prometheus, or Jaeger, and route traces, logs, and metrics independently.\n• Memory: connect Claude, Mem0, or Zep to browse and search what your agents remember (capabilities vary by vendor).\n• Scanners: Trustabl scans GitHub repos for agent SDK, MCP, and policy findings.\n\nWhich connector should we add next? Tell me in the comments.\n\n#Shorts #OpenLIT #OpenTelemetry #Observability #AIAgents #Mem0 #Grafana #MCP",
+    "duration": "PT24S"
+  },
+  "7Y94KEZI2hM": {
+    "publishedAt": "2025-07-14T11:12:49-07:00",
+    "description": "Learn how to use the Bar Chart Widget in OpenLIT to compare categorical data with ease. Use dynamic filters and bind values to parameters directly in your ClickHouse query for real-time insights. Bar charts are perfect for breakdowns like usage by region, errors by type, or revenue by plan.\n\n📌 What you’ll learn:\n\nAdding a Bar Chart widget to a dashboard\n\nQuerying grouped data using ClickHouse\n\nCustom styling: colors\n\nReal-world use cases in business and product dashboards\n💻 Check out the project on GitHub → https://github.com/openlit/openlit\n\n#OpenLIT #BarChart #CustomDashboards #DataBreakdown #ClickHouse #DashboardVisualization",
+    "duration": "PT55S"
+  },
+  "9E90kUOnQBY": {
+    "publishedAt": "2026-10-13T23:23:33-07:00",
+    "description": "OpenLIT Enterprise is open source LLM observability on OpenTelemetry, plus RBAC, audit logs, per-feature API keys and alerts to Slack, PagerDuty and Datadog.\n\nBook a call with the founder: https://cal.com/aman.openlit/30min\nGitHub: https://github.com/openlit/openlit\nEnterprise docs: https://docs.openlit.io/latest/openlit/enterprise\nSite: https://openlit.io\n\nSomeone changed a member's role on Tuesday at 5:48 PM. Who did it? The audit log knows: every privileged change is recorded, and nobody can edit or delete entries.\n\nOpenLIT Enterprise is the same Apache 2.0 OpenLIT, plus organisation-wide governance, compliance and alerting, unlocked per organisation with a signed license.\n\nWhat Enterprise adds:\n- Role-based access control (RBAC): custom role groups and direct user permissions\n- Per-feature API key access: restrict each key to only the features it needs\n- Audit logs: who did what, to which resource, and when\n- Alerts to Slack, email, webhook, Discord, PagerDuty, Opsgenie and Datadog the moment an API key, a Vault secret or someone's access changes\n- Datadog and New Relic data sources: read their traces, logs and metrics inside OpenLIT\n- GPUs page: fleet health, workloads, kernels, errors and cost\n\nThe community edition stays free and Apache 2.0. Want Enterprise? Book a call with the founder: https://cal.com/aman.openlit/30min\n\nChapters\n0:00 Who changed this role at 5:48 PM?\n0:07 Same OpenLIT, plus governance\n0:14 Audit logs\n0:24 Role-based access control\n0:30 Restrict an API key per feature\n0:36 Alerts to Slack, PagerDuty and more\n0:44 Datadog and New Relic\n0:49 GPU fleet health and cost\n0:52 Community vs Enterprise\n0:55 Book a call with the founder, star on GitHub\n1:00 One question for you\n\nEvery screen in this video is a real screenshot of the OpenLIT Enterprise build (v2.1.1), taken from the enterprise docs. Test and user emails are blurred. The 3D pillar transition is stylized.\n\nMusic: Happy Beats & Business Moves Vol. 12 by Sascha Ende, ende.app, CC BY 4.0.\nSound effects by Kenney, CC0.\n\n#OpenLIT #LLMObservability #OpenTelemetry #AuditLogs #RBAC\n\nWho changed what in your AI stack last week? Could you prove it? Tell us in the comments.\n\n#Shorts",
+    "duration": "PT1M5S"
+  },
+  "anzveuLgB7E": {
+    "publishedAt": "2026-09-25T15:38:08-07:00",
+    "description": "Traces docs: https://docs.openlit.io/latest/openlit/observability/telemetry/traces\nGitHub: https://github.com/openlit/openlit\nDocs: https://docs.openlit.io\nSite: https://openlit.io\n\nYour AI agent said \"done.\" It did nothing. No error, no crash, and your logs say 200 OK.\n\nAgents fail silently: a wrong tool call, a loop, a lost context. To debug them, trace every step. Find the exact span where the run went wrong, then check tokens and cost. A loop shows up as a spike.\n\nOpenLIT traces LLM calls and agent/tool steps, and shows tokens and cost for each trace. It's open source, built on OpenTelemetry, and setup is one line: openlit.init().\n\nWhat's the weirdest way your agent failed? Tell me in the comments 👇\n\n#Shorts #AIAgents #OpenLIT #OpenTelemetry #LLMObservability #Debugging #AIEngineering #OpenSource",
+    "duration": "PT22S"
+  },
+  "AR_xpMX7a7c": {
+    "publishedAt": "2026-11-21T20:59:25-08:00",
+    "description": "AI copilots are coming to satellite mission ops. But when an agent suggests a fix at 3 AM, can you see which manual it read, which tool it called, and why?\n\nThis illustrative scenario shows how OpenLIT helps space and aerospace teams:\n- OpenTelemetry tracing for every LLM call, tool call and agent step\n- Evals that score real traces, plus guardrails against prompt injection\n- LLM cost tracking and GPU monitoring\n- Open source and self-hosted, so sensitive data stays on your own servers\n\nDocs: https://docs.openlit.io\n\nWhat would you let an AI agent do in mission ops?\n\n#Shorts #AIagents #LLMObservability #OpenTelemetry #SpaceTech",
+    "duration": "PT51S"
+  },
+  "bHwVbJIA6_s": {
+    "publishedAt": "2025-07-14T11:12:30-07:00",
+    "description": "In this video, learn how to organize your dashboards effortlessly using drag and drop on OpenLIT. Whether you're rearranging folders, boards, or individual dashboards, OpenLIT makes it simple to keep your workspace clean and intuitive.\n\n🖱️ What you'll learn:\n\nHow to drag and drop dashboards into folders and boards\n\nReordering dashboards for better accessibility\n\nOrganizing nested structures with ease\n\nBest practices for maintaining a scalable dashboard layout\n\nPerfect for teams juggling multiple dashboards or anyone looking to streamline their workflow.\n\n💻 Check out the project on GitHub → https://github.com/openlit/openlit\n🧠 Watch the full dashboard series and level up your OpenLIT skills!\n\n#OpenLIT #DragAndDrop #DashboardOrganization #CustomDashboards #ClickHouse #ProductAnalytics #DashboardManagement #OpenLITTutorial",
+    "duration": "PT16S"
+  },
+  "Bq0d8vFvDX8": {
+    "publishedAt": "2025-07-14T11:12:21-07:00",
+    "description": "In this tutorial, we’ll walk you through how to create your first custom dashboard on OpenLIT. Dashboards are at the heart of OpenLIT, allowing you to visualize real-time data from ClickHouse and build insightful analytics tools with ease.\n\n🔧 In this video, you’ll learn:\n\nHow to create a new dashboard in OpenLIT\n\nWhether you're tracking product metrics, internal tools, or user analytics—OpenLIT dashboards are flexible, fast, and fully customizable.\n\n💻 Check out the project on GitHub → https://github.com/openlit/openlit\n\n#OpenLIT #CreateDashboard #CustomDashboards #DataVisualization #ClickHouseDashboard #OpenLITTutorial #ProductAnalytics #DashboardBuilder",
+    "duration": "PT33S"
+  },
+  "bWg1FTj5-Hw": {
+    "publishedAt": "2025-07-14T11:12:13-07:00",
+    "description": "In this quick tutorial, learn how to create your first folder in OpenLIT to organize your dashboards efficiently. Folders help you structure your workspace, group related dashboards, and manage access with ease.\n\n🔍 What you'll learn:\n\nHow to create a new folder in OpenLIT\n\nUsing folders to manage main dashboards and shared views\n\nWhether you're just getting started or managing dozens of dashboards, mastering folders will keep your OpenLIT workspace clean and efficient.\n\n💻 Check out the project on GitHub → https://github.com/openlit/openlit\n\n#OpenLIT #DashboardFolders #CustomDashboards #DataVisualization #OpenLITTutorial #ClickHouse #OrganizeDashboards",
+    "duration": "PT28S"
+  },
+  "d3fSqWwXupk": {
+    "publishedAt": "2026-09-29T11:49:06-07:00",
+    "description": "Instrument once. Send your telemetry anywhere. That is OpenTelemetry, and OpenLIT is built natively on it.\n\nDocs: https://docs.openlit.io\n\nOpenTelemetry is the open, vendor-neutral CNCF standard for traces, metrics, and logs. Add one line, openlit.init(), and OpenLIT auto-instruments your LLMs, vector databases, agent frameworks, and GPUs, following the OpenTelemetry GenAI semantic conventions. Send the data to OpenLIT or to any OpenTelemetry backend, like Grafana or Jaeger. No vendor lock-in. Open source and self-hosted.\n\nGitHub: https://github.com/openlit/openlit\nSite: https://openlit.io\nWatch the full video: https://www.youtube.com/watch?v=foYnZK_ORDs\n\nCode and span cards in the video are illustrative. Screenshots come from docs.openlit.io.\n\n#OpenTelemetry #LLMObservability #OpenLIT #OpenSource\n\n#Shorts",
+    "duration": "PT48S"
+  },
+  "DcOzfkusbcU": {
+    "publishedAt": "2026-11-25T22:04:59-08:00",
+    "description": "Your customers are already chatting with AI agents on WhatsApp, Messenger, and Instagram. Marketing agents draft campaigns, publish posts, and send email on their own. But one confident hallucination or one retry loop, and you find out from an angry customer, or your invoice.\n\nOpenLIT gives your agents eyes:\n- Trace every agent run with OpenTelemetry: every message, tool call, and model response\n- See tokens, latency, and cost per reply, per model, per request\n- Score live answers with LLM-as-a-judge evals, plus guardrails for prompt injection and off-topic chats\n- Version prompts in Prompt Hub, roll back in a click, keep API keys in Vault\n\nOpen source and OpenTelemetry native. One line of setup instruments your LLMs and agent frameworks.\n\nGitHub: https://github.com/openlit/openlit\nDocs: https://docs.openlit.io\n\nBuilding a WhatsApp, Messenger, or marketing agent? What would you trace first?\n\n#Shorts #AIAgents #LLM #Observability #OpenTelemetry #OpenSource",
+    "duration": "PT1M19S"
+  },
+  "fJNom9ULRIs": {
+    "publishedAt": "2025-07-14T11:12:38-07:00",
+    "description": "Want to land directly on your most important dashboard every time you log in? In this video, learn how to set any dashboard as your main (home) board on OpenLIT. This helps streamline your workflow and ensures your key insights are always front and center.\n\n🏠 What you'll learn:\n\nHow to mark a dashboard as the main/home board\n\nWhat happens when a dashboard is set as main\n\nUse cases for setting team-specific or project-specific home dashboards\n\nTips for switching or resetting your main dashboard\n\nThis feature is perfect for teams who need quick access to critical KPIs, live metrics, or central dashboards.\n\n💻 Check out the project on GitHub → https://github.com/openlit/openlit\n\n#OpenLIT #MainDashboard #HomeBoard #DashboardTips #ClickHouse #OpenLITTutorial #CustomDashboards #DataVisualization",
+    "duration": "PT21S"
+  },
+  "foYnZK_ORDs": {
+    "publishedAt": "2026-09-29T09:15:28-07:00",
+    "description": "What is OpenTelemetry, and how does OpenLIT use it for LLM observability? Docs: https://docs.openlit.io\n\nGitHub: https://github.com/openlit/openlit\nSite: https://openlit.io\nOTLP receiver docs: https://docs.openlit.io/latest/openlit/otlp-receiver\n\nOpenTelemetry (OTel) is the open, vendor-neutral CNCF standard for traces, metrics, and logs. It gives you one protocol (OTLP), language SDKs, and the OpenTelemetry Collector, so you can instrument once and send your telemetry anywhere.\n\nOpenLIT is built natively on OpenTelemetry. Add one line, openlit.init(), and it auto-instruments your LLMs, vector databases, AI agent frameworks, and GPUs. Every span follows the OpenTelemetry GenAI semantic conventions, so your LLM monitoring data works in OpenLIT or any OTel backend like Grafana or Jaeger. No vendor lock-in.\n\nThe OpenLIT platform also includes a built-in OTLP receiver (gRPC 4317, HTTP 4318), so any OpenTelemetry source can send straight to it. Open source and self-hosted.\n\nChapters:\n0:00 What is OpenTelemetry\n0:14 OpenLIT: one-line auto-instrumentation\n0:27 Export anywhere + built-in OTLP receiver\n\n#OpenTelemetry #LLMObservability #OpenLIT #GenAI",
+    "duration": "PT48S"
+  },
+  "J9TFEWmVczI": {
+    "publishedAt": "2025-07-14T11:13:05-07:00",
+    "description": "Learn how to add powerful filters and dynamic bindings in OpenLIT to make your dashboards fully interactive. Bind parameters like date range to ClickHouse queries and watch your data respond in real time.\n\n✅ What you'll learn:\n\nHow to add and configure filters in dashboards\n\nUsing dynamic bindings like {{start}}, {{end}}\n\nWriting parameterized ClickHouse queries\n\nBest practices for interactive and reusable dashboards\n\n🧠 Perfect for teams building flexible, filterable analytics views.\n💻 Check out the project on GitHub → https://github.com/openlit/openlit\n\n#OpenLIT #ClickHouse #DashboardFilters #DynamicQueries #OpenSourceAnalytics #CustomDashboards",
+    "duration": "PT1M49S"
+  },
+  "JZOdqALOawg": {
+    "publishedAt": "2026-06-08T00:16:18-07:00",
+    "description": "In this video, we walk through the OpenLIT platform and demonstrate how AI teams can monitor, evaluate, and optimize production AI systems from a single platform.\n\nOpenLIT is an open-source AI Engineering platform that helps developers and enterprises gain visibility into LLMs, AI agents, vector databases, GPUs, and AI infrastructure using OpenTelemetry.\n\n### Features Covered\n\n🔹 LLM Observability & Tracing\n🔹 AI Agent Monitoring\n🔹 Prompt Management & Versioning\n🔹 AI Evaluations & Quality Monitoring\n🔹 Cost & Token Tracking\n🔹 Exception Monitoring\n🔹 GPU Monitoring\n🔹 Vector Database Observability\n🔹 Custom Dashboards & Analytics\n🔹 OpenTelemetry-Native Instrumentation\n\nWhether you're building AI agents, copilots, RAG applications, chatbots, or enterprise AI workflows, OpenLIT provides the visibility and operational insights needed to improve reliability, performance, and cost efficiency.\n\n🌐 OpenLIT: [https://openlit.io](https://openlit.io)\n📖 Documentation: [https://docs.openlit.io](https://docs.openlit.io)\n⭐ GitHub: [https://github.com/openlit/openlit](https://github.com/openlit/openlit)\n\n### OpenLIT's Vision\n\nAI systems require more than monitoring.\n\nOpenLIT brings together:\n• Observability\n• Evaluations\n• Optimization\n• Governance\n\nto create a complete AI reliability platform.\n\nMonitor → Evaluate → Analyze → Optimize → Govern\n\nIf you found this video useful, please like, subscribe, and star the GitHub repository to support the project.\n\n#OpenLIT #LLMOps #AIObservability #OpenTelemetry #AIAgents #LLMMonitoring #GenerativeAI #RAG #LangChain #MLOps #AIEngineering #OpenSource #DeveloperTools #ArtificialIntelligence #AIInfrastructure",
+    "duration": "PT4M45S"
+  },
+  "LYpnEUMH9b0": {
+    "publishedAt": "2026-09-22T12:10:30-07:00",
+    "description": "GitHub: https://github.com/openlit/openlit\nDocs: https://docs.openlit.io\nSite: https://openlit.io\n\nShipped a prompt change and quality dropped? OpenLIT runs LLM evaluation on the same production traces — online scoring and CI.\n\n#Shorts #OpenLIT #LLMEvaluation #LLMasaJudge #AIQuality #OpenSource #DevTools",
+    "duration": "PT30S"
+  },
+  "mrPcqDKiMyw": {
+    "publishedAt": "2026-11-20T09:13:52-08:00",
+    "description": "Your AI agent loops, burns through tokens, hits the quota, and then tells a customer something that was never true. Nobody saw it happen.\n\nAn AI agent is a model plus a harness: the tools, context, prompts, memory and guardrails around it. When an agent misbehaves, the harness is usually the culprit. OpenLIT is the open source agent harness engineering platform: trace it, evaluate it, fix it, verify it.\n\nIn this video:\n0:00 The crime scene: a looping agent, a 429 quota error, a wrong answer\n0:14 What developers keep posting about\n0:22 Enter the detective\n0:29 Observe the harness: docker compose up -d, pip install openlit, openlit.init()\n0:40 Clue 1: the loop (1.9M tokens for one task)\n0:48 Clue 2: generation issues on the trace (truncated, filtered, model swapped)\n0:55 Clue 3: cost spike and token usage spike alerts\n1:03 Case closed: harness fixed, same task 79% cheaper\n\nThe before and after numbers are two real Claude Code runs of the same task, measured in OpenLIT. The harness fixes were project context, model routing, and a scoped prompt. The opening terminal scene is a reconstruction.\n\nGet started: https://github.com/openlit/openlit\nDocs: https://docs.openlit.io\nWebsite: https://openlit.io\n\nWhat is your agent hiding?\n\n#Shorts #AIAgents #AgentHarness #OpenTelemetry #OpenSource",
+    "duration": "PT1M24S"
+  },
+  "mSOuJxW8cHs": {
+    "publishedAt": "2026-09-17T21:08:02-07:00",
+    "description": "Learn how OpenLit helps improve AI agents, reduce costs, enhance security, and optimize tool calls through a complete support desk demo.",
+    "duration": "PT4M46S"
+  },
+  "O8vrdaGb8bw": {
+    "publishedAt": "2025-07-14T11:12:54-07:00",
+    "description": "Learn how to use the Line Chart Widget in OpenLIT to track real-time trends with time-based dynamic bindings. Pull and visualize data directly from ClickHouse with precision. Line charts are ideal for monitoring metrics like performance, latency, or user activity over time.\n\n📌 What you’ll learn:\n\nAdding Line Chart widgets to dashboards\n\nDynamic time filters in ClickHouse queries\n\nCustomizing multiple data series\n\nUse cases for system metrics, app events, and more\n💻 Check out the project on GitHub → https://github.com/openlit/openlit\n\n#OpenLIT #LineChart #TimeSeriesData #ClickHouseDashboard #RealTimeMonitoring #CustomDashboards",
+    "duration": "PT1M14S"
+  },
+  "PsBBCKXlwsI": {
+    "publishedAt": "2025-07-14T11:13:27-07:00",
+    "description": "Use the Table Widget in OpenLIT to show raw or structured tabular data from ClickHouse with sorting, pagination, and dynamic filters. Ideal for dashboards that require detailed visibility into logs, user activity, or records.\n\n📌 What you’ll learn:\n\nAdding a Table widget to your dashboard\n\nSorting and styling table columns\n\nUse cases like error logs, event tracking, and audits\n💻 Check out the project on GitHub → https://github.com/openlit/openlit\n\n#OpenLIT #TableWidget #DataTables #ClickHouse #LogViewer #DashboardDetailView",
+    "duration": "PT1M2S"
+  },
+  "psv5Ju5iwjI": {
+    "publishedAt": "2026-09-25T09:40:10-07:00",
+    "description": "Docs: https://docs.openlit.io/latest/openlit/coding-agents/overview\nGitHub: https://github.com/openlit/openlit\nDocs: https://docs.openlit.io\nSite: https://openlit.io\n\nYour coding agent just ran for 40 minutes. What did it actually do? OpenLIT traces Claude Code, Cursor, and Codex with one command (openlit coding install --vendor=all): no SDK, no code changes. Every session lands in the Coding Agents tab with tokens, cost, tool calls, code changed, acceptance %, commits, and pull requests. Self-hosted, built on OpenTelemetry.\n\nWhich coding agent do you use? Tell me in the comments.\n\n#Shorts #ClaudeCode #Cursor #Codex #CodingAgents #OpenLIT #OpenTelemetry #AIAgents",
+    "duration": "PT24S"
+  },
+  "SIQCU8eU5IQ": {
+    "publishedAt": "2025-07-14T11:12:34-07:00",
+    "description": "In this quick OpenLIT tutorial, learn how to pin dashboards so you can access your most important dashboards faster. Pinned dashboards appear at the top of your dashboard list, making it easier to manage frequently-used views.\n\n📌 What you’ll learn:\n\nHow to pin and unpin dashboards\n\nWhere pinned dashboards show up in the UI\n\nUse cases for pinning dashboards (e.g., live metrics, team-specific views)\n\nTips for managing dashboard visibility and focus\n\n💻 Check out the project on GitHub → https://github.com/openlit/openlit\n\n#OpenLIT #DashboardTips #PinDashboard #CustomDashboards #ClickHouseAnalytics #DashboardManagement #OpenLITTutorial",
+    "duration": "PT34S"
+  },
+  "SUa8KnHQ9MM": {
+    "publishedAt": "2026-10-01T20:31:09-07:00",
+    "description": "Your AI agent said \"Done. The refund has been issued.\" It wasn't. The refund API was down, the tool swallowed the error and returned {}, and the agent told the customer it was done anyway.\n\nThis is a real run: a LangGraph agent on a local Qwen 2.5 3B model (Ollama) with 5 tools. One line, openlit.init(), traced every LLM call, tool call and HTTP request into OpenLIT, so the empty tool result and the \"Connection refused\" error are right there in the trace.\n\nStar OpenLIT on GitHub: https://github.com/openlit/openlit\nDocs: https://docs.openlit.io\nSite: https://openlit.io\n\nHas your agent ever said \"done\" when it wasn't? Tell me what it skipped 👇\n\n#Shorts #AIAgents #LangChain #OpenTelemetry #OpenLIT",
+    "duration": "PT28S"
+  },
+  "uOsgEygvJqM": {
+    "publishedAt": "2026-09-22T12:10:40-07:00",
+    "description": "GitHub: https://github.com/openlit/openlit\nDocs: https://docs.openlit.io\nSite: https://openlit.io\n\nAPI keys in env files, GPU metrics in another tool? OpenLIT Vault stores/rotates LLM keys; the GPU collector adds utilization, memory, temp, and power via OpenTelemetry.\n\n#Shorts #OpenLIT #Vault #GPUMonitoring #OpenTelemetry #LLMOps #OpenSource",
+    "duration": "PT32S"
+  },
+  "vBUk6_Z9XLE": {
+    "publishedAt": "2025-07-14T11:13:15-07:00",
+    "description": "The Markdown Widget in OpenLIT helps you add readable context to your dashboards. Use it for annotating metrics, writing instructions, linking to docs, or separating sections—no data source required.\n\n📌 What you’ll learn:\n\nAdding a Markdown widget\n\nWriting headings, lists, links, and formatted notes\n\nTips for making dashboards more readable and informative\n\nUse cases for context, guidance, or embedded documentation\n💻 Check out the project on GitHub → https://github.com/openlit/openlit\n\n#OpenLIT #MarkdownWidget #DashboardDocs #CustomDashboards #OpenLITTutorial",
+    "duration": "PT39S"
+  },
+  "vFlbQ9x-BJI": {
+    "publishedAt": "2026-08-27T20:55:27-07:00",
+    "description": "Connect ClickHouse, Grafana Tempo, Loki, Prometheus, and Jaeger to OpenLIT — then route traces, logs, and metrics per environment.\n\nOpenLIT datasource connectors let you keep telemetry in the backends you already run, while OpenLIT reads and correlates on top via OpenPlait adapters and per-signal routing.\n\nWhat you get\n• Atomic connectors for ClickHouse, Tempo, Loki, Prometheus (incl. PromQL-compatible APIs like Mimir), and Jaeger\n• Per-environment signal routing for traces, logs, and metrics\n• Connectors UI under Organisation → Project → Connectors\n• OpenTelemetry-native AI / LLM observability on top of your own stack\n\nTry it\nDocs (Connectors): https://docs.openlit.io/latest/openlit/organisation/connectors\nSignal routing: https://docs.openlit.io/latest/openlit/organisation/signal-routing\nProduct: https://openlit.io\nGitHub: https://github.com/openlit/openlit\nQuickstart: https://docs.openlit.io/latest/openlit/quickstart-ai-observability\n\nChapters\n0:00 Your telemetry outgrew one store\n0:03 Backends: ClickHouse, Tempo, Loki, Prometheus, Jaeger\n0:08 Route each signal to the backend that owns it\n0:15 Connectors UI\n0:22 Add a source from the catalog\n0:27 Try it out\n\n#OpenLIT #OpenTelemetry #Observability #GrafanaTempo #Loki #Prometheus #Jaeger #ClickHouse #LLMObservability #AIObservability",
+    "duration": "PT33S"
+  },
+  "vUEIXLiY2Kk": {
+    "publishedAt": "2025-07-14T11:13:09-07:00",
+    "description": "Use the Pie Chart Widget in OpenLIT to visualize proportions of data using ClickHouse queries with dynamic filters. Great for showing distribution across segments—like users by role, traffic by channel, or errors by category.\n\n📌 What you’ll learn:\n\nCreating a Pie Chart widget from a grouped query\n\nStyling labels, values, and colors\n\nUsing dynamic query parameters\n\nUse cases for breakdowns and share-of-total insights\n💻 Check out the project on GitHub → https://github.com/openlit/openlit\n\n#OpenLIT #PieChart #DataBreakdown #ClickHouseAnalytics #SegmentVisualization #CustomDashboards",
+    "duration": "PT45S"
+  },
+  "wfRcvVOhiW8": {
+    "publishedAt": "2026-09-22T12:10:38-07:00",
+    "description": "GitHub: https://github.com/openlit/openlit\nDocs: https://docs.openlit.io\nSite: https://openlit.io\n\nYour agent called five tools — which one failed? OpenLIT monitors AI agents with OpenTelemetry spans for every step, tool, and LLM call.\n\n#Shorts #OpenLIT #AIAgents #AgentObservability #OpenTelemetry #LLMOps #OpenSource",
+    "duration": "PT27S"
+  },
+  "xji3Q_zKynY": {
+    "publishedAt": "2024-11-19T10:10:26-08:00",
+    "description": "Welcome to our OpenLIT demo! Discover how OpenLIT can revolutionize your AI development process by streamlining essential tasks for Generative AI and Large Language Models (LLMs). This powerful tool helps you experiment with LLMs, manage prompts, and securely handle API keys—all with unprecedented ease.\n\nKey Features\n\n- OpenTelemetry-native Observability: Gain full-stack monitoring for LLMs, vector databases, and GPUs, ensuring a smooth transition from testing to production. Track your AI application's health and performance with detailed analytics dashboards.\n- Exception & Cost Tracking: Easily identify and resolve errors while managing budgets for custom and fine-tuned models with precise cost estimations.\n- Prompt & API Key Management: Version and organize prompts using Prompt Hub and securely handle your API keys and secrets to maintain best security practices.\n- Experiment with LLMs: Use OpenGround to explore and compare different LLMs side by side.\n\n👨‍💻 Open-source and fully customizable, OpenLIT is aligned with the latest standards in Observability and integrates smoothly with your existing tools. Whether you're a developer, data scientist, or AI enthusiast, OpenLIT equips you with everything you need to build robust AI features and applications.\n\n👉 Links to Learn More:\n- 🌐 Website: https://openlit.io/\n- 📚 Documentation: https://docs.openlit.io/\n- 💻 GitHub Repository: https://github.com/openlit/openlit\n\nDon't forget to star the repo and contribute!\n\nJoin our community of innovators and elevate your AI development with OpenLIT\nSlack - https://join.slack.com/t/openlit/shared_invite/zt-2etnfttwg-TjP_7BZXfYg84oAukY8QRQ\n\nLike, subscribe, and hit the notification bell to stay updated on our latest videos!\n\n#OpenLIT #GenerativeAI #LLM #OpenSource #Observability #AI #MachineLearning #Telemetry",
+    "duration": "PT4M29S"
+  },
+  "XOvhKAo9XG8": {
+    "publishedAt": "2025-08-13T22:58:16-07:00",
+    "description": "Unlock the full potential of OpenLIT with our latest update: custom dashboards and vendor-neutral observability across all LLM Monitoring SDKs.\n\nWhat’s New?\n\n- Fully Customizable Dashboards\n- Create folders, drag and drop widgets, pin essential insights, and apply filters with auto-refresh, building the dashboard that suits your workflow perfectly. \n\nWhether you’re using openlit, openllmetery, openInference, or any other SDK to send your LLM observability data seamlessly into OpenLIT, custom dashboards ensure you have a vendor-neutral visualization layer in OpenLIT, maintaining flexibility while empowering users with rich, real-time observability.\n\nWhy It Matters\n- OpenLIT continues to deliver on its promise as an open-source and vendor-neutral stance, OpenTelemetry-native observability tool for AI, LLMs, vector databases, and GPUs—with an intuitive UI over ClickHouse and seamless integrations. \n\nWhether you're tracking cost, performance, token usage, or exceptions, the new custom dashboard customization brings the power of personalized observability into your hands. Combine that with vendor-agnostic SDK support, and OpenLIT fits into any AI stack—no compromise needed.\n\nIn this demo, you’ll see:\n\n1. How to create and organize a custom dashboard via drag-and-drop and folder setup.\n2. How to configure your preferred SDK (e.g., openlit, openllmetery, or openinference) to send data to OpenLIT.\n3. How to visualize and interact with your data live—filters, refreshes, and pinned views included.\n\nGet Started Now\n\n1. Install or update OpenLIT to the latest version with dashboard customization features.\n2. Set up your preferred SDK to transmit traces & metrics into OpenLIT.\n3. Head to OpenLIT and start building dashboards tailored to your team or project.\n\nWebsite - https://openlit.io/\nGitHub - https://github.com/openlit/openlit\nDocumentation - https://docs.openlit.io",
+    "duration": "PT7M10S"
+  },
+  "YCplfvm6_W0": {
+    "publishedAt": "2025-07-14T11:13:00-07:00",
+    "description": "Learn how to enable auto-refresh and select custom time intervals in OpenLIT to keep your dashboards up to date with real-time ClickHouse data.\n\nThis quick tutorial walks you through setting up live dashboards that automatically reload data—ideal for monitoring metrics, tracking usage, or powering TV dashboards.\n\n✅ What you'll learn:\n\nHow to enable auto-refresh on any dashboard\n\nSelecting refresh intervals (Never, 30s, 1 min, etc.)\n\nUse cases for real-time updates\n\nPerformance tips when querying ClickHouse\n\n🚀 OpenLIT gives you flexible, interactive dashboards built for speed and scale.\n\n💻 Check out the project on GitHub → https://github.com/openlit/openlit\n\n#OpenLIT #AutoRefresh #ClickHouse #RealTimeDashboards #OpenSourceBI #IntervalUpdate",
+    "duration": "PT1M5S"
+  },
+  "ZnL3WiyH5oo": {
+    "publishedAt": "2026-09-22T12:10:26-07:00",
+    "description": "GitHub: https://github.com/openlit/openlit\nDocs: https://docs.openlit.io\nSite: https://openlit.io\n\nStill guessing which LLM call burned your budget? OpenLIT adds OpenTelemetry LLM tracing with pip install openlit + openlit.init() — cost, latency, tokens, tools.\n\n#Shorts #OpenLIT #OpenTelemetry #LLMObservability #AIObservability #OpenSource #DevTools #LLM",
+    "duration": "PT32S"
+  }
+}

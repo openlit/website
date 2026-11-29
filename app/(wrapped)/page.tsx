@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import Hero from '@/components/home/hero'
 import { TrustedBy } from '@/components/home/trusted-by'
 import PlatformFeatures from '@/components/home/platform-features'
@@ -37,19 +38,63 @@ const homepageSchema = createWebPageSchema(
 
 const faqSchema = createFaqPageSchema(HOME_FAQ_ITEMS, 'https://openlit.io')
 
-export default function Page() {
+/**
+ * Wraps a homepage section that starts below the fold. `content-visibility:
+ * auto` lets the browser skip its layout and paint until it nears the
+ * viewport (including the looping animations inside), and the remembered
+ * `contain-intrinsic-size` placeholder keeps the scrollbar from jumping.
+ * Heights are the desktop sizes measured on 2026-11-29; `auto` then keeps the
+ * real size once a section has rendered.
+ */
+function BelowFold({
+  height,
+  reveal = true,
+  children,
+}: {
+  height: number
+  reveal?: boolean
+  children: ReactNode
+}) {
   return (
-    <main className="mb-auto overflow-hidden">
+    <div
+      className={`${reveal ? 'reveal-on-scroll ' : ''}cv-auto w-full`}
+      style={{ containIntrinsicSize: `auto ${height}px` }}
+    >
+      {children}
+    </div>
+  )
+}
+
+export default function Page() {
+  // overflow-clip, not overflow-hidden: hidden makes <main> a scroll container,
+  // so the sections' scroll-driven reveal (animation-timeline: view()) would
+  // track <main>, which never scrolls, instead of the page.
+  return (
+    <main className="mb-auto overflow-clip">
       <JsonLd data={createJsonLdGraph([homepageSchema, faqSchema])} />
       <div className="mx-auto flex min-h-screen w-full flex-col items-center justify-between">
         <Hero />
-        <TrustedBy />
-        <PlatformFeatures />
-        <WorksWithStack />
-        <OpenPlatform />
-        <WhyOpenlit />
-        <ProductOverview />
-        <HomeFaq />
+        <BelowFold height={234} reveal={false}>
+          <TrustedBy />
+        </BelowFold>
+        <BelowFold height={1165}>
+          <PlatformFeatures />
+        </BelowFold>
+        <BelowFold height={1255}>
+          <WorksWithStack />
+        </BelowFold>
+        <BelowFold height={855}>
+          <OpenPlatform />
+        </BelowFold>
+        <BelowFold height={1359}>
+          <WhyOpenlit />
+        </BelowFold>
+        <BelowFold height={2059}>
+          <ProductOverview />
+        </BelowFold>
+        <BelowFold height={2317}>
+          <HomeFaq />
+        </BelowFold>
       </div>
     </main>
   )

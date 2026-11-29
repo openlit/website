@@ -358,6 +358,8 @@ export default function ShortsFeed({
           const isReady = readyIds.has(video.id)
 
           return (
+            // content-visibility: auto lets the browser skip the slides that are
+            // scrolled away (each has a fixed height, so nothing shifts).
             <article
               key={video.id}
               ref={(el) => {
@@ -367,7 +369,7 @@ export default function ShortsFeed({
               aria-posinset={index + 1}
               aria-setsize={shorts.length}
               aria-label={video.title}
-              className="relative flex h-full w-full snap-start snap-always flex-col"
+              className="relative flex h-full w-full snap-start snap-always flex-col [content-visibility:auto]"
             >
               <div className="relative mx-auto flex h-full w-full max-w-lg flex-1 items-center justify-center overflow-hidden bg-stone-100 dark:bg-stone-950 md:max-w-md lg:max-w-lg">
                 {!isReady ? (
@@ -410,9 +412,16 @@ export default function ShortsFeed({
 
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-4 pb-6 pt-24 text-white">
                   <div className="pointer-events-auto max-w-[85%]">
-                    <h2 className="text-base font-semibold leading-snug sm:text-lg">
-                      {video.title}
-                    </h2>
+                    {/* The short this URL is about is the page's H1; the rest are H2s. */}
+                    {index === startIndex ? (
+                      <h1 className="text-base font-semibold leading-snug sm:text-lg">
+                        {video.title}
+                      </h1>
+                    ) : (
+                      <h2 className="text-base font-semibold leading-snug sm:text-lg">
+                        {video.title}
+                      </h2>
+                    )}
                     {video.description ? (
                       <p className="mt-1 line-clamp-3 text-sm text-white/80">{video.description}</p>
                     ) : null}
