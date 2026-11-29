@@ -4,7 +4,8 @@ import { parseYoutubeAtomFeed } from './parse-rss'
 import { enrichShortFlags } from './shorts-detect'
 import { fetchYoutubeViaApi } from './fetch-api'
 import { fetchChannelPlaylistIds, fetchYoutubeViaChannelPages } from './fetch-channel-page'
-import { fetchWatchPageDetails } from './fetch-watch-page'
+import { fetchWatchPageDetails, type WatchPageDetails } from './fetch-watch-page'
+import videoDetailsSnapshot from 'constants/youtube-video-details.json'
 
 export type { YoutubeCatalog, YoutubeVideo } from './types'
 
@@ -61,7 +62,24 @@ function byNewest(a: YoutubeVideo, b: YoutubeVideo) {
   return bt - at
 }
 
-/** Parallel watch-page lookups, for videos no feed covered. */
+/**
+ * Upload date, description, and duration per video, snapshotted at build
+ * time by scripts/youtube-video-details.mjs. YouTube does not serve watch
+ * pages to Cloudflare's IPs, so live lookups cannot be relied on there.
+ */
+const VIDEO_DETAILS: Record<string, WatchPageDetails> = videoDetailsSnapshot
+
+function withDetails(item: YoutubeVideo, extra: WatchPageDetails | null | undefined) {
+  if (!extra) return item
+  return {
+    ...item,
+    description: item.description || extra.description || '',
+    publishedAt: isIsoDate(item.publishedAt) ? item.publishedAt : extra.publishedAt || '',
+    duration: item.duration || extra.duration,
+  }
+}
+
+/** Parallel watch-page lookups, for videos no feed or snapshot covered. */
 const WATCH_PAGE_CONCURRENCY = 6
 
 /**
@@ -134,6 +152,8 @@ async function fetchMergedCatalog(channelId: string, errors: string[]) {
     )
   }
 
+  items = items.map((item) => withDetails(item, VIDEO_DETAILS[item.id]))
+
   const needsDetails = items.filter((item) => !isIsoDate(item.publishedAt) || !item.description)
   if (needsDetails.length) {
     const details = new Map<string, Awaited<ReturnType<typeof fetchWatchPageDetails>>>()
@@ -146,16 +166,7 @@ async function fetchMergedCatalog(channelId: string, errors: string[]) {
       )
       for (const [id, detail] of results) details.set(id, detail)
     }
-    items = items.map((item) => {
-      const extra = details.get(item.id)
-      if (!extra) return item
-      return {
-        ...item,
-        description: item.description || extra.description || '',
-        publishedAt: isIsoDate(item.publishedAt) ? item.publishedAt : extra.publishedAt || '',
-        duration: item.duration || extra.duration,
-      }
-    })
+    items = items.map((item) => withDetails(item, details.get(item.id)))
   }
 
   return items.sort(byNewest)
