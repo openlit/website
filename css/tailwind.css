@@ -247,6 +247,11 @@ input:-webkit-autofill:focus {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* Off screen: freeze whatever is mid-animation, including the ambient loops. */
+  [data-anim][data-paused] * {
+    animation-play-state: paused !important;
+  }
+
   /* Loop: <AnimateInView> fades its contents out, then replays the build. */
   [data-anim] > * {
     transition: opacity 0.45s ease;

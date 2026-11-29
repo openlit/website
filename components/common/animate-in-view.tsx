@@ -9,7 +9,8 @@ const FADE_OUT_MS = 450
 
 /**
  * Plays the `.a-*` motion classes inside it on a loop while it is on screen:
- * build in, hold, fade out, repeat. Off screen, the loop pauses.
+ * build in, hold, fade out, repeat. Off screen, the loop and every CSS
+ * animation inside it pause.
  *
  * The server HTML has no data-anim attribute, so without JavaScript (and for
  * crawlers) everything renders in its finished state. In the browser, content
@@ -49,6 +50,7 @@ export default function AnimateInView({
     // "armed" resets every element to its start frame; switching to "play" on
     // a later frame restarts the CSS animations from the beginning.
     const play = () => {
+      delete node.dataset.paused
       node.dataset.anim = 'armed'
       frame = window.requestAnimationFrame(() => {
         frame = window.requestAnimationFrame(() => {
@@ -81,6 +83,8 @@ export default function AnimateInView({
         } else if (!visible && running) {
           running = false
           clear()
+          // Freeze the CSS loops (pulse, step highlight) while off screen.
+          node.dataset.paused = ''
         }
       },
       { rootMargin: '0px 0px -15% 0px' }

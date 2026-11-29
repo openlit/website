@@ -66,8 +66,11 @@ function BelowFold({
 }
 
 export default function Page() {
+  // overflow-clip, not overflow-hidden: hidden makes <main> a scroll container,
+  // so the sections' scroll-driven reveal (animation-timeline: view()) would
+  // track <main>, which never scrolls, instead of the page.
   return (
-    <main className="mb-auto overflow-hidden">
+    <main className="mb-auto overflow-clip">
       <JsonLd data={createJsonLdGraph([homepageSchema, faqSchema])} />
       <div className="mx-auto flex min-h-screen w-full flex-col items-center justify-between">
         <Hero />

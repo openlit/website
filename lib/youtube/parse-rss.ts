@@ -56,6 +56,7 @@ export function parseYoutubeAtomFeed(xml: string): YoutubeVideo[] {
         url: youtubeWatchUrl(id),
         embedUrl: youtubeEmbedUrl(id),
         isShort: looksLikeShort(title, description),
+        channelId: tagValue(entry, 'yt:channelId') || undefined,
       }
       return video
     })

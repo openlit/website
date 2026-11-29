@@ -61,8 +61,8 @@ function byNewest(a: YoutubeVideo, b: YoutubeVideo) {
   return bt - at
 }
 
-/** Watch-page lookups per catalog load, for videos no feed covered. */
-const WATCH_PAGE_ENRICH_LIMIT = 40
+/** Parallel watch-page lookups, for videos no feed covered. */
+const WATCH_PAGE_CONCURRENCY = 6
 
 /**
  * Builds the catalog without an API key by merging every public source:
@@ -97,12 +97,14 @@ async function fetchMergedCatalog(channelId: string, errors: string[]) {
         fetchAtomFeed(`playlist_id=${encodeURIComponent(id)}`).catch(() => [] as YoutubeVideo[])
       )
   )
+  // Playlists can include other creators' videos: keep only this channel's.
+  const ownPlaylistItems = playlists.flat().filter((item) => item.channelId === channelId)
 
   const byId = new Map<string, YoutubeVideo>()
   const tabShortFlag = new Map(tabs.map((item) => [item.id, item.isShort]))
 
   // Feeds first: they carry ISO dates and full descriptions.
-  for (const item of [...uploads, ...playlists.flat()]) {
+  for (const item of [...uploads, ...ownPlaylistItems]) {
     if (!byId.has(item.id)) byId.set(item.id, item)
   }
   for (const item of tabs) {
@@ -132,15 +134,18 @@ async function fetchMergedCatalog(channelId: string, errors: string[]) {
     )
   }
 
-  const needsDetails = items
-    .filter((item) => !isIsoDate(item.publishedAt) || !item.description)
-    .slice(0, WATCH_PAGE_ENRICH_LIMIT)
+  const needsDetails = items.filter((item) => !isIsoDate(item.publishedAt) || !item.description)
   if (needsDetails.length) {
-    const details = new Map(
-      await Promise.all(
-        needsDetails.map(async (item) => [item.id, await fetchWatchPageDetails(item.id)] as const)
+    const details = new Map<string, Awaited<ReturnType<typeof fetchWatchPageDetails>>>()
+    // Every video gets its lookup, a few at a time. These are cached for a
+    // day, so only new videos cost a request on later catalog loads.
+    for (let i = 0; i < needsDetails.length; i += WATCH_PAGE_CONCURRENCY) {
+      const batch = needsDetails.slice(i, i + WATCH_PAGE_CONCURRENCY)
+      const results = await Promise.all(
+        batch.map(async (item) => [item.id, await fetchWatchPageDetails(item.id)] as const)
       )
-    )
+      for (const [id, detail] of results) details.set(id, detail)
+    }
     items = items.map((item) => {
       const extra = details.get(item.id)
       if (!extra) return item

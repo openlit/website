@@ -20,6 +20,22 @@ import {
 } from '@/components/structuredData'
 import JsonLd from '@/components/json-ld'
 
+/** Characters of Markdown before an image is assumed to be below the fold. */
+const ABOVE_FOLD_CHARS = 1500
+
+/**
+ * The body image to load first: the post's first image, when it sits near
+ * the top of the Markdown. Picked by position, not by matching frontmatter
+ * `images[0]`, because some posts use a different URL (e.g. another resize)
+ * for the same picture. Posts with a PostBanner already prioritize the banner.
+ */
+function priorityBodyImage(raw: string, layout?: string) {
+  if (layout === 'PostBanner') return undefined
+  const match = raw.match(/!\[[^\]]*\]\(\s*<?([^)\s>]+)|<img\s[^>]*?src=["']([^"']+)["']/)
+  if (!match || match.index === undefined || match.index > ABOVE_FOLD_CHARS) return undefined
+  return match[1] || match[2]
+}
+
 // Posts by "OpenLIT" are written by the organization, not a person.
 const ORG_AUTHOR_SLUG = 'OpenLIT'
 
@@ -154,7 +170,10 @@ export default async function Page({ params }: { params: { slug: string[] } }) {
           {/* <MDXLayoutRenderer components={components} toc={post.toc} code={post.body.code} /> */}
           <SafeMdxRenderer
             code={post.body.raw}
-            components={{ ...components, img: createBlogImage(post.images?.[0]) }}
+            components={{
+              ...components,
+              img: createBlogImage(priorityBodyImage(post.body.raw, post.layout)),
+            }}
           />
         </PostLayout>
       </section>

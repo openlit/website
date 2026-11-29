@@ -4,9 +4,12 @@ import {
   youtubeEmbedUrl,
   youtubeThumbnailUrl,
   youtubeWatchUrl,
-  YOUTUBE_CHANNEL_HANDLE,
   YOUTUBE_REVALIDATE_SECONDS,
 } from './config'
+
+function channelBaseUrl(channelId: string) {
+  return `https://www.youtube.com/channel/${encodeURIComponent(channelId)}`
+}
 
 type WalkNode = Record<string, unknown> | unknown[] | string | number | boolean | null
 
@@ -51,7 +54,9 @@ function thumbnailFrom(value: unknown): string | undefined {
  */
 export async function fetchYoutubeViaChannelPages(): Promise<YoutubeVideo[]> {
   const channelId = getYoutubeChannelId()
-  const handle = YOUTUBE_CHANNEL_HANDLE
+  // Address the tabs by channel ID, not the @handle, so a YOUTUBE_CHANNEL_ID
+  // override gets that channel's tabs rather than OpenLIT's.
+  const base = channelBaseUrl(channelId)
   const headers = {
     'User-Agent':
       'Mozilla/5.0 (compatible; OpenLITBot/1.0; +https://openlit.io) AppleWebKit/537.36 (KHTML, like Gecko)',
@@ -59,11 +64,11 @@ export async function fetchYoutubeViaChannelPages(): Promise<YoutubeVideo[]> {
   }
 
   const [videosHtml, shortsHtml] = await Promise.all([
-    fetch(`https://www.youtube.com/${handle}/videos`, {
+    fetch(`${base}/videos`, {
       headers,
       next: { revalidate: YOUTUBE_REVALIDATE_SECONDS },
     }).then(async (res) => (res.ok ? res.text() : '')),
-    fetch(`https://www.youtube.com/${handle}/shorts`, {
+    fetch(`${base}/shorts`, {
       headers,
       next: { revalidate: YOUTUBE_REVALIDATE_SECONDS },
     }).then(async (res) => (res.ok ? res.text() : '')),
@@ -203,10 +208,14 @@ export async function fetchYoutubeViaChannelPages(): Promise<YoutubeVideo[]> {
   return videos
 }
 
-/** Public playlist IDs listed on the channel's /playlists tab. */
+/**
+ * Public playlist IDs listed on the channel's /playlists tab. The page can
+ * also mention other channels' playlists, so callers must keep only feed
+ * entries uploaded by this channel (see fetchMergedCatalog).
+ */
 export async function fetchChannelPlaylistIds(): Promise<string[]> {
   try {
-    const response = await fetch(`https://www.youtube.com/${YOUTUBE_CHANNEL_HANDLE}/playlists`, {
+    const response = await fetch(`${channelBaseUrl(getYoutubeChannelId())}/playlists`, {
       headers: {
         'User-Agent':
           'Mozilla/5.0 (compatible; OpenLITBot/1.0; +https://openlit.io) AppleWebKit/537.36 (KHTML, like Gecko)',

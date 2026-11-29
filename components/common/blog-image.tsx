@@ -10,9 +10,9 @@ type ImgProps = ComponentPropsWithoutRef<'img'>
  *
  * - Width and height come from constants/blog-image-sizes.json, so the
  *   browser reserves the right space before the file arrives (no layout shift).
- * - The post's header image (its frontmatter `images[0]`, which is also the
- *   first image in the body) is the likely LCP element: it loads eagerly with
- *   fetchpriority="high". Every other image is lazy.
+ * - `heroSrc` is the post's first image when it is near the top (see
+ *   priorityBodyImage in the blog page): the likely LCP element, so it loads
+ *   eagerly with fetchpriority="high". Every other image is lazy.
  */
 export function createBlogImage(heroSrc?: string) {
   return function BlogImage({ src, alt, title, ...rest }: ImgProps) {
