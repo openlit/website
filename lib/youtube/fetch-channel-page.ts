@@ -7,7 +7,6 @@ import {
   YOUTUBE_CHANNEL_HANDLE,
   YOUTUBE_REVALIDATE_SECONDS,
 } from './config'
-import { looksLikeShort } from './parse-rss'
 
 type WalkNode = Record<string, unknown> | unknown[] | string | number | boolean | null
 
@@ -44,9 +43,11 @@ function thumbnailFrom(value: unknown): string | undefined {
 }
 
 /**
- * Fallback when the Atom RSS feed is unreachable from the host.
- * Parses public channel /videos and /shorts pages (ytInitialData).
- * Prefer RSS or the Data API in production when available.
+ * Parses the public channel /videos and /shorts pages (ytInitialData). These
+ * list every upload, unlike the Atom feed (latest 15 only), but carry relative
+ * dates ("3 months ago") and no full descriptions. Items from the /shorts tab
+ * are Shorts and items from the /videos tab are long-form, so `isShort` here is
+ * authoritative.
  */
 export async function fetchYoutubeViaChannelPages(): Promise<YoutubeVideo[]> {
   const channelId = getYoutubeChannelId()
@@ -91,7 +92,8 @@ export async function fetchYoutubeViaChannelPages(): Promise<YoutubeVideo[]> {
       thumbnailUrl: existing?.thumbnailUrl || partial.thumbnailUrl || youtubeThumbnailUrl(id),
       url: youtubeWatchUrl(id),
       embedUrl: youtubeEmbedUrl(id),
-      isShort: Boolean(existing?.isShort || forceShort || looksLikeShort(title, description)),
+      // The tab is the source of truth: /shorts items are Shorts, /videos are not.
+      isShort: Boolean(existing?.isShort || forceShort),
     })
   }
 
@@ -199,4 +201,24 @@ export async function fetchYoutubeViaChannelPages(): Promise<YoutubeVideo[]> {
     throw new Error(`No videos parsed for channel ${channelId}`)
   }
   return videos
+}
+
+/** Public playlist IDs listed on the channel's /playlists tab. */
+export async function fetchChannelPlaylistIds(): Promise<string[]> {
+  try {
+    const response = await fetch(`https://www.youtube.com/${YOUTUBE_CHANNEL_HANDLE}/playlists`, {
+      headers: {
+        'User-Agent':
+          'Mozilla/5.0 (compatible; OpenLITBot/1.0; +https://openlit.io) AppleWebKit/537.36 (KHTML, like Gecko)',
+        'Accept-Language': 'en-US,en;q=0.9',
+      },
+      next: { revalidate: YOUTUBE_REVALIDATE_SECONDS },
+    })
+    if (!response.ok) return []
+    const html = await response.text()
+    const ids = html.match(/"playlistId":"(PL[A-Za-z0-9_-]{10,})"/g) || []
+    return Array.from(new Set(ids.map((match) => match.slice(14, -1))))
+  } catch {
+    return []
+  }
 }

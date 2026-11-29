@@ -3,7 +3,8 @@ import { getYoutubeApiKey, getYoutubeChannelId, YOUTUBE_REVALIDATE_SECONDS } fro
 import { parseYoutubeAtomFeed } from './parse-rss'
 import { enrichShortFlags } from './shorts-detect'
 import { fetchYoutubeViaApi } from './fetch-api'
-import { fetchYoutubeViaChannelPages } from './fetch-channel-page'
+import { fetchChannelPlaylistIds, fetchYoutubeViaChannelPages } from './fetch-channel-page'
+import { fetchWatchPageDetails } from './fetch-watch-page'
 
 export type { YoutubeCatalog, YoutubeVideo } from './types'
 
@@ -22,8 +23,8 @@ export {
 
 export { parseIsoDurationSeconds } from './duration'
 
-async function fetchViaRss(channelId: string): Promise<YoutubeVideo[]> {
-  const feedUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(channelId)}`
+async function fetchAtomFeed(query: string): Promise<YoutubeVideo[]> {
+  const feedUrl = `https://www.youtube.com/feeds/videos.xml?${query}`
   const response = await fetch(feedUrl, {
     next: { revalidate: YOUTUBE_REVALIDATE_SECONDS },
     headers: {
@@ -41,8 +42,7 @@ async function fetchViaRss(channelId: string): Promise<YoutubeVideo[]> {
     throw new Error('YouTube RSS feed returned unexpected payload')
   }
 
-  const items = parseYoutubeAtomFeed(xml)
-  return enrichShortFlags(items)
+  return parseYoutubeAtomFeed(xml)
 }
 
 function splitCatalog(items: YoutubeVideo[]): Pick<YoutubeCatalog, 'videos' | 'shorts'> {
@@ -51,15 +51,119 @@ function splitCatalog(items: YoutubeVideo[]): Pick<YoutubeCatalog, 'videos' | 's
   return { videos, shorts }
 }
 
+function isIsoDate(value: string | undefined) {
+  return Boolean(value && /^\d{4}-\d{2}-\d{2}/.test(value))
+}
+
+function byNewest(a: YoutubeVideo, b: YoutubeVideo) {
+  const at = isIsoDate(a.publishedAt) ? new Date(a.publishedAt).getTime() : 0
+  const bt = isIsoDate(b.publishedAt) ? new Date(b.publishedAt).getTime() : 0
+  return bt - at
+}
+
+/** Watch-page lookups per catalog load, for videos no feed covered. */
+const WATCH_PAGE_ENRICH_LIMIT = 40
+
+/**
+ * Builds the catalog without an API key by merging every public source:
+ *
+ * - the channel Atom feed (ISO dates and descriptions, but only the latest 15
+ *   uploads, which is why older videos were missing from openlit.io)
+ * - the channel's playlist feeds (15 each, same metadata)
+ * - the channel /videos and /shorts tabs (every upload, and the authoritative
+ *   Short vs long-form split, but relative dates and no descriptions)
+ *
+ * Videos still missing an ISO upload date or description afterwards get them
+ * from their watch page, so each openlit.io watch page has a valid
+ * VideoObject (uploadDate is required) and real text about the video.
+ */
+async function fetchMergedCatalog(channelId: string, errors: string[]) {
+  const [uploads, tabs, playlistIds] = await Promise.all([
+    fetchAtomFeed(`channel_id=${encodeURIComponent(channelId)}`).catch((error) => {
+      errors.push(error instanceof Error ? error.message : 'YouTube RSS failed')
+      return [] as YoutubeVideo[]
+    }),
+    fetchYoutubeViaChannelPages().catch((error) => {
+      errors.push(error instanceof Error ? error.message : 'Channel pages failed')
+      return [] as YoutubeVideo[]
+    }),
+    fetchChannelPlaylistIds(),
+  ])
+
+  const playlists = await Promise.all(
+    playlistIds
+      .slice(0, 10)
+      .map((id) =>
+        fetchAtomFeed(`playlist_id=${encodeURIComponent(id)}`).catch(() => [] as YoutubeVideo[])
+      )
+  )
+
+  const byId = new Map<string, YoutubeVideo>()
+  const tabShortFlag = new Map(tabs.map((item) => [item.id, item.isShort]))
+
+  // Feeds first: they carry ISO dates and full descriptions.
+  for (const item of [...uploads, ...playlists.flat()]) {
+    if (!byId.has(item.id)) byId.set(item.id, item)
+  }
+  for (const item of tabs) {
+    const existing = byId.get(item.id)
+    if (!existing) {
+      byId.set(item.id, {
+        ...item,
+        // Relative dates ("3 months ago") are not valid uploadDate values.
+        publishedAt: isIsoDate(item.publishedAt) ? item.publishedAt : '',
+      })
+    }
+  }
+
+  let items = Array.from(byId.values()).map((item) =>
+    tabShortFlag.has(item.id) ? { ...item, isShort: Boolean(tabShortFlag.get(item.id)) } : item
+  )
+  if (!items.length) return null
+
+  // Feed-only items not listed on a tab: confirm Short vs long-form by URL.
+  const unknown = items.filter((item) => !tabShortFlag.has(item.id))
+  if (unknown.length) {
+    const checked = new Map(
+      (await enrichShortFlags(unknown)).map((item) => [item.id, item.isShort])
+    )
+    items = items.map((item) =>
+      checked.has(item.id) ? { ...item, isShort: Boolean(checked.get(item.id)) } : item
+    )
+  }
+
+  const needsDetails = items
+    .filter((item) => !isIsoDate(item.publishedAt) || !item.description)
+    .slice(0, WATCH_PAGE_ENRICH_LIMIT)
+  if (needsDetails.length) {
+    const details = new Map(
+      await Promise.all(
+        needsDetails.map(async (item) => [item.id, await fetchWatchPageDetails(item.id)] as const)
+      )
+    )
+    items = items.map((item) => {
+      const extra = details.get(item.id)
+      if (!extra) return item
+      return {
+        ...item,
+        description: item.description || extra.description || '',
+        publishedAt: isIsoDate(item.publishedAt) ? item.publishedAt : extra.publishedAt || '',
+        duration: item.duration || extra.duration,
+      }
+    })
+  }
+
+  return items.sort(byNewest)
+}
+
 /**
  * Load OpenLIT YouTube videos.
  *
  * Data source priority:
- * 1. YouTube Data API v3 when `YOUTUBE_API_KEY` is set (best Shorts/duration split)
- * 2. Public channel Atom RSS (`feeds/videos.xml?channel_id=...`) — no key
- * 3. Public channel /videos + /shorts page parse — no-key fallback if RSS is blocked
+ * 1. YouTube Data API v3 when `YOUTUBE_API_KEY` is set
+ * 2. Without a key: the channel feed, playlist feeds, and channel tabs merged
+ *    (see fetchMergedCatalog), so the catalog is not capped at 15 uploads
  *
- * Shorts without an API key: `#shorts` in title/description, then `/shorts/{id}` URL check.
  * Fails soft: returns empty lists with an error message for the UI.
  */
 export async function getYoutubeCatalog(): Promise<YoutubeCatalog> {
@@ -77,24 +181,14 @@ export async function getYoutubeCatalog(): Promise<YoutubeCatalog> {
   }
 
   try {
-    const items = await fetchViaRss(channelId)
-    return { ...splitCatalog(items), source: 'rss', fetchedAt }
-  } catch (error) {
-    errors.push(error instanceof Error ? error.message : 'YouTube RSS failed')
-  }
-
-  try {
-    const items = await fetchYoutubeViaChannelPages()
-    return {
-      ...splitCatalog(items),
-      source: 'channel-page',
-      fetchedAt,
-      error: errors.length
-        ? `RSS unavailable (${errors.join('; ')}); used channel page fallback`
-        : undefined,
+    const items = await fetchMergedCatalog(channelId, errors)
+    if (items) {
+      // A source failing while others worked is not worth a visitor-facing banner.
+      if (errors.length) console.warn(`YouTube catalog: ${errors.join(' | ')}`)
+      return { ...splitCatalog(items), source: 'merged', fetchedAt }
     }
   } catch (error) {
-    errors.push(error instanceof Error ? error.message : 'Channel page fallback failed')
+    errors.push(error instanceof Error ? error.message : 'YouTube catalog merge failed')
   }
 
   return {

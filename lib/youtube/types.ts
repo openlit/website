@@ -14,7 +14,7 @@ export type YoutubeVideo = {
 export type YoutubeCatalog = {
   videos: YoutubeVideo[]
   shorts: YoutubeVideo[]
-  source: 'rss' | 'api' | 'channel-page' | 'none'
+  source: 'rss' | 'api' | 'channel-page' | 'merged' | 'none'
   fetchedAt: string
   error?: string
 }
