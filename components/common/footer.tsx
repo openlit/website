@@ -109,7 +109,6 @@ export default function Footer() {
                 className="size-10 shrink-0 p-1 transition duration-75"
                 src="/static/images/logo.png"
                 alt="OpenLIT logo"
-                priority
                 width={40}
                 height={40}
               />

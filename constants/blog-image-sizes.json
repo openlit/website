@@ -1,0 +1,238 @@
+{
+  "/static/images/blogs/calculate-roi-for-ai-agents/01-ticket-trace.webp": {
+    "width": 2328,
+    "height": 1380
+  },
+  "/static/images/blogs/calculate-roi-for-ai-agents/02-costs-analytics.webp": {
+    "width": 2368,
+    "height": 1000
+  },
+  "/static/images/blogs/calculate-roi-for-ai-agents/03-model-price.webp": {
+    "width": 2368,
+    "height": 1560
+  },
+  "/static/images/blogs/calculate-roi-for-ai-agents/04-pilot-rule.webp": {
+    "width": 2368,
+    "height": 1710
+  },
+  "/static/images/blogs/calculate-roi-for-ai-agents/05-judge-flagged.webp": {
+    "width": 1200,
+    "height": 1220
+  },
+  "/static/images/blogs/calculate-roi-for-ai-agents/06-widget-query.webp": {
+    "width": 1022,
+    "height": 1640
+  },
+  "/static/images/blogs/calculate-roi-for-ai-agents/07-roi-dashboard.webp": {
+    "width": 2368,
+    "height": 1120
+  },
+  "/static/images/blogs/calculate-roi-for-ai-agents/header.webp": {
+    "width": 1200,
+    "height": 630
+  },
+  "/static/images/blogs/grounding-llm-evals-with-context/01-wrong-answer.webp": {
+    "width": 1104,
+    "height": 680
+  },
+  "/static/images/blogs/grounding-llm-evals-with-context/02-context-list.webp": {
+    "width": 2368,
+    "height": 532
+  },
+  "/static/images/blogs/grounding-llm-evals-with-context/03-context-edit.webp": {
+    "width": 2368,
+    "height": 1800
+  },
+  "/static/images/blogs/grounding-llm-evals-with-context/04-judge-prompt.webp": {
+    "width": 2368,
+    "height": 860
+  },
+  "/static/images/blogs/grounding-llm-evals-with-context/05-trace-eval.webp": {
+    "width": 1200,
+    "height": 1160
+  },
+  "/static/images/blogs/grounding-llm-evals-with-context/06-evaluator-results.webp": {
+    "width": 2368,
+    "height": 1800
+  },
+  "/static/images/blogs/grounding-llm-evals-with-context/header.webp": {
+    "width": 1200,
+    "height": 630
+  },
+  "/static/images/blogs/harness-engineering-loop-openlit/01-traces.webp": {
+    "width": 2880,
+    "height": 1800
+  },
+  "/static/images/blogs/harness-engineering-loop-openlit/02-trace-detail.webp": {
+    "width": 1980,
+    "height": 1800
+  },
+  "/static/images/blogs/harness-engineering-loop-openlit/03-evaluators.webp": {
+    "width": 2368,
+    "height": 1800
+  },
+  "/static/images/blogs/harness-engineering-loop-openlit/04-eval-config.webp": {
+    "width": 2368,
+    "height": 1800
+  },
+  "/static/images/blogs/harness-engineering-loop-openlit/05-context.webp": {
+    "width": 2368,
+    "height": 1800
+  },
+  "/static/images/blogs/harness-engineering-loop-openlit/06-prompt-hub.webp": {
+    "width": 2368,
+    "height": 1800
+  },
+  "/static/images/blogs/harness-engineering-loop-openlit/07-rule-detail.webp": {
+    "width": 2368,
+    "height": 1800
+  },
+  "/static/images/blogs/harness-engineering-loop-openlit/08-vault.webp": {
+    "width": 2368,
+    "height": 1800
+  },
+  "/static/images/blogs/harness-engineering-loop-openlit/09-dashboard.webp": {
+    "width": 2368,
+    "height": 690
+  },
+  "/static/images/blogs/harness-engineering-loop-openlit/header.webp": {
+    "width": 1200,
+    "height": 630
+  },
+  "/static/images/blogs/openlit-rule-engine-explained/01-rule-list.webp": {
+    "width": 2368,
+    "height": 864
+  },
+  "/static/images/blogs/openlit-rule-engine-explained/02-create-rule.webp": {
+    "width": 1232,
+    "height": 1180
+  },
+  "/static/images/blogs/openlit-rule-engine-explained/03-production-rule.webp": {
+    "width": 2368,
+    "height": 1800
+  },
+  "/static/images/blogs/openlit-rule-engine-explained/04-or-groups.webp": {
+    "width": 2368,
+    "height": 1800
+  },
+  "/static/images/blogs/openlit-rule-engine-explained/05-context-rules.webp": {
+    "width": 2368,
+    "height": 1240
+  },
+  "/static/images/blogs/openlit-rule-engine-explained/06-evaluators-linked.webp": {
+    "width": 2368,
+    "height": 1800
+  },
+  "/static/images/blogs/openlit-rule-engine-explained/07-inactive-canary.webp": {
+    "width": 2368,
+    "height": 1240
+  },
+  "/static/images/blogs/openlit-rule-engine-explained/08-api-keys.webp": {
+    "width": 2368,
+    "height": 1200
+  },
+  "/static/images/blogs/openlit-rule-engine-explained/header.webp": {
+    "width": 1200,
+    "height": 630
+  },
+  "/static/images/blogs/prompt-versioning-with-prompt-hub/01-create-prompt.webp": {
+    "width": 2368,
+    "height": 1200
+  },
+  "/static/images/blogs/prompt-versioning-with-prompt-hub/02-bad-version.webp": {
+    "width": 2368,
+    "height": 1040
+  },
+  "/static/images/blogs/prompt-versioning-with-prompt-hub/03-versions.webp": {
+    "width": 2368,
+    "height": 1040
+  },
+  "/static/images/blogs/prompt-versioning-with-prompt-hub/04-prompt-list.webp": {
+    "width": 2368,
+    "height": 680
+  },
+  "/static/images/blogs/prompt-versioning-with-prompt-hub/05-edit-draft.webp": {
+    "width": 2368,
+    "height": 1200
+  },
+  "/static/images/blogs/prompt-versioning-with-prompt-hub/06-trace-prompt-version.webp": {
+    "width": 2328,
+    "height": 900
+  },
+  "/static/images/blogs/prompt-versioning-with-prompt-hub/header.webp": {
+    "width": 1200,
+    "height": 630
+  },
+  "/static/images/fleet-hub-topology.webp": {
+    "width": 1200,
+    "height": 675
+  },
+  "/static/images/oodle-openlit/agent-observability.png": {
+    "width": 2000,
+    "height": 1017
+  },
+  "/static/images/oodle-openlit/ai-canvas.png": {
+    "width": 2000,
+    "height": 1020
+  },
+  "/static/images/oodle-openlit/collector-config.png": {
+    "width": 2000,
+    "height": 1466
+  },
+  "/static/images/oodle-openlit/dashboard.png": {
+    "width": 1310,
+    "height": 893
+  },
+  "/static/images/oodle-openlit/hero.png": {
+    "width": 2000,
+    "height": 1050
+  },
+  "/static/images/oodle-openlit/monitors.png": {
+    "width": 1311,
+    "height": 792
+  },
+  "/static/images/oodle-openlit/stack.png": {
+    "width": 1014,
+    "height": 184
+  },
+  "/static/images/oodle-openlit/trace-waterfall.png": {
+    "width": 2000,
+    "height": 1298
+  },
+  "/static/images/openlit-openwebui.jpg": {
+    "width": 2000,
+    "height": 1000
+  },
+  "/static/images/otter_trace_sketch.png": {
+    "width": 1024,
+    "height": 1024
+  },
+  "/static/images/parseable-openlit/agent-overview.png": {
+    "width": 1920,
+    "height": 992
+  },
+  "/static/images/parseable-openlit/agent-run-detail.png": {
+    "width": 1920,
+    "height": 991
+  },
+  "/static/images/parseable-openlit/agent-runs.png": {
+    "width": 1920,
+    "height": 992
+  },
+  "/static/images/parseable-openlit/hero.webp": {
+    "width": 1920,
+    "height": 1080
+  },
+  "/static/images/parseable-openlit/stack.png": {
+    "width": 2048,
+    "height": 1280
+  },
+  "/static/images/victoriametrics-openlit/dashboard.png": {
+    "width": 1499,
+    "height": 841
+  },
+  "/static/images/victoriametrics-openlit/stack.png": {
+    "width": 1766,
+    "height": 1074
+  }
+}

@@ -75,7 +75,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
         {/* Preconnect to critical third-party origins */}
         <link rel="preconnect" href="https://www.googletagmanager.com" crossOrigin="anonymous" />
-        <link rel="preconnect" href="https://mintcdn.com" crossOrigin="anonymous" />
         <link rel="apple-touch-icon" sizes="76x76" href="/static/favicons/apple-touch-icon.png" />
         <link rel="icon" type="image/png" sizes="32x32" href="/static/favicons/favicon-32x32.png" />
         <link rel="icon" type="image/png" sizes="16x16" href="/static/favicons/favicon-16x16.png" />
@@ -98,6 +97,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-5KRK16SZ87"
           strategy="afterInteractive"
+          // Analytics never needs to beat images, fonts, or app code to the network.
+          // Lowercase attribute: React 18.2 does not know the fetchPriority prop.
+          {...{ fetchpriority: 'low' }}
         />
         <Script id="gtag-init" strategy="afterInteractive">
           {`window.dataLayer = window.dataLayer || [];

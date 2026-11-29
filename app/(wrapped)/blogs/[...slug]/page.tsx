@@ -2,6 +2,7 @@ import 'css/prism.css'
 import 'katex/dist/katex.css'
 
 import { components } from '@/components/common/mdx-components'
+import { createBlogImage } from '@/components/common/blog-image'
 import { SafeMdxRenderer } from 'safe-mdx'
 import { sortPosts, coreContent, allCoreContent } from 'pliny/utils/contentlayer'
 import { allBlogs, allAuthors } from 'contentlayer/generated'
@@ -151,7 +152,10 @@ export default async function Page({ params }: { params: { slug: string[] } }) {
         <PostLayout content={mainContent} authorDetails={authorDetails} next={next} prev={prev}>
           {null}
           {/* <MDXLayoutRenderer components={components} toc={post.toc} code={post.body.code} /> */}
-          <SafeMdxRenderer code={post.body.raw} components={components} />
+          <SafeMdxRenderer
+            code={post.body.raw}
+            components={{ ...components, img: createBlogImage(post.images?.[0]) }}
+          />
         </PostLayout>
       </section>
     </div>
