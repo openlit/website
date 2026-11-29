@@ -32,12 +32,15 @@ function secondsToIso(seconds: number) {
  */
 export async function fetchWatchPageDetails(id: string): Promise<WatchPageDetails | null> {
   try {
-    const response = await fetch(youtubeWatchUrl(id), {
+    const response = await fetch(`${youtubeWatchUrl(id)}&hl=en&gl=US`, {
       next: { revalidate: YOUTUBE_REVALIDATE_SECONDS * 24 },
       headers: {
         'User-Agent':
           'Mozilla/5.0 (compatible; OpenLITBot/1.0; +https://openlit.io) AppleWebKit/537.36',
         'Accept-Language': 'en-US,en;q=0.9',
+        // From datacenter IPs (Cloudflare) YouTube can answer with its cookie
+        // consent page instead of the video page; these cookies skip it.
+        Cookie: 'CONSENT=YES+cb; SOCS=CAI',
       },
     })
     if (!response.ok) return null

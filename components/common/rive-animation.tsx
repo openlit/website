@@ -1,11 +1,16 @@
 'use client'
 
-import dynamic from 'next/dynamic'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
 import type { RiveAsset } from 'constants/rive'
 
+type RivePlayerProps = { asset: RiveAsset; onReady: () => void; onError: () => void }
+
 // Separate chunk: the Rive JS and its WASM load only when a slot needs them.
-const RivePlayer = dynamic(() => import('./rive-player'), { ssr: false })
+// A plain import() in an effect, not next/dynamic({ ssr: false }): on
+// Cloudflare, next-on-pages rewrote that loader into a reference to a chunk
+// it never emitted, and the homepage returned HTTP 500.
+const loadRivePlayer = () =>
+  import('./rive-player').then((mod) => mod.default as ComponentType<RivePlayerProps>)
 
 function prefersStatic() {
   if (typeof window === 'undefined') return true
@@ -35,6 +40,7 @@ export function RiveAnimation({
   const [shouldLoad, setShouldLoad] = useState(false)
   const [ready, setReady] = useState(false)
   const [failed, setFailed] = useState(false)
+  const [RivePlayer, setRivePlayer] = useState<ComponentType<RivePlayerProps> | null>(null)
 
   useEffect(() => {
     const node = ref.current
@@ -52,12 +58,27 @@ export function RiveAnimation({
     return () => observer.disconnect()
   }, [asset])
 
+  useEffect(() => {
+    if (!shouldLoad || RivePlayer) return
+    let cancelled = false
+    loadRivePlayer()
+      .then((Player) => {
+        if (!cancelled) setRivePlayer(() => Player)
+      })
+      .catch(() => {
+        if (!cancelled) setFailed(true)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [shouldLoad, RivePlayer])
+
   const showRive = Boolean(asset) && shouldLoad && !failed
 
   return (
     <div ref={ref} className={`relative ${className}`}>
       {!ready || !showRive ? fallback : null}
-      {showRive && asset ? (
+      {showRive && asset && RivePlayer ? (
         <div
           role="img"
           aria-label={label}
