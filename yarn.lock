@@ -2648,6 +2648,24 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@rive-app/canvas-lite@npm:2.45.1":
+  version: 2.45.1
+  resolution: "@rive-app/canvas-lite@npm:2.45.1"
+  checksum: c0918d64e10e030367ca6849005c0e47b857720d110901e9f0f68b3b9eecba868acb8c2fafcd749dc446c6e957e461d28dcc16a8a8eb8b0f68d4c67a3bf8952e
+  languageName: node
+  linkType: hard
+
+"@rive-app/react-canvas-lite@npm:4.37.1":
+  version: 4.37.1
+  resolution: "@rive-app/react-canvas-lite@npm:4.37.1"
+  dependencies:
+    "@rive-app/canvas-lite": 2.45.1
+  peerDependencies:
+    react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0
+  checksum: cecb0d09b2d9a974d3e3d3b4c77dd732e8fbfab39b275a9ecff3294b46d660c642b3e9d6c1a66e52c6da933c3eed9711fe8a921a8c622141dfd1bdc0ed2c41dd
+  languageName: node
+  linkType: hard
+
 "@rollup/pluginutils@npm:^4.0.0":
   version: 4.2.1
   resolution: "@rollup/pluginutils@npm:4.2.1"
@@ -12410,6 +12428,8 @@ __metadata:
     "@radix-ui/react-dialog": ^1.0.5
     "@radix-ui/react-icons": ^1.3.0
     "@radix-ui/react-slot": ^1.0.2
+    "@rive-app/canvas-lite": 2.45.1
+    "@rive-app/react-canvas-lite": 4.37.1
     "@tailwindcss/forms": ^0.5.7
     "@tailwindcss/typography": ^0.5.12
     "@types/mdx": ^2.0.12

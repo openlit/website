@@ -46,3 +46,6 @@ yarn-error.log*
 
 # Contentlayer
 .contentlayer
+
+# rive runtime (copied at build time by scripts/copy-rive-wasm.mjs)
+/public/static/rive/rive-*.wasm

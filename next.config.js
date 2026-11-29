@@ -210,11 +210,17 @@ module.exports = () => {
           source: '/(.*)',
           headers: securityHeaders,
         },
-        {
-          // Immutable cache for hashed Next.js static chunks
-          source: '/_next/static/(.*)',
-          headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
-        },
+        // Immutable cache for hashed Next.js static chunks. Production only: dev
+        // chunk names carry no hash (e.g. app/(wrapped)/page.js), so caching them
+        // for a year makes the browser run stale code after any edit.
+        ...(process.env.NODE_ENV === 'production'
+          ? [
+              {
+                source: '/_next/static/(.*)',
+                headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+              },
+            ]
+          : []),
         {
           // Long-lived cache for public static assets (images, fonts, favicons)
           source: '/static/(.*)',
