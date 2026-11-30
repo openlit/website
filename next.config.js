@@ -28,14 +28,15 @@ class AsciiOnlyEdgeOutputPlugin {
           for (const name of Object.keys(assets)) {
             if (!/\.(js|mjs)$/.test(name)) continue
             const code = assets[name].source().toString()
+            // eslint-disable-next-line no-control-regex -- checking for ASCII-only output
             if (/^[\x00-\x7f]*$/.test(code)) continue
             let output
-            for (const module of [false, true]) {
+            for (const asModule of [false, true]) {
               try {
                 const result = await minify(code, {
                   compress: false,
                   mangle: false,
-                  module,
+                  module: asModule,
                   ecma: 2020,
                   format: { ascii_only: true, comments: 'some' },
                 })
@@ -167,12 +168,13 @@ module.exports = () => {
       return [
         { source: '/blog', destination: '/blogs', permanent: true },
         { source: '/blog/:slug*', destination: '/blogs/:slug*', permanent: true },
+        // Duplicate URLs: redirect to the canonical page so only one is indexed.
+        { source: '/about', destination: '/about-us', permanent: true },
+        { source: '/privacy', destination: '/privacy-policy', permanent: true },
       ]
     },
     async rewrites() {
       return [
-        { source: '/about', destination: '/about-us' },
-        { source: '/privacy', destination: '/privacy-policy' },
         {
           source: '/.well-known/oauth-authorization-server',
           destination: '/oauth/authorization-server',
