@@ -4,17 +4,12 @@ import { prefersMarkdown } from './lib/agent/accept'
 import { MARKDOWN_NOT_FOUND_HEADERS, markdownNotFoundBody } from './lib/agent/not-found-markdown'
 import { decideNegotiation, normalizePathname } from './lib/agent/negotiate'
 import { markdownForPathname } from './lib/llms/pages'
+import { SECURITY_HEADERS } from './lib/security-headers'
 
-/**
- * next.config.js `headers()` are not applied to rendered pages on Cloudflare
- * Pages (next-on-pages), so set the safe baseline here. CSP and X-Frame-Options
- * stay in next.config.js until they are tested against the live site.
- */
-const BASELINE_HEADERS: Record<string, string> = {
-  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
-  'X-Content-Type-Options': 'nosniff',
-  'Referrer-Policy': 'strict-origin-when-cross-origin',
-}
+// next.config.js `headers()` are not applied to rendered pages on Cloudflare
+// Pages (next-on-pages), so the security headers are set here. The values live
+// in lib/security-headers.js, shared with next.config.js.
+const BASELINE_HEADERS: Record<string, string> = SECURITY_HEADERS
 
 function withBaselineHeaders<T extends Response>(response: T): T {
   for (const [key, value] of Object.entries(BASELINE_HEADERS)) {
