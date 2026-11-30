@@ -4,6 +4,7 @@ import { prefersMarkdown } from './lib/agent/accept'
 import { MARKDOWN_NOT_FOUND_HEADERS, markdownNotFoundBody } from './lib/agent/not-found-markdown'
 import { decideNegotiation, normalizePathname } from './lib/agent/negotiate'
 import { markdownForPathname } from './lib/llms/pages'
+import { isPreviewHost, PREVIEW_ROBOTS } from './lib/agent/preview-host'
 
 /**
  * next.config.js `headers()` are not applied to rendered pages on Cloudflare
@@ -24,7 +25,12 @@ function withBaselineHeaders<T extends Response>(response: T): T {
 }
 
 export function middleware(request: NextRequest) {
-  return withBaselineHeaders(handle(request))
+  const response = withBaselineHeaders(handle(request))
+  // Preview deployments must never compete with openlit.io in search results.
+  if (isPreviewHost(request.headers.get('host'))) {
+    response.headers.set('X-Robots-Tag', PREVIEW_ROBOTS)
+  }
+  return response
 }
 
 function handle(request: NextRequest) {
