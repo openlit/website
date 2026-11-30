@@ -5,6 +5,9 @@ const SITE = 'https://openlit.io'
 const DEFINITION = OPENLIT_DEFINITION
 const LOGO = `${SITE}/static/images/logo.png`
 const SHARE_IMAGE = `${SITE}/static/images/og-image.png`
+// A real product screenshot (the README hero: an agent trace with LLM calls, tool calls and cost).
+const PRODUCT_SCREENSHOT =
+  'https://raw.githubusercontent.com/openlit/openlit/main/docs/images/readme-hero-coding-agent-trace.png'
 const GITHUB_REPO = 'https://github.com/openlit/openlit'
 const DOCS_INSTALL = 'https://docs.openlit.io/latest/openlit/installation'
 const DOCS_OVERVIEW = 'https://docs.openlit.io/latest/overview'
@@ -145,7 +148,7 @@ export const applicationSchema = {
   ],
   url: SITE,
   image: SHARE_IMAGE,
-  screenshot: SHARE_IMAGE,
+  screenshot: PRODUCT_SCREENSHOT,
   operatingSystem: 'Linux, Windows, macOS',
   applicationCategory: 'DeveloperApplication',
   applicationSubCategory: 'AI agent and LLM observability platform',

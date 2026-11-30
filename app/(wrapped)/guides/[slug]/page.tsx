@@ -48,7 +48,7 @@ export default function GuidePage({ params }: { params: { slug: string } }) {
         headline: guide.title,
         datePublished: guide.published,
         dateModified: guide.updated,
-        author: { '@id': SCHEMA_IDS.org },
+        author: { '@id': SCHEMA_IDS.founder },
         keywords: guide.keywords.join(', '),
         mainEntity: { '@id': `${url}#itemlist` },
       },
