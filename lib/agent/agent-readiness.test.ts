@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { prefersMarkdown } from './accept.ts'
+import { isPreviewHost } from './preview-host.ts'
 import { WHEN_TO_USE_SECTION } from './instructions.ts'
 import { apiError } from './json-error.ts'
 import { markdownNotFoundBody } from './not-found-markdown.ts'
@@ -226,4 +227,15 @@ test('onboarding and CLI payloads are self-serve', () => {
   }).body as { homebrew: { install: string; formula_url: string } }
   assert.match(cli.homebrew.install, /^brew install /)
   assert.match(cli.homebrew.formula_url, /homebrew-openlit/)
+})
+
+test('only Cloudflare Pages preview subdomains are treated as previews', () => {
+  assert.equal(isPreviewHost('665236bc.website-9f7.pages.dev'), true)
+  assert.equal(isPreviewHost('competitors.website-9f7.pages.dev'), true)
+  assert.equal(isPreviewHost('Feat-X.Website-9f7.pages.dev:443'), true)
+  assert.equal(isPreviewHost('website-9f7.pages.dev'), false)
+  assert.equal(isPreviewHost('openlit.io'), false)
+  assert.equal(isPreviewHost('www.openlit.io'), false)
+  assert.equal(isPreviewHost('localhost:3000'), false)
+  assert.equal(isPreviewHost(null), false)
 })
