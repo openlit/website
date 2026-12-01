@@ -39,6 +39,10 @@ function entry({
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const published = allBlogs.filter((post) => !post.draft)
+  // Reposts whose canonical is the partner's site are not ours to index.
+  const ownPosts = published.filter(
+    (post) => !post.canonicalUrl || post.canonicalUrl.startsWith(`${SITE}/`)
+  )
   const latestPostDate = published.reduce<string | undefined>((latest, post) => {
     const date = toDate(post.lastmod || post.date)
     if (!date) return latest
@@ -126,12 +130,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     }),
     entry({
-      path: 'about',
-      lastModified: CONTENT_UPDATED,
-      changeFrequency: 'monthly',
-      priority: 0.6,
-    }),
-    entry({
       path: 'contact',
       lastModified: CONTENT_UPDATED,
       changeFrequency: 'yearly',
@@ -143,6 +141,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'monthly',
       priority: 0.7,
     }),
+    // /shorts itself redirects to the latest short, so only the short pages are listed.
     entry({
       path: 'videos',
       lastModified: CONTENT_UPDATED,
@@ -150,19 +149,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     }),
     entry({
-      path: 'shorts',
-      lastModified: CONTENT_UPDATED,
-      changeFrequency: 'daily',
-      priority: 0.7,
-    }),
-    entry({
       path: 'privacy-policy',
-      lastModified: CONTENT_UPDATED,
-      changeFrequency: 'yearly',
-      priority: 0.3,
-    }),
-    entry({
-      path: 'privacy',
       lastModified: CONTENT_UPDATED,
       changeFrequency: 'yearly',
       priority: 0.3,
@@ -202,7 +189,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })
   )
 
-  const blogRoutes = published.map((post) =>
+  const blogRoutes = ownPosts.map((post) =>
     entry({
       path: post.path,
       lastModified: post.lastmod || post.date,

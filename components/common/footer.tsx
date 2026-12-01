@@ -73,7 +73,7 @@ const linkGroups = [
   {
     heading: 'Legal',
     links: [
-      { text: 'Privacy Policy', link: '/privacy' },
+      { text: 'Privacy Policy', link: '/privacy-policy' },
       { text: 'Terms of Service', link: '/terms' },
       {
         text: 'Security',

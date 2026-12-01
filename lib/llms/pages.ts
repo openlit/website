@@ -603,7 +603,7 @@ export const LLM_PAGES: LlmPage[] = [
   },
   {
     mdPath: '/privacy.md',
-    htmlPath: '/privacy',
+    htmlPath: '/privacy-policy',
     title: 'Privacy Policy',
     summary:
       'How OpenLIT handles information on openlit.io. Self-hosted OpenLIT does not send your traces to us.',
