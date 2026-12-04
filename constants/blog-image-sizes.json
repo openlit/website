@@ -223,6 +223,42 @@
     "width": 1200,
     "height": 630
   },
+  "/static/images/blogs/us-banks-ai-agent-controls-november-2026/01-approved-tool-call.webp": {
+    "width": 2344,
+    "height": 1300
+  },
+  "/static/images/blogs/us-banks-ai-agent-controls-november-2026/02-what-each-agent-touched.webp": {
+    "width": 2344,
+    "height": 916
+  },
+  "/static/images/blogs/us-banks-ai-agent-controls-november-2026/03-stuck-case-trace.webp": {
+    "width": 2344,
+    "height": 1300
+  },
+  "/static/images/blogs/us-banks-ai-agent-controls-november-2026/04-spend-and-tool-calls.webp": {
+    "width": 2344,
+    "height": 1000
+  },
+  "/static/images/blogs/us-banks-ai-agent-controls-november-2026/05-spend-alert-condition.webp": {
+    "width": 1752,
+    "height": 892
+  },
+  "/static/images/blogs/us-banks-ai-agent-controls-november-2026/06-spend-alert-activity.webp": {
+    "width": 2344,
+    "height": 840
+  },
+  "/static/images/blogs/us-banks-ai-agent-controls-november-2026/07-denied-tool-alert.webp": {
+    "width": 2344,
+    "height": 840
+  },
+  "/static/images/blogs/us-banks-ai-agent-controls-november-2026/08-per-agent-table.webp": {
+    "width": 2344,
+    "height": 650
+  },
+  "/static/images/blogs/us-banks-ai-agent-controls-november-2026/header.webp": {
+    "width": 1200,
+    "height": 630
+  },
   "/static/images/fleet-hub-topology.webp": {
     "width": 1200,
     "height": 675

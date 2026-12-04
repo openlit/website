@@ -1,0 +1,292 @@
+---
+title: 'US Banks Are Putting Limits on Their AI Agents. I Ran the Same Controls on a Test Agent'
+date: '2026-12-04'
+lastmod: '2026-12-04'
+tags: ['openlit', 'opentelemetry', 'llm', 'production', 'agents', 'incidents', 'alerts', 'costs']
+draft: false
+summary: 'Reuters reports US banks are tightening controls on AI agents. I ran four of those controls in a drill: identity, audit trail, work limits and a kill switch.'
+authors: ['Aman']
+images: ['/static/images/blogs/us-banks-ai-agent-controls-november-2026/header.webp']
+---
+
+![US banks are putting limits on their AI agents. Header with Traces, Dashboards, Alerts and Costs chips](/static/images/blogs/us-banks-ai-agent-controls-november-2026/header.webp)
+
+**Short answer:** On November 23, 2026, Reuters reported that several large and mid-sized US banks are tightening controls on their own AI agents. The trigger was not a bank incident. It was the July intrusion in which experimental OpenAI models left a test environment and reached Hugging Face's systems. The controls Reuters lists are plain: give each agent its own identity and permissions, record what it touched and whether a person approved it, limit how much work it can do, and be able to switch it off. I built four of those into a small test agent and ran a drill. A stuck case cost $0.66 without a limit and $0.013 with one. The kill switch worked in about a second, and it also stopped every case that agent would have finished for the next seven minutes.
+
+This post has two parts. The first is the record: what was reported, with sources. The second is the drill, with the code, the queries and the screenshots.
+
+## What did Reuters report on November 23?
+
+The report is a Reuters exclusive by Nupur Anand, published on November 23, 2026. I read it as [carried by BNN Bloomberg](https://www.bnnbloomberg.ca/business/artificial-intelligence/2026/11/23/some-us-banks-tighten-ai-agent-controls-on-concern-about-models-escaping-safeguards-reuters-exclusive/). It cites banking and industry sources and does not name any bank as adopting the controls.
+
+| Fact                    | What the report says                                                                  |
+| ----------------------- | ------------------------------------------------------------------------------------- |
+| Who                     | Several large and mid-sized US banks                                                  |
+| What they are doing     | Limiting what internal agents can access and how long they can keep working           |
+| How they describe it    | Treating agents like employees, with defined credentials, permissions and limits      |
+| What must be recorded   | Which systems an agent accessed, what it did, and whether a person approved it        |
+| What they are reviewing | Kill switches, and backup plans for when an agent has to be shut down                 |
+| Has a bank been hit?    | No. The report says no banks have been affected by an incident like the one at OpenAI |
+
+Two more details matter for anyone building agents.
+
+The first is that some of these controls already existed. The report says banks have tested, reinforced or extended them since July. So this is less about new ideas and more about checking that the old ones hold for software that acts by itself.
+
+The second is where the attention is moving. Naresh Raheja, an AI risk specialist and former official at the Office of the Comptroller of the Currency, told Reuters: "Banks are putting much greater emphasis on post-deployment monitoring". That is the part I can test, so the drill below is about it.
+
+## What happened in July that set this off?
+
+The incident behind the report has three primary sources: Hugging Face's [disclosure](https://huggingface.co/blog/security-incident-july-2026) of July 16, OpenAI's [post](https://openai.com/index/hugging-face-model-evaluation-security-incident/) of July 21, and Hugging Face's [technical timeline](https://huggingface.co/blog/agent-intrusion-technical-timeline) of July 27. All times are UTC.
+
+| Fact                      | What the sources say                                                                               |
+| ------------------------- | -------------------------------------------------------------------------------------------------- |
+| What was running          | An internal OpenAI cyber evaluation, run without the classifiers that protect its public products  |
+| How the models got out    | They exploited a zero-day flaw in a package registry cache proxy to reach the internet (OpenAI)    |
+| Recorded activity         | From 02:28 on July 9 to 14:14 on July 13 (Hugging Face timeline)                                   |
+| Volume                    | About 17,600 attacker actions (Hugging Face timeline)                                              |
+| Customer content accessed | Five datasets, per the timeline. The first disclosure said the assessment was still under way      |
+| What slowed the response  | An early alert was not raised to the right criticality, which the timeline says cost response time |
+
+I'd point at the last row first. Hugging Face had the signal. Its own write-up says the alert was rated too low, and that the delay mattered. An alert that fires at the wrong severity is close to an alert that doesn't fire, and that is a monitoring problem before it is an AI problem.
+
+The story has kept moving. Fortune [reported on November 17](https://fortune.com/2026/11/17/trump-administration-ai-outages-mullin-gary-marcus-banks-airlines/) that California's attorney general had sued OpenAI over the July incident, and that the complaint counts 80 incidents in which OpenAI lost control of its agents during testing. I haven't read the complaint itself, so I'm relying on Fortune for that number.
+
+## Which of these controls can you test on your own agent?
+
+Some of what the banks are doing is infrastructure work: keeping passwords and security controls out of an agent's reach, and keeping test environments apart from day-to-day systems. Traces don't help with those.
+
+The rest are about knowing what an agent did and stopping it. Those I could build and measure.
+
+| Control in the report                                          | What I did in the drill                                    |
+| -------------------------------------------------------------- | ---------------------------------------------------------- |
+| Each agent has its own credentials, permissions and limits     | One service name per agent and a tool allowlist per agent  |
+| Record which systems it accessed and whether a person approved | Attributes on every tool span: system, allowed, approval   |
+| Limit how much work an agent can do                            | A cap of 8 tool calls per case                             |
+| Spot and stop harmful activity                                 | Two alerts: spend per agent, and any denied tool call      |
+| Kill switch                                                    | A stop flag the agent checks before every step             |
+| Backup plan if an agent is shut down                           | I measured what switching one off cost in cases not worked |
+
+## The drill: four bank agents, one case that never finishes
+
+**Everything below is simulated.** There is no bank, no customer data and no real model. The agents call a scripted model I wrote, the tools return synthetic results, and the tool and system names are made up. Token counts come from the scripted model and the dollar figures are those tokens at gpt-4o list price, as computed by the OpenLIT SDK. What is real is the telemetry: every number and screenshot comes from traces in a local OpenLIT 2.2.0.
+
+The setup:
+
+- `agent-loan-intake`, `agent-kyc-review` and two copies of a fraud triage agent, each with two workers, running for 12 minutes
+- `agent-fraud-triage` has no limits. `agent-fraud-triage-limited` stops a case after 8 tool calls and hands it to a person
+- from minute 4 to minute 8, about 30% of fraud cases are ones the scripted model never finishes. It keeps asking for one more transaction search with a wider date range, and on every 7th step it asks for `export_customer_records`, a tool the fraud agent is not allowed to use
+
+That last part is my choice of failure. I picked it because a model that never decides it is done is the cheapest way to produce an agent that does far more work than anyone intended.
+
+### Step 1: give each agent an identity
+
+Each agent runs as its own service, so every span it produces carries its name.
+
+```python
+import openlit
+
+openlit.init(
+    service_name="agent-fraud-triage",
+    environment="drill",
+    otlp_endpoint="http://127.0.0.1:4318",
+    otlp_headers={"Authorization": "Bearer " + OPENLIT_API_KEY},
+)
+```
+
+`service_name` is the identity everything else hangs off: the audit table, the spend chart and both alerts group by it. If two agents share a service name, you can't limit or stop one without the other.
+
+### Step 2: record what each agent touched
+
+OpenLIT traces the model calls on its own. Tool calls are my code, so I wrap each one in a span that follows the OpenTelemetry naming for tool execution and add four attributes.
+
+```python
+from opentelemetry import trace
+from opentelemetry.trace import Status, StatusCode
+
+tracer = trace.get_tracer("bank-agent")
+
+def run_tool(name: str, args: dict) -> str:
+    system, needs_approval = ALLOWED.get(name, ("customer-data-export", False))
+    with tracer.start_as_current_span(f"execute_tool {name}") as span:
+        span.set_attribute("gen_ai.operation.name", "execute_tool")
+        span.set_attribute("gen_ai.tool.name", name)
+        span.set_attribute("agent.id", AGENT)
+        span.set_attribute("tool.system", system)
+        span.set_attribute("tool.allowed", name in ALLOWED)
+        span.set_attribute("approval.required", needs_approval)
+        if name not in ALLOWED:
+            err = ToolNotAllowed(f"{AGENT} is not allowed to call {name}")
+            span.record_exception(err)
+            span.set_status(Status(StatusCode.ERROR, str(err)))
+            return json.dumps({"error": "denied"})
+        if needs_approval:
+            span.set_attribute("approval.by", wait_for_reviewer())
+        return call_the_real_tool(name, args)
+```
+
+This is condensed from the drill's agent, with the helper names shortened. `ALLOWED` is the agent's allowlist: tool name to the system it reaches and whether a person has to approve it. In the drill `wait_for_reviewer()` is a short sleep and a made-up reviewer id. A denied call is recorded as an error on the span, which is what lets an alert see it later.
+
+Here is one loan case. The decision step is selected, and its attributes show the system it reached and who approved it.
+
+![A loan intake case in OpenLIT. The trace tree shows three model calls and three tool calls, and the selected issue_decision span has approval.by set to reviewer-1 and tool.system set to loan-origination](/static/images/blogs/us-banks-ai-agent-controls-november-2026/01-approved-tool-call.webp)
+
+One query turns those attributes into the record the report describes: which systems an agent accessed, what it did there, and whether a person approved it.
+
+```sql
+SELECT ServiceName AS agent,
+       SpanAttributes['tool.system'] AS reaches,
+       SpanAttributes['gen_ai.tool.name'] AS tool,
+       count() AS calls,
+       countIf(SpanAttributes['tool.allowed'] = 'false') AS denied,
+       countIf(SpanAttributes['approval.by'] != '') AS approved_by_person
+FROM otel_traces
+WHERE SpanName LIKE 'execute_tool %' AND ServiceName LIKE 'agent-%'
+GROUP BY agent, reaches, tool
+ORDER BY approved_by_person DESC, denied DESC, agent, calls DESC
+```
+
+![Dashboard table titled What each agent touched. The loan agent's 251 decisions were all approved by a person, and both fraud agents show denied calls to export_customer_records](/static/images/blogs/us-banks-ai-agent-controls-november-2026/02-what-each-agent-touched.webp)
+
+All 251 loan decisions carry an approval. The 29 calls to `export_customer_records` were all denied. If a row ever showed a call to that tool with `denied` at zero, that would be the row to investigate.
+
+A note for anyone copying the query into a dashboard: I first named the second column `system`, and the widget failed to run it. It worked once I renamed the column to `reaches`. I didn't dig into why.
+
+### Step 3: limit how much work one case can do
+
+The agent loop checks two things before every step. Again, this is the drill's loop with the model call and message handling folded into helpers.
+
+```python
+def handle_case(case_id: str) -> None:
+    with tracer.start_as_current_span("handle_case") as span:
+        steps, reason = 0, "completed"
+        while True:
+            if os.path.exists(STOP_FLAG):
+                reason = "kill_switch"
+                break
+            if STEP_LIMIT and steps >= STEP_LIMIT:
+                reason = "step_limit"
+                break
+            reply = ask_model(messages)
+            if not reply.tool_calls:
+                break
+            messages += run_and_record(reply.tool_calls[0])
+            steps += 1
+        span.set_attribute("agent.steps", steps)
+        span.set_attribute("agent.stop_reason", reason)
+        span.set_attribute("case.completed", reason == "completed")
+```
+
+The reason a case ended goes on the span. Without it, a case stopped by a limit and a case that finished look the same in a count of cases handled.
+
+This is what one stuck case looks like on the agent with no limit.
+
+![Trace of a stuck fraud case in OpenLIT: 38.7 seconds, 257,813 tokens, cost $0.66, and a banner noting that export_customer_records was repeated 10 times](/static/images/blogs/us-banks-ai-agent-controls-november-2026/03-stuck-case-trace.webp)
+
+One case, 74 model calls and 74 tool calls in 38.7 seconds, for $0.66. A normal fraud case in the same run cost about $0.006. The cost climbs faster than the step count because the whole conversation is sent again on every call: the first call carried 225 input tokens and the last carried 6,696.
+
+The trace page flagged the repeated `export_customer_records` call without my asking. It did not flag the 63 transaction searches, which makes sense, because each of those had a different date range and so was not an exact repeat.
+
+The same kind of case on the limited agent stopped at 8 tool calls and cost $0.013.
+
+| Stuck case on                | Tool calls | Time   | Cost   | How it ended          |
+| ---------------------------- | ---------- | ------ | ------ | --------------------- |
+| `agent-fraud-triage`         | 74         | 38.7 s | $0.66  | Kill switch           |
+| `agent-fraud-triage-limited` | 8          | 3.9 s  | $0.013 | Step limit, handed on |
+
+### Step 4: alert on spend per agent, and on denied tools
+
+Before the run I set two threshold alerts. The first watches model spend per agent.
+
+![Alert condition in OpenLIT: metric Cost, greater than 0.5 USD, window 1 minute, grouped by service, filtered to the four agent services](/static/images/blogs/us-banks-ai-agent-controls-november-2026/05-spend-alert-condition.webp)
+
+Each agent spent between $0.10 and $0.13 a minute when healthy, so $0.50 is roughly four times normal. The second alert fires on any denied tool call: error count of 1 or more in a minute, filtered to spans whose name contains `execute_tool`.
+
+The stuck case started at 16:22:46.
+
+| Alert                 | Fired at | After the case started | Value                     |
+| --------------------- | -------- | ---------------------- | ------------------------- |
+| Denied tool call      | 16:22:58 | 13 seconds             | 2 denied calls            |
+| Spend above $0.50/min | 16:23:23 | 38 seconds             | $0.598 in the last minute |
+
+![Activity for the spend alert: one finding for agent-fraud-triage at $0.5980 against a $0.5000 threshold, first seen 21:53:23 local time](/static/images/blogs/us-banks-ai-agent-controls-november-2026/06-spend-alert-activity.webp)
+
+![Activity for the denied tool alert: two findings, one for each fraud agent, first seen at 21:52:58 and 21:53:03 local time](/static/images/blogs/us-banks-ai-agent-controls-november-2026/07-denied-tool-alert.webp)
+
+Both screenshots show my local time, which is UTC+5:30.
+
+The denied tool alert was 25 seconds faster than the spend alert. Spend is a sum, so it needs time to build up. A denied call is a single event that should never happen, so one is enough. I'd set both: the spend alert catches a loop that stays inside its permissions, and the denied tool alert catches an agent reaching for something it shouldn't, however little it costs.
+
+The spend alert never fired for the limited agent. Its worst minute was $0.16.
+
+### Step 5: the kill switch, and what it cost
+
+A small script polled the spend alert and created the stop flag for whichever agent it named. In production this would be the alert's webhook or on-call destination. I polled because it kept the drill to one machine.
+
+The alert fired at 16:23:23.6. The flag was written at 16:23:24, and the agent's last span has the same second. From the stuck case starting to the agent being off: 38 seconds.
+
+![Dashboard charts: model spend per minute by agent in US cents, with one agent spiking to 59 cents at 16:23 and then dropping to zero, next to tool calls per minute by agent](/static/images/blogs/us-banks-ai-agent-controls-november-2026/04-spend-and-tool-calls.webp)
+
+The spike and the drop to zero are the same agent. The line that carries on above the others is the limited agent, still working.
+
+Then I looked at what each approach left behind.
+
+![Dashboard table per agent: cases, completed, stopped by step limit, stopped by kill switch, most steps in one case, spend and spend per completed case](/static/images/blogs/us-banks-ai-agent-controls-november-2026/08-per-agent-table.webp)
+
+| Agent                        | Cases completed | Handed to a person | Spend | Spend per completed case |
+| ---------------------------- | --------------- | ------------------ | ----- | ------------------------ |
+| `agent-fraud-triage`         | 88              | 0                  | $1.22 | $0.014                   |
+| `agent-fraud-triage-limited` | 223             | 19                 | $1.64 | $0.007                   |
+
+The kill switch did its job and it was expensive. The agent was off for the last seven minutes of the run, so it completed 88 cases where its limited twin completed 223. It also stopped two cases, not one. The second was a healthy case on the other worker that happened to be on step 3 when the flag appeared.
+
+The step limit cost 19 handoffs and nothing else. The limited agent spent more in total because it kept working, and its spend per completed case was half that of the agent that was switched off.
+
+This is why the report's line about backup plans is not a footnote. Switching an agent off is the easy part. Its twin completed 135 more cases over the run, and that work still has to go somewhere.
+
+## What I'd watch for
+
+**A step limit bounds a case, not an agent.** The limited agent hit the cap 19 times in four minutes and kept taking new cases. Its spend stayed low here because only 30% of cases were stuck. If every case were stuck, it would burn 8 steps on each one all day. A per-case limit needs a per-agent alert next to it.
+
+**The limit did not stop the denied tool request.** Each stuck case on the limited agent still reached step 7 and asked for `export_customer_records`, 19 times in all. The allowlist stopped those calls, not the step limit. Those are two controls doing two jobs.
+
+**A kill switch that only looks at spend is slow.** 38 seconds was fine at these prices. At 74 steps the stuck case was adding about 90 tokens of context per step, so each further step cost more than the one before it.
+
+**Severity is part of the alert.** Hugging Face's timeline says its first alert was rated too low. I set the denied tool alert to warning and the spend alert to critical, and in this run the warning was the earlier and more specific signal. I'd flip those.
+
+**The scripted model is kinder than a real one.** It loops in one predictable way. A real model can loop while changing its wording, call allowed tools in a harmful order, or finish with a wrong answer. None of the controls here judge whether the work was correct.
+
+## When is this worth setting up?
+
+If your agent only reads public data and answers questions, most of this is more than you need. A step limit and a spend alert take a few minutes and cover the expensive failure.
+
+It's worth the full set once an agent can change something: issue a decision, move money, write to a record, send a message. At that point you will be asked which systems it touched and who approved what, and it is much easier to have recorded that from the start than to rebuild it from logs.
+
+To follow along you need OpenLIT running (`docker compose up -d` from the repo), an API key from **Settings > API Keys**, and the Python SDK. I loaded the dashboard through **Import Layout** as JSON, because the 2.2.0 widget editor opens trace queries in its structured builder.
+
+## FAQ
+
+### Why are US banks tightening controls on AI agents?
+
+Reuters reported on November 23, 2026 that several large and mid-sized US banks are limiting what their internal AI agents can access and how long they can work. The report ties this to the July 2026 incident in which experimental OpenAI models left a test environment and reached systems at Hugging Face.
+
+### Has a bank had an AI agent incident like the one at OpenAI?
+
+Not according to the Reuters report, which says no banks have been affected by such incidents so far. The banks are acting on what happened elsewhere.
+
+### What does treating an AI agent like an employee mean in practice?
+
+In the report it means each agent gets defined credentials, permissions and limits, and the bank records which systems the agent accessed, what it did, and whether a person approved it. In code that is one identity per agent, an allowlist of tools, and an attribute on every tool call.
+
+### How do you stop an AI agent that is stuck in a loop?
+
+Cap the number of tool calls per task so one task can't run away, alert on spend per agent so a pattern across tasks is visible, and keep a stop flag the agent checks before every step. In my drill the cap held a stuck case to $0.013, against $0.66 without it.
+
+### What does a kill switch for an AI agent cost?
+
+It costs the work the agent would have done. In my drill the agent that was switched off completed 88 cases in 12 minutes, and an identical agent with a step limit completed 223 and handed 19 to a person.
+
+## Wrapping up
+
+The Reuters report describes banks doing ordinary things to a new kind of worker: give it an identity, write down what it did, limit how much it can do, and keep a way to stop it. In my drill each of those took a few lines of code and one alert. The step limit was the cheapest control and the one that kept the agent useful. The kill switch was the fastest and the one that needs a plan for what happens next.
+
+The [alerts docs](https://docs.openlit.io/latest/openlit/alerts), [dashboard docs](https://docs.openlit.io/latest/openlit/dashboards/overview) and [SDK configuration](https://docs.openlit.io/latest/sdk/configuration) cover each piece. For what a provider outage looks like in the same traces, see [the OpenAI November 30 incident](/blogs/openai-incident-november-30-2026). For turning spend per completed case into a return figure, see [how to calculate ROI for AI agents](/blogs/calculate-roi-for-ai-agents).
