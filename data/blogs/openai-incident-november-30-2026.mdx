@@ -1,0 +1,258 @@
+---
+title: "OpenAI's November 30 Incident: 59 Minutes on the Status Page, and What Your Own Traces Would Show"
+date: '2026-12-04'
+lastmod: '2026-12-04'
+tags: ['openlit', 'opentelemetry', 'llm', 'production', 'incidents', 'alerts', 'dashboards']
+draft: false
+summary: 'What OpenAI reported on November 30, 2026, and a drill that shows how a provider incident looks in your own traces: retries, error rate, alerts and a fallback.'
+authors: ['Aman']
+images: ['/static/images/blogs/openai-incident-november-30-2026/header.webp']
+---
+
+![OpenAI's November 30 incident, seen from your traces. Header with Traces, Exceptions, Dashboards and Alerts chips](/static/images/blogs/openai-incident-november-30-2026/header.webp)
+
+**Short answer:** On Monday, November 30, 2026, OpenAI's status page showed elevated errors when loading or resuming conversations in ChatGPT Work and Codex, from 13:08 to 14:07 UTC. That is 59 minutes. The entry has two updates and neither names a cause. A status page tells you what a provider chose to report about its own products. It can't tell you how many of your requests failed, so I ran a drill to see what a similar window looks like in an application's own traces. The SDK's retries hid about two thirds of the failures, and an alert I'd set at 20% fired for only 15 seconds.
+
+I covered the incident in a short video the next day:
+
+<YoutubeEmbed
+  videoId="j3TukCgKghM"
+  title="OpenAI incident, 30 November 2026: ChatGPT Work and Codex errors"
+/>
+
+This post has two parts. The first is the record: what the status page says, with times. The second is the drill, with the code, the queries and the screenshots, so you can run the same thing against your own setup.
+
+## What did OpenAI report on November 30?
+
+Everything here comes from [status.openai.com](https://status.openai.com/incidents/01M8PEZ6ST0071XMVZ4067FTR0), read on December 3. All times are UTC.
+
+| Fact              | What the status page shows                                                       |
+| ----------------- | -------------------------------------------------------------------------------- |
+| Title             | Elevated errors when loading or resuming conversations in ChatGPT Work and Codex |
+| Components listed | Conversations, ChatGPT Work, Codex Web                                           |
+| First update      | 13:08, "We are investigating the issue for the listed services."                 |
+| Last update       | 14:07, "All impacted services have now fully recovered."                         |
+| Duration          | 59 minutes                                                                       |
+| Cause             | Not stated in either update                                                      |
+
+Two details are easy to miss.
+
+The first is scope. The components are ChatGPT products. Chat Completions and Responses, the API components most applications call, are not on the entry. If your product calls the API, this incident may never have touched you, and the page gives you no way to confirm that for your own traffic.
+
+The second is timing. The status page's public API gives both updates a `created_at` of 14:50:30, which is 43 minutes after the recovery time shown on the page. That reads to me like an entry written up afterwards with the times filled in. OpenAI doesn't say so, and I'm not criticising it: writing an incident up after you've fixed it is normal. It does mean that anyone watching the page during those 59 minutes may have seen nothing.
+
+## How does it fit with the week around it?
+
+The November 30 entry was the fourth on OpenAI's status page in eight days. Each of the four names ChatGPT or Codex.
+
+| Date (UTC)       | Entry                                                          | Time on the page    |
+| ---------------- | -------------------------------------------------------------- | ------------------- |
+| Nov 23           | Elevated errors with GPT-6 conversations on paid ChatGPT plans | 48 minutes          |
+| Nov 25           | ChatGPT, ChatGPT Work and Codex Cloud conversation errors      | 4 hours 24 minutes  |
+| Nov 25 to Nov 26 | Codex GitHub reviews and pull request merges                   | 21 hours 40 minutes |
+| Nov 30           | Loading or resuming conversations in ChatGPT Work and Codex    | 59 minutes          |
+
+OpenAI tied the Codex entry to a GitHub service disruption. For the other three it gave no cause.
+
+There's one update since the video. Later on November 30, from 20:45 to 21:37, OpenAI posted a second entry, "Elevated errors in ChatGPT", covering ChatGPT conversations, ChatGPT Work and voice conversations that failed to save to chat history. December 1 and 2 added three more entries for ChatGPT and Codex, plus one about errors viewing API usage, where OpenAI wrote that it had seen no evidence of impact to model requests.
+
+## Why can't the status page answer your question?
+
+During an incident you have one question: how much of my traffic is failing right now? The status page answers a different one, which is what the provider has confirmed and decided to publish.
+
+Those differ in three ways. The page covers the provider's products, and your traffic is one slice of one of them. The page can lag, as the timestamps above suggest. And the page says "elevated errors", which could mean 2% or 60%.
+
+Your own telemetry has none of those problems, as long as it records every model call with its status. So I built a small drill to see what it would show.
+
+## The drill: a provider that fails for four minutes
+
+This is a simulation, and I want to be clear about what's real in it. The provider is a mock OpenAI-compatible server on my laptop. For four minutes in a 16 minute run it returns HTTP 500 on 55% of calls and answers the rest more slowly. I picked 55% myself. OpenAI hasn't published an error rate for any of the incidents above. What's real is everything downstream: the OpenAI Python SDK and its retries, the [OpenLIT](https://github.com/openlit/openlit) SDK (1.45), and OpenLIT 2.2.0 storing the traces, drawing the dashboard and firing the alert.
+
+Two copies of one service ran against that mock at the same time. `chat-backend` is the plain version. `chat-backend-fallback` switches to a second model when the first one fails.
+
+### Step 1: Instrument the service
+
+The whole instrumentation is `openlit.init()`. It patches the OpenAI client, so every model call becomes a span with the model, tokens, cost and status, with no wrapper code around the call.
+
+```python
+import openlit
+from openai import OpenAI, APIStatusError, APIConnectionError
+from opentelemetry import trace
+
+openlit.init(service_name="chat-backend-fallback", environment="drill")
+
+primary = OpenAI()                                   # SDK default: 2 retries
+backup = OpenAI(base_url=BACKUP_URL, max_retries=0)  # a second provider or region
+
+@openlit.trace
+def answer_question(question: str) -> str:
+    span = trace.get_current_span()
+    msgs = [{"role": "system", "content": "You are the help assistant for Acme. Keep answers under 60 words."},
+            {"role": "user", "content": question}]
+    try:
+        reply = primary.chat.completions.create(model="gpt-4o-mini", messages=msgs)
+        span.set_attribute("llm.fallback", False)
+    except (APIStatusError, APIConnectionError):
+        reply = backup.chat.completions.create(model="backup-small", messages=msgs)
+        span.set_attribute("llm.fallback", True)
+    return reply.choices[0].message.content
+```
+
+The endpoint and API key come from the environment, as in the [SDK configuration docs](https://docs.openlit.io/latest/sdk/configuration):
+
+```bash
+export OTEL_EXPORTER_OTLP_ENDPOINT="http://127.0.0.1:4318"
+export OTEL_EXPORTER_OTLP_HEADERS="Authorization=Bearer <openlit-api-key>"
+```
+
+`@openlit.trace` makes `answer_question` the parent span, so one user request is one trace. The plain `chat-backend` is the same code without the `except` branch.
+
+### Step 2: Look at one failed request
+
+Here's a request from `chat-backend` 1.5 seconds into the failure window:
+
+![Trace of answer_question in chat-backend with status STATUS_CODE_ERROR, duration 3.60 seconds, a chat gpt-4o-mini child span and three POST spans of 0.59, 0.95 and 0.67 seconds, and the status message InternalServerError: Error code: 500](/static/images/blogs/openai-incident-november-30-2026/01-failed-request-trace.webp)
+
+_One failed request: three HTTP attempts under a single model call, 3.6 seconds before the user saw an error._
+
+The three `POST` spans are the part I'd overlooked before running this. The OpenAI SDK retries a failed call twice by default, with a pause between attempts. OpenLIT records each attempt as its own HTTP span under the `chat gpt-4o-mini` span, so the trace shows the user waited 3.6 seconds for an error that the provider returned in 0.59.
+
+The [Exceptions tab](https://docs.openlit.io/latest/openlit/observability/telemetry/traces) lists every failed span as it arrives. During the window it filled with `POST` rows from both services:
+
+![OpenLIT Exceptions tab with an hourly volume bar and a list of failed POST spans from chat-backend and chat-backend-fallback, each with its time, span id and duration](/static/images/blogs/openai-incident-november-30-2026/02-exceptions.webp)
+
+_Failed HTTP attempts from both services, newest first._
+
+### Step 3: Chart the failure rate per minute
+
+A list of errors tells you something is wrong. A rate tells you how wrong. This is the query behind the "Failed model calls per minute" chart:
+
+```sql
+WITH
+    parseDateTimeBestEffort('{{filter.timeLimit.start}}') AS start_time,
+    parseDateTimeBestEffort('{{filter.timeLimit.end}}') AS end_time
+SELECT formatDateTime(toStartOfMinute(Timestamp), '%H:%i') AS minute,
+       round(countIf(StatusCode IN ('STATUS_CODE_ERROR', 'Error')) / count() * 100, 1) AS failed_pct
+FROM otel_traces
+WHERE Timestamp >= start_time AND Timestamp <= end_time
+  AND ServiceName = 'chat-backend' AND SpanName LIKE 'chat %'
+GROUP BY minute ORDER BY minute
+```
+
+`SpanName LIKE 'chat %'` keeps only the model call spans, so the rate is per call and not per HTTP attempt. The `{{filter.timeLimit.*}}` placeholders tie the query to the [dashboard's](https://docs.openlit.io/latest/openlit/dashboards/overview) time picker.
+
+One practical note. In 2.2.0 the widget editor opened my trace queries in its structured query builder, so for hand-written SQL I found it simpler to keep the board as a JSON file and load it with [Import Layout](https://docs.openlit.io/latest/openlit/dashboards/import-dashboard). Each widget is an entry like this:
+
+```json
+{
+  "title": "Failed model calls per minute, %",
+  "type": "AREA_CHART",
+  "properties": { "xAxis": "minute", "yAxes": [{ "key": "failed_pct", "color": "#c2410c" }] },
+  "config": { "query": "WITH ... SELECT ... FROM otel_traces ..." }
+}
+```
+
+Here's the board over the whole run:
+
+![Provider incident drill dashboard with stat cards Model calls 2.27K, Model calls that failed 1.7%, Requests failed no fallback 39, Requests failed with fallback 0, an area chart of failed model calls per minute peaking near 18% at 20:55, and a chart of p95 request time rising from under 1 second to about 5 seconds](/static/images/blogs/openai-incident-november-30-2026/03-incident-dashboard.webp)
+
+_The mock failed 55% of calls. The chart peaks at 18%._
+
+That gap is the main thing the drill taught me. Inside the four minute window, `chat-backend` made 448 HTTP attempts and 239 of them failed, which is 53%. But only 39 of its 248 requests ended in an error, which is 15.7%. The retries absorbed the rest. Over the full 16 minutes, the error rate was 1.7%, a number nobody would look at twice.
+
+The p95 chart shows where the hidden failures went. A request took about 0.6 seconds before the window and between 4.0 and 5.4 seconds during it. If you only watch errors, you see a mild incident. Your users were waiting eight times longer.
+
+A join between each model call and its HTTP child spans makes the retries countable:
+
+```sql
+SELECT attempts AS http_attempts, count() AS model_calls, countIf(failed) AS ended_in_error
+FROM (
+    SELECT c.SpanId AS id,
+           any(c.StatusCode) IN ('STATUS_CODE_ERROR', 'Error') AS failed,
+           count() AS attempts
+    FROM otel_traces AS c
+    INNER JOIN otel_traces AS h ON h.ParentSpanId = c.SpanId AND h.TraceId = c.TraceId
+    WHERE c.ServiceName = 'chat-backend' AND c.SpanName LIKE 'chat %'
+      AND c.Timestamp >= start_time AND c.Timestamp <= end_time
+    GROUP BY id
+)
+GROUP BY http_attempts ORDER BY http_attempts
+```
+
+![Two widgets: an area chart of requests answered by the backup model per minute, peaking near 20% at 20:57, and a table of HTTP attempts behind each model call showing 2141 calls with 1 attempt, 59 with 2 attempts and 71 with 3 attempts of which 39 ended in error](/static/images/blogs/openai-incident-november-30-2026/04-retries-and-backup.webp)
+
+_130 model calls needed a retry. 91 of them succeeded on the second or third attempt and never showed up as errors._
+
+### Step 4: Set an alert, and see why 20% was the wrong number
+
+[Threshold alerts](https://docs.openlit.io/latest/openlit/alerts) are evaluated on the live span stream every 5 seconds, so they don't wait for a dashboard refresh. I created one before the run: error rate above 20% over one minute, at least 10 spans, grouped by service and model.
+
+![Alert condition form with Metric Error rate, Operator greater than, Threshold 0.2, Window 1 min, Group by service and model, Minimum spans 10, Cooldown 60 seconds and a span filter service in chat-backend, chat-backend-fallback](/static/images/blogs/openai-incident-november-30-2026/05-alert-condition.webp)
+
+_Grouping by service and model means one model failing doesn't hide behind the others._
+
+Twenty percent felt conservative for a provider failing more than half its calls. This is what happened:
+
+![Alert page for Provider error rate above 20% showing two resolved findings: chat-backend-fallback at 20.3% and chat-backend at 20.7% against a 20.0% threshold, each resolved 15 seconds after it was first seen](/static/images/blogs/openai-incident-november-30-2026/06-alert-activity.webp)
+
+_The alert page shows my local time, which is 5 hours 30 minutes ahead of the UTC on the charts._
+
+It fired for `chat-backend` at 20:55:43 UTC, 80 seconds after the failures began, at 20.7%. It cleared 15 seconds later and never fired again for that service, with the provider still failing for another two and a half minutes. The retries kept the per-call error rate hovering around 16%, just under my threshold.
+
+So the threshold has to be set against what you see after retries, not against what the provider is doing. For this service I'd use 5% over one minute, and add a second alert on p95 latency, which moved eight times over and would have fired for the whole window. Both metrics are in the same form.
+
+Two things to know before you rely on this. Threshold alerts only see spans sent with an [API key](https://docs.openlit.io/latest/openlit/otlp-receiver), which is why the exports above carry one. And alerts show up in OpenLIT in every edition, while sending them to Slack, email or PagerDuty is part of Enterprise.
+
+### Step 5: Add a fallback and check that it worked
+
+`chat-backend-fallback` saw the same incident. Its primary calls failed at the same rate, 39 of 240 in the window, and every one of those 39 requests was answered by the backup model. No request failed.
+
+![Trace of answer_question in chat-backend-fallback with status STATUS_CODE_OK and duration 4.19 seconds: a chat gpt-4o-mini span of 3.63 seconds with three POST attempts, followed by a chat backup-small span of 0.56 seconds](/static/images/blogs/openai-incident-november-30-2026/07-fallback-trace.webp)
+
+_The request succeeded, 4.19 seconds later: three attempts on the primary, then one on the backup._
+
+The `llm.fallback` attribute is what makes this measurable afterwards. The chart in the earlier screenshot is one `countIf(SpanAttributes['llm.fallback'] = 'true')` per minute, and it shows the backup carrying up to 20% of requests at the worst point.
+
+The trace also shows what I'd change next. The fallback only starts after the primary has used all three attempts, so the user still waits 3.6 seconds before the backup's 0.56. With a backup available, I'd set `max_retries=0` or `1` on the primary and let the fallback do the retrying. I haven't measured that version yet.
+
+## What I'd watch for
+
+**Retries change what an error rate means.** The SDK default of two retries turned a 53% attempt failure rate into a 16% call failure rate. Count HTTP attempts per model call at least once, so you know how much your client is absorbing.
+
+**Latency is the earlier and steadier signal.** Errors flickered around my threshold. p95 request time went from 0.6 seconds to about 5 and stayed there until the provider recovered.
+
+**A fallback moves cost and quality, so tag it.** Requests answered by the backup model may be cheaper or worse. Without an attribute on the span, you can't tell later which answers came from where.
+
+**The whole-day number hides everything.** 1.7% over 16 minutes, and far less over a day. Chart by the minute.
+
+## When is this worth setting up?
+
+If your product makes a few hundred model calls a day for internal users, a provider incident is an annoyance, and the status page plus a retry is probably enough.
+
+It's worth an afternoon when model calls sit in a path your customers wait on, or when agents run unattended and a failed step means a failed task. In those cases you want to know within a minute or two, with a number, and you want to know whether your fallback covered it.
+
+To follow along you need OpenLIT running (`docker compose up -d` from the repo), an API key from **Settings > API Keys**, and the Python SDK. The mock provider is about 40 lines of `http.server` that returns a canned chat completion, and a 500 for part of a time window.
+
+## FAQ
+
+### What happened to OpenAI on November 30, 2026?
+
+OpenAI's status page showed elevated errors when loading or resuming conversations in ChatGPT Work and Codex from 13:08 to 14:07 UTC, 59 minutes, with no cause given. A second entry for elevated errors in ChatGPT followed from 20:45 to 21:37 UTC the same day.
+
+### Was the OpenAI API affected on November 30?
+
+The status entries for that day list ChatGPT and Codex components. Chat Completions and Responses are not listed on the 13:08 entry. The only way to know for your own traffic is to check the error rate on your own model call spans for that window.
+
+### How do I detect an LLM provider outage from my own application?
+
+Record every model call as a span with its status, then watch two numbers per model per minute: the share of calls that failed and the p95 duration. Set alerts on both. In OpenLIT, `openlit.init()` records the spans and threshold alerts evaluate them on the live stream.
+
+### Why did my error rate stay low during a provider incident?
+
+Client retries. The OpenAI SDK retries twice by default, so many failed attempts end as slow successes. In my drill a provider failing 55% of attempts produced a 16% call failure rate. Compare HTTP attempts with model calls to see how much your client absorbs.
+
+## Wrapping up
+
+The November 30 entry is 59 minutes, three ChatGPT components and no cause. That's a fair summary of what a status page can give you. The drill showed me what it can't: with retries on, a provider failing more than half its calls looked like a 16% error rate and an eightfold slowdown, an alert at 20% fired for 15 seconds, and a fallback tagged on the span covered every failed request.
+
+The [alerts docs](https://docs.openlit.io/latest/openlit/alerts), [traces and exceptions docs](https://docs.openlit.io/latest/openlit/observability/telemetry/traces) and [dashboard docs](https://docs.openlit.io/latest/openlit/dashboards/overview) cover each piece. For an incident that produced no errors at all, see [the Claude add-in for Microsoft 365 post](/blogs/claude-microsoft-365-add-in-incident-november-2026). For the wider loop of tracing, evaluating and fixing an agent, see [the harness engineering loop post](/blogs/harness-engineering-loop-openlit). If something behaves differently from what I described, open an issue on [GitHub](https://github.com/openlit/openlit).

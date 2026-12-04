@@ -22,6 +22,8 @@
  *                                                   //   (e.g. "css:::-p-text(Span Attributes)" for tabs that need a real mouse click)
  *       "type": [["input[placeholder=\"my_prompt\"]", "support_reply"]],  // optional: click a field, then type
  *                                                   //   (runs before clicks; "\n" presses Enter)
+ *       "scroll": 600,                              // optional: wheel-scroll the page by this many CSS px
+ *                                                   //   after the clicks (for widgets below the fold)
  *       "waitMs": 2500,                             // optional settle time
  *       "selector": "main",                         // optional: crop to this element
  *       "crop": { "x": 0, "y": 0, "width": 1440, "height": 900 }   // optional: crop in CSS px
@@ -142,6 +144,11 @@ async function main() {
         }, spec)
       }
       await sleep(shot.afterClickMs ?? 2500)
+    }
+    if (shot.scroll) {
+      await page.mouse.move(848, 500)
+      await page.mouse.wheel({ deltaY: shot.scroll })
+      await sleep(1200)
     }
     let clip = shot.crop
     if (shot.selector) {
