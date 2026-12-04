@@ -1,0 +1,70 @@
+{
+  "slug": "claude-microsoft-365-add-in-incident-november-2026",
+  "baseUrl": "http://localhost:3100",
+  "dismiss": ["[aria-label=\"Dismiss founder call card\"]"],
+  "shots": [
+    {
+      "name": "01-surface-trace",
+      "path": "/telemetry/traces/61b4413e35a96e47",
+      "crop": {
+        "x": 262,
+        "y": 90,
+        "width": 1172,
+        "height": 560
+      }
+    },
+    {
+      "name": "02-calls-by-surface",
+      "path": "/d/55676c13-0db3-46df-a9ea-05c75cf6bb32",
+      "waitMs": 5000,
+      "crop": {
+        "x": 262,
+        "y": 265,
+        "width": 1172,
+        "height": 495
+      }
+    },
+    {
+      "name": "03-per-surface-table",
+      "path": "/d/55676c13-0db3-46df-a9ea-05c75cf6bb32",
+      "waitMs": 5000,
+      "scroll": 520,
+      "crop": {
+        "x": 262,
+        "y": 578,
+        "width": 1172,
+        "height": 230
+      }
+    },
+    {
+      "name": "04-alert-condition",
+      "path": "/alerts/cmx811nu3067enycmbbhjkxbf/edit",
+      "crop": {
+        "x": 410,
+        "y": 362,
+        "width": 876,
+        "height": 446
+      }
+    },
+    {
+      "name": "05-alert-activity",
+      "path": "/alerts/cmx811nu3067enycmbbhjkxbf",
+      "crop": {
+        "x": 262,
+        "y": 50,
+        "width": 1172,
+        "height": 458
+      }
+    },
+    {
+      "name": "06-alert-history",
+      "path": "/alerts",
+      "crop": {
+        "x": 268,
+        "y": 345,
+        "width": 764,
+        "height": 285
+      }
+    }
+  ]
+}

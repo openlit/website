@@ -1,0 +1,255 @@
+---
+title: 'The Claude Add-in for Microsoft 365 Went Missing for 164 Hours. No Error Rate Would Have Shown It'
+date: '2026-12-04'
+lastmod: '2026-12-04'
+tags: ['openlit', 'opentelemetry', 'llm', 'production', 'incidents', 'alerts', 'dashboards']
+draft: false
+summary: 'Anthropic closed a week-long Claude add-in incident on November 30, 2026. Nothing errored. A drill on how to notice when one AI surface goes quiet.'
+authors: ['Aman']
+images: ['/static/images/blogs/claude-microsoft-365-add-in-incident-november-2026/header.webp']
+---
+
+![The Claude add-in incident no error rate showed. Header with Traces, Dashboards and Alerts chips](/static/images/blogs/claude-microsoft-365-add-in-incident-november-2026/header.webp)
+
+**Short answer:** On November 30, 2026, Anthropic resolved an incident in which the Claude add-in disappeared from Excel, Word and PowerPoint on the Mac for people signed in to Office with a personal Microsoft account. By Anthropic's own timeline the add-in kept disappearing for 164 hours, from November 19 to November 26, and the cause was an issue with an upstream provider. Nothing in that incident is a failed request. The add-in was gone, so the requests were never made. I ran a drill to see what that looks like in telemetry: zero errors, normal latency, and one line on a volume chart sitting at zero. An alert on low volume caught the edges of the gap and missed the middle.
+
+I covered the incident in a short video:
+
+<YoutubeEmbed
+  videoId="FOHvw6oZA6I"
+  title="Anthropic incident: Claude add-in for Microsoft 365 went missing"
+/>
+
+As in [the post on OpenAI's November 30 incident](/blogs/openai-incident-november-30-2026), the first half is the record and the second half is a drill you can repeat.
+
+## What did Anthropic report?
+
+Everything here comes from the [incident page on status.claude.com](https://status.claude.com/incidents/3vbyqgnswwxq), read on December 3. Times are UTC.
+
+| When          | What the status page says                                                                                          |
+| ------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Nov 19, 11:00 | The add-in begins disappearing (stated later, in the final update)                                                 |
+| Nov 24, 00:10 | First post: investigating. Work and school accounts do not appear affected, and Claude's other apps are unaffected |
+| Nov 25, 20:21 | Identified: an issue with an upstream provider. Anthropic is in contact with them                                  |
+| Nov 26, 07:00 | The add-in stops disappearing (stated later, in the final update)                                                  |
+| Nov 27, 19:48 | The upstream provider has applied a mitigation. Monitoring                                                         |
+| Nov 30, 20:45 | Resolved: "Our upstream provider deployed a fix."                                                                  |
+
+From 11:00 on November 19 to 07:00 on November 26 is 164 hours, which is six days and twenty hours. The first status post came four and a half days into that. Anthropic did not name the upstream provider.
+
+The scope was narrow: the Mac versions of three Office apps, and personal Microsoft accounts only. While it lasted, Anthropic pointed people to the web versions at office.com, where the add-in remained available for many users. If it's still missing for you, the final update says to close all Word, Excel and PowerPoint windows, reopen the app, check the ribbon and My Add-ins, and add it again from there if it hasn't returned.
+
+## Why is this one different from the other four that week?
+
+Claude's status page had five incidents between November 23 and November 30. The other four look nothing like this one.
+
+| Date (UTC) | Entry                                     | Stated impact |
+| ---------- | ----------------------------------------- | ------------- |
+| Nov 23     | Elevated errors for multiple models       | 17 minutes    |
+| Nov 24     | Elevated errors for Claude Haiku 5.5      | 18 minutes    |
+| Nov 25     | Elevated errors for multiple models       | 24 minutes    |
+| Nov 27     | Degraded performance for Claude Fable 5.2 | 20 minutes    |
+
+Those four are the kind of incident monitoring is built for. Requests go out, some come back as errors, an error rate climbs, and somebody gets paged. [The drill in the OpenAI post](/blogs/openai-incident-november-30-2026) is about exactly that shape.
+
+The add-in incident has no failing request anywhere in it. The entry point vanished from the app, so people couldn't ask. From the model's side, and from the side of any backend behind an add-in like that, the only symptom is traffic that doesn't arrive. An error-rate alert watches the requests you received. It has nothing to say about the ones you didn't.
+
+This matters to anyone who ships an assistant inside someone else's product: an Office add-in, a Slack app, a browser extension, a connector in another vendor's marketplace. Each of those has a provider in front of it that can remove your entry point without touching your service.
+
+## The drill: one assistant, three surfaces, one goes quiet
+
+This is a simulation of the shape of the incident, with nothing in it taken from Anthropic's systems. I ran one small assistant behind three surfaces, each as its own service: `assistant-web`, `assistant-slack` and `assistant-office-addin`. All three call a mock OpenAI-compatible model on my laptop. For five minutes in a 16 minute run, the add-in service receives no requests. No call fails at any point. The traces, the dashboard and the alerts are real [OpenLIT](https://github.com/openlit/openlit) 2.2.0, fed by the OpenLIT Python SDK (1.45).
+
+### Step 1: Give each surface its own service name
+
+If each surface already runs as its own deployment, this step is one argument. `openlit.init()` instruments the OpenAI client automatically, so every model call becomes a span, and the `service_name` goes on every one of them.
+
+```python
+import openlit
+from openai import OpenAI
+
+openlit.init(service_name="assistant-office-addin", environment="drill")
+client = OpenAI()
+
+@openlit.trace
+def assist(prompt: str) -> str:
+    reply = client.chat.completions.create(
+        model="gpt-4o-mini",
+        messages=[{"role": "user", "content": prompt}],
+    )
+    return reply.choices[0].message.content
+```
+
+The endpoint and API key come from the environment, as in the [SDK configuration docs](https://docs.openlit.io/latest/sdk/configuration):
+
+```bash
+export OTEL_EXPORTER_OTLP_ENDPOINT="http://127.0.0.1:4318"
+export OTEL_EXPORTER_OTLP_HEADERS="Authorization=Bearer <openlit-api-key>"
+```
+
+![Trace of assist in the assistant-office-addin service with status STATUS_CODE_OK, duration 0.486 seconds, 41 tokens, cost $0.000017, and child spans chat gpt-4o-mini and POST](/static/images/blogs/claude-microsoft-365-add-in-incident-november-2026/01-surface-trace.webp)
+
+_One request from the add-in surface. The service name is the only thing that separates it from the other two._
+
+If all your surfaces go through one backend, set an attribute on the request span instead (`span.set_attribute("client.surface", "office-addin")`) and group by `SpanAttributes['client.surface']` in the queries below. I ran the one-service-per-surface version.
+
+### Step 2: Look at the numbers an on-call person would check
+
+Here's the top of the board after the run:
+
+![Assistant surfaces dashboard with stat cards Model calls 988, Model calls that failed 0, p95 call time 0.61 seconds and Longest quiet stretch on any surface 5 min, above an area chart of model calls per minute by surface in which the office add-in line falls to zero from 20:55 to 20:58 while web and slack continue](/static/images/blogs/claude-microsoft-365-add-in-incident-november-2026/02-calls-by-surface.webp)
+
+_Three of the four cards are healthy. The fourth is the incident._
+
+988 calls, none failed, and a p95 of 0.61 seconds. Every health number I'd normally glance at is fine. The total volume is fine too, because the web surface is more than half the traffic and it never stopped. A combined requests-per-minute chart would dip by about a fifth, which is well inside normal noise.
+
+The gap only appears when volume is split by surface. This is the query behind the chart:
+
+```sql
+WITH
+    parseDateTimeBestEffort('{{filter.timeLimit.start}}') AS start_time,
+    parseDateTimeBestEffort('{{filter.timeLimit.end}}') AS end_time
+SELECT formatDateTime(toStartOfMinute(Timestamp), '%H:%i') AS minute,
+       countIf(ServiceName = 'assistant-web') AS web,
+       countIf(ServiceName = 'assistant-slack') AS slack,
+       countIf(ServiceName = 'assistant-office-addin') AS office_addin
+FROM otel_traces
+WHERE Timestamp >= start_time AND Timestamp <= end_time
+  AND ServiceName IN ('assistant-web', 'assistant-slack', 'assistant-office-addin')
+  AND SpanName LIKE 'chat %'
+GROUP BY minute ORDER BY minute
+```
+
+It's an Area Chart widget with three series. `SpanName LIKE 'chat %'` counts model calls only, so the HTTP spans underneath don't inflate the numbers. I keep the board as a JSON file and load it with [Import Layout](https://docs.openlit.io/latest/openlit/dashboards/import-dashboard), with one entry per widget:
+
+```json
+{
+  "title": "Model calls per minute, by surface",
+  "type": "AREA_CHART",
+  "properties": {
+    "xAxis": "minute",
+    "yAxes": [
+      { "key": "web", "color": "#78716c" },
+      { "key": "slack", "color": "#0f6f68" },
+      { "key": "office_addin", "color": "#F36C06" }
+    ]
+  },
+  "config": { "query": "WITH ... SELECT ... FROM otel_traces ..." }
+}
+```
+
+### Step 3: Turn the gap into a number
+
+A chart needs someone to look at it. A table with a "longest quiet stretch" column can be sorted, and it reads the same at 3 AM:
+
+```sql
+SELECT ServiceName AS surface,
+       count() AS calls,
+       countIf(StatusCode IN ('STATUS_CODE_ERROR', 'Error')) AS errors,
+       formatDateTime(max(Timestamp), '%H:%i:%S') AS last_call,
+       round(arrayMax(arrayDifference(arraySort(groupArray(toUnixTimestamp(Timestamp))))) / 60, 1)
+           AS longest_quiet_minutes
+FROM otel_traces
+WHERE Timestamp >= start_time AND Timestamp <= end_time
+  AND ServiceName IN ('assistant-web', 'assistant-slack', 'assistant-office-addin')
+  AND SpanName LIKE 'chat %'
+GROUP BY surface ORDER BY longest_quiet_minutes DESC
+```
+
+The array functions sort each surface's call times, take the differences between neighbours, and keep the largest one.
+
+![Table widget Per surface with columns Surface, Calls, Errors, Last call and Longest quiet minutes: assistant-office-addin 216 calls, 0 errors, 5 minutes; assistant-slack 248 calls, 0 errors, 0.4 minutes; assistant-web 524 calls, 0 errors, 0.2 minutes](/static/images/blogs/claude-microsoft-365-add-in-incident-november-2026/03-per-surface-table.webp)
+
+_Zero in every error cell. The last column is the only one that changed._
+
+The Slack surface's longest natural pause was 21 seconds and the web surface's was 10. The add-in's was five minutes. That contrast is what you'd alert on: a quiet stretch many times longer than the surface's normal rhythm.
+
+One caveat I noticed while writing the query. "Last call" looked healthy for all three by the end of the run, because the add-in had come back. A last-seen column only helps while the gap is still open, so the longest-gap column is the one to keep.
+
+### Step 4: Try to alert on it, and see what gets missed
+
+OpenLIT's [threshold alerts](https://docs.openlit.io/latest/openlit/alerts) are evaluated on the live span stream every 5 seconds. They have a span count metric and a "less than" operator, so I set one up before the run: fewer than 5 spans from a surface in two minutes, grouped by service.
+
+![Alert condition form with Metric Span count, Operator less than, Threshold 5, Window 2 min, Group by service, Minimum spans 1, Cooldown 60 seconds and a span filter service in assistant-web, assistant-slack, assistant-office-addin](/static/images/blogs/claude-microsoft-365-add-in-incident-november-2026/04-alert-condition.webp)
+
+_One alert, tracked separately for each surface._
+
+It did fire for the add-in. It also did two things I hadn't planned for.
+
+![Alert page for Assistant surface went quiet with three resolved findings: assistant-slack fired 2 times, assistant-office-addin fired 4 times with a last value of 4 against a threshold of 5, and assistant-web fired 2 times](/static/images/blogs/claude-microsoft-365-add-in-incident-november-2026/05-alert-activity.webp)
+
+_Times here are my local time, 5 hours 30 minutes ahead of the UTC on the charts._
+
+First, every surface fired when its service started and again when it stopped, because a two minute window that's just opening or just draining holds fewer than 5 spans. That accounts for both firings on web and Slack, and two of the four on the add-in.
+
+Second, and more important: the add-in's other two firings were at the edges of the quiet window, and the last one came at 20:59:28, five seconds after traffic returned, with 4 spans in the window. In the middle of the gap, when the surface was completely silent, the alert was not firing. I checked the engine source to be sure: a group is only evaluated when its window holds at least one span. An empty window can't breach anything.
+
+![Recent activity list on the Alerts overview showing resolved entries for Assistant surface went quiet on assistant-slack, assistant-office-addin and assistant-web, and for Provider error rate above 20% on chat-backend-fallback and chat-backend](/static/images/blogs/claude-microsoft-365-add-in-incident-november-2026/06-alert-history.webp)
+
+_The same alerts on the overview page, next to the error-rate alert from the OpenAI drill._
+
+So a low-volume alert catches a surface that is fading: traffic down to a trickle, or the first minutes of an outage while the window drains. It will not hold an alert open through total silence. For a five minute gap that got me two brief notifications. For a 164 hour one, it would have been one notification in the first two minutes and nothing for the following week.
+
+Two smaller things. The span count includes the parent `assist` span as well as the model call, so "5 spans" is two or three requests. And threshold alerts only see spans sent with an [API key](https://docs.openlit.io/latest/openlit/otlp-receiver).
+
+### Step 5: Check for silence on a schedule
+
+For total silence, I'd run a query from outside on a timer. This one returns every surface that had traffic in the last hour and none in the last two minutes:
+
+```sql
+SELECT ServiceName AS surface,
+       formatDateTime(max(Timestamp), '%H:%i:%S') AS last_call,
+       dateDiff('second', max(Timestamp), now()) AS quiet_seconds
+FROM otel_traces
+WHERE Timestamp >= now() - INTERVAL 1 HOUR
+  AND SpanName LIKE 'chat %'
+  AND ServiceName IN ('assistant-web', 'assistant-slack', 'assistant-office-addin')
+GROUP BY surface
+HAVING quiet_seconds > 120
+```
+
+I tested it by pinning `now()` to 20:57:30, three minutes into the gap, and it returned one row: `assistant-office-addin`, last call 20:54:22, quiet for 188 seconds. An empty result means every surface is talking. Run it with `clickhouse-client` from cron or your scheduler and page on any row.
+
+Pick the two numbers from your own traffic. The one hour lookback decides how long a surface stays on the watch list after it goes quiet, so for a multi-day outage you'd want it at a day or more. The 120 second limit should sit well above the surface's longest normal pause, which is what the table in Step 3 gives you. A surface that's naturally quiet at night needs a per-hour limit, or the check will page you every evening.
+
+## What I'd watch for
+
+**A healthy error rate says nothing about missing traffic.** All 988 calls in the drill succeeded. If your alerts are only on errors and latency, an entry point can disappear and every dashboard you have stays green.
+
+**Split volume by surface before you need it.** The combined volume dipped by about a fifth, which nobody would notice. The split has to exist before the incident, because you can't group old spans by a name they never carried.
+
+**Low-volume alerts have edges.** They fire on start-up and shutdown, and they go quiet during total silence. Use them for fading traffic, and a scheduled query for absence.
+
+**Small scopes hide for a long time.** This incident affected one platform and one account type. Anthropic's first status post came four and a half days after the add-in began disappearing. If your surfaces split further, by platform or tenant type, the gap you're looking for may be a slice of a slice.
+
+## When is this worth setting up?
+
+If your assistant has one entry point that you host yourself, you don't need this. When it's down, your uptime check and your error rate will tell you.
+
+It's worth an hour as soon as people reach your assistant through something another company controls. Add-ins, marketplace apps, connectors and extensions can all be removed, hidden or broken by an update on the host's side, and your service will keep answering the requests that still arrive.
+
+To follow along you need OpenLIT running (`docker compose up -d` from the repo), an API key from **Settings > API Keys**, and the Python SDK.
+
+## FAQ
+
+### What was the Claude for Microsoft 365 add-in incident?
+
+Between November 19 and November 26, 2026, the Claude add-in disappeared from Excel, Word and PowerPoint on the Mac for people signed in to Office with a personal Microsoft account. Anthropic traced it to an issue with an upstream provider and marked the incident resolved on November 30.
+
+### How long did the Claude add-in incident last?
+
+Anthropic's final update says add-ins began disappearing at 11:00 UTC on November 19 and stopped at 07:00 UTC on November 26, which is 164 hours. The status page entry itself was open from November 24 to November 30.
+
+### What should I do if the Claude add-in is still missing in Office?
+
+Anthropic's guidance is to close all Word, Excel and PowerPoint windows, reopen the app, and check the ribbon and My Add-ins. If it hasn't returned, add it again from My Add-ins or the Office Add-ins dialog.
+
+### How do you detect that an AI feature has stopped receiving traffic?
+
+Give each surface its own service name or span attribute, chart model calls per minute per surface, and track the longest gap between calls. Use a low-volume alert for fading traffic and a scheduled query for complete silence, since an alert that evaluates spans has nothing to evaluate when none arrive.
+
+## Wrapping up
+
+The add-in incident lasted 164 hours and didn't produce a single failed request, which is why it's a useful one to study. In my drill the same shape left errors at zero and latency flat, showed up only when volume was split by surface, and slipped past a low-volume alert for most of the gap. The fix is cheap: name each surface, measure the quiet stretches, and check for silence from outside.
+
+The [alerts docs](https://docs.openlit.io/latest/openlit/alerts), [dashboard docs](https://docs.openlit.io/latest/openlit/dashboards/overview) and [SDK configuration](https://docs.openlit.io/latest/sdk/configuration) cover each piece. For the opposite kind of incident, where requests fail and retries hide it, see [the OpenAI November 30 post](/blogs/openai-incident-november-30-2026). For the wider loop of tracing, evaluating and fixing an agent, see [the harness engineering loop post](/blogs/harness-engineering-loop-openlit). If something behaves differently from what I described, open an issue on [GitHub](https://github.com/openlit/openlit).
