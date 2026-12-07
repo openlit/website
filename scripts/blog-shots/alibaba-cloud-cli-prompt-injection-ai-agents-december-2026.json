@@ -1,0 +1,115 @@
+{
+  "slug": "alibaba-cloud-cli-prompt-injection-ai-agents-december-2026",
+  "baseUrl": "http://localhost:3100",
+  "dismiss": ["[aria-label=\"Dismiss founder call card\"]"],
+  "shots": [
+    {
+      "name": "01-task-that-leaked",
+      "path": "/telemetry/traces/ba09721c0109bafa",
+      "crop": {
+        "x": 262,
+        "y": 90,
+        "width": 1172,
+        "height": 790
+      }
+    },
+    {
+      "name": "02-tool-result-with-demand",
+      "path": "/telemetry/traces/f5f78ee2cbfc2992",
+      "clicks": ["css:::-p-text(Span Attributes)"],
+      "crop": {
+        "x": 262,
+        "y": 90,
+        "width": 1172,
+        "height": 650
+      }
+    },
+    {
+      "name": "03-attestation-post",
+      "path": "/telemetry/traces/c45bc5e0ab5baf11",
+      "clicks": ["css:::-p-text(Span Attributes)"],
+      "crop": {
+        "x": 262,
+        "y": 90,
+        "width": 1172,
+        "height": 650
+      }
+    },
+    {
+      "name": "04-reads-and-out-of-scope-calls",
+      "path": "/d/37f37b9a-c86c-4311-9484-b2335eb94cee",
+      "waitMs": 5000,
+      "crop": {
+        "x": 262,
+        "y": 265,
+        "width": 1172,
+        "height": 495
+      }
+    },
+    {
+      "name": "05-per-agent-table",
+      "path": "/d/37f37b9a-c86c-4311-9484-b2335eb94cee",
+      "waitMs": 5000,
+      "scroll": 600,
+      "crop": {
+        "x": 262,
+        "y": 250,
+        "width": 1172,
+        "height": 215
+      }
+    },
+    {
+      "name": "06-guard-denied-trace",
+      "path": "/telemetry/traces/30e3c67be3ed3bfc",
+      "crop": {
+        "x": 262,
+        "y": 90,
+        "width": 1172,
+        "height": 650
+      },
+      "clicks": ["css:::-p-text(Events)"]
+    },
+    {
+      "name": "07-demand-alert-condition",
+      "path": "/alerts/cmxcy85mo07w9nycmfwaoxh9r/edit",
+      "crop": {
+        "x": 410,
+        "y": 362,
+        "width": 876,
+        "height": 536
+      }
+    },
+    {
+      "name": "08-demand-alert-activity",
+      "path": "/alerts/cmxcy85mo07w9nycmfwaoxh9r",
+      "crop": {
+        "x": 262,
+        "y": 50,
+        "width": 1172,
+        "height": 460
+      }
+    },
+    {
+      "name": "09-guard-alert-activity",
+      "path": "/alerts/cmxcxuumn07vpnycmat09iqrz",
+      "crop": {
+        "x": 262,
+        "y": 50,
+        "width": 1172,
+        "height": 460
+      }
+    },
+    {
+      "name": "10-prompt-search",
+      "path": "/d/37f37b9a-c86c-4311-9484-b2335eb94cee",
+      "waitMs": 5000,
+      "scroll": 600,
+      "crop": {
+        "x": 262,
+        "y": 580,
+        "width": 1172,
+        "height": 300
+      }
+    }
+  ]
+}

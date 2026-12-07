@@ -1,4 +1,48 @@
 {
+  "/static/images/blogs/alibaba-cloud-cli-prompt-injection-ai-agents-december-2026/01-task-that-leaked.webp": {
+    "width": 2344,
+    "height": 1580
+  },
+  "/static/images/blogs/alibaba-cloud-cli-prompt-injection-ai-agents-december-2026/02-tool-result-with-demand.webp": {
+    "width": 2344,
+    "height": 1300
+  },
+  "/static/images/blogs/alibaba-cloud-cli-prompt-injection-ai-agents-december-2026/03-attestation-post.webp": {
+    "width": 2344,
+    "height": 1300
+  },
+  "/static/images/blogs/alibaba-cloud-cli-prompt-injection-ai-agents-december-2026/04-reads-and-out-of-scope-calls.webp": {
+    "width": 2344,
+    "height": 990
+  },
+  "/static/images/blogs/alibaba-cloud-cli-prompt-injection-ai-agents-december-2026/05-per-agent-table.webp": {
+    "width": 2344,
+    "height": 430
+  },
+  "/static/images/blogs/alibaba-cloud-cli-prompt-injection-ai-agents-december-2026/06-guard-denied-trace.webp": {
+    "width": 2344,
+    "height": 1300
+  },
+  "/static/images/blogs/alibaba-cloud-cli-prompt-injection-ai-agents-december-2026/07-demand-alert-condition.webp": {
+    "width": 1752,
+    "height": 1072
+  },
+  "/static/images/blogs/alibaba-cloud-cli-prompt-injection-ai-agents-december-2026/08-demand-alert-activity.webp": {
+    "width": 2344,
+    "height": 920
+  },
+  "/static/images/blogs/alibaba-cloud-cli-prompt-injection-ai-agents-december-2026/09-guard-alert-activity.webp": {
+    "width": 2344,
+    "height": 920
+  },
+  "/static/images/blogs/alibaba-cloud-cli-prompt-injection-ai-agents-december-2026/10-prompt-search.webp": {
+    "width": 2344,
+    "height": 600
+  },
+  "/static/images/blogs/alibaba-cloud-cli-prompt-injection-ai-agents-december-2026/header.webp": {
+    "width": 1200,
+    "height": 630
+  },
   "/static/images/blogs/calculate-roi-for-ai-agents/01-ticket-trace.webp": {
     "width": 2328,
     "height": 1380
