@@ -1,0 +1,93 @@
+{
+  "slug": "us-banks-ai-agent-controls-november-2026",
+  "baseUrl": "http://localhost:3100",
+  "dismiss": ["[aria-label=\"Dismiss founder call card\"]"],
+  "shots": [
+    {
+      "name": "01-approved-tool-call",
+      "path": "/telemetry/traces/b14550ac4d4ec91f",
+      "crop": {
+        "x": 262,
+        "y": 90,
+        "width": 1172,
+        "height": 650
+      },
+      "clicks": ["css:::-p-text(Span Attributes)"]
+    },
+    {
+      "name": "02-what-each-agent-touched",
+      "path": "/d/171119f4-45f4-4c64-96d2-da3986b6d6cc",
+      "waitMs": 5000,
+      "scroll": 1200,
+      "crop": {
+        "x": 262,
+        "y": 412,
+        "width": 1172,
+        "height": 458
+      }
+    },
+    {
+      "name": "03-stuck-case-trace",
+      "path": "/telemetry/traces/94d357c24be488c8",
+      "crop": {
+        "x": 262,
+        "y": 90,
+        "width": 1172,
+        "height": 650
+      }
+    },
+    {
+      "name": "04-spend-and-tool-calls",
+      "path": "/d/171119f4-45f4-4c64-96d2-da3986b6d6cc",
+      "waitMs": 5000,
+      "crop": {
+        "x": 262,
+        "y": 255,
+        "width": 1172,
+        "height": 500
+      }
+    },
+    {
+      "name": "05-spend-alert-condition",
+      "path": "/alerts/cmx96tl850724nycmaf2b7fgm/edit",
+      "crop": {
+        "x": 410,
+        "y": 362,
+        "width": 876,
+        "height": 446
+      }
+    },
+    {
+      "name": "06-spend-alert-activity",
+      "path": "/alerts/cmx96tl850724nycmaf2b7fgm",
+      "crop": {
+        "x": 262,
+        "y": 50,
+        "width": 1172,
+        "height": 420
+      }
+    },
+    {
+      "name": "07-denied-tool-alert",
+      "path": "/alerts/cmx96tpwj0729nycm15lo42qp",
+      "crop": {
+        "x": 262,
+        "y": 50,
+        "width": 1172,
+        "height": 420
+      }
+    },
+    {
+      "name": "08-per-agent-table",
+      "path": "/d/171119f4-45f4-4c64-96d2-da3986b6d6cc",
+      "waitMs": 5000,
+      "scroll": 600,
+      "crop": {
+        "x": 262,
+        "y": 165,
+        "width": 1172,
+        "height": 325
+      }
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "slug": "openai-incident-november-30-2026",
+  "baseUrl": "http://localhost:3100",
+  "dismiss": ["[aria-label=\"Dismiss founder call card\"]"],
+  "shots": [
+    {
+      "name": "01-failed-request-trace",
+      "path": "/telemetry/traces/308ef5652c0234ad",
+      "crop": {
+        "x": 262,
+        "y": 90,
+        "width": 1172,
+        "height": 650
+      }
+    },
+    {
+      "name": "02-exceptions",
+      "path": "/telemetry?tab=exceptions",
+      "crop": {
+        "x": 262,
+        "y": 112,
+        "width": 1172,
+        "height": 548
+      },
+      "waitMs": 9000
+    },
+    {
+      "name": "03-incident-dashboard",
+      "path": "/d/133beaa1-4f39-4cf1-8c8d-96696501286c",
+      "waitMs": 5000,
+      "crop": {
+        "x": 262,
+        "y": 265,
+        "width": 1172,
+        "height": 495
+      }
+    },
+    {
+      "name": "04-retries-and-backup",
+      "path": "/d/133beaa1-4f39-4cf1-8c8d-96696501286c",
+      "waitMs": 5000,
+      "scroll": 520,
+      "crop": {
+        "x": 262,
+        "y": 578,
+        "width": 1172,
+        "height": 305
+      }
+    },
+    {
+      "name": "05-alert-condition",
+      "path": "/alerts/cmx811fol067anycm47nx4jrt/edit",
+      "crop": {
+        "x": 410,
+        "y": 362,
+        "width": 876,
+        "height": 446
+      }
+    },
+    {
+      "name": "06-alert-activity",
+      "path": "/alerts/cmx811fol067anycm47nx4jrt",
+      "crop": {
+        "x": 262,
+        "y": 50,
+        "width": 1172,
+        "height": 420
+      }
+    },
+    {
+      "name": "07-fallback-trace",
+      "path": "/telemetry/traces/8c220738d8951af3",
+      "crop": {
+        "x": 262,
+        "y": 90,
+        "width": 1172,
+        "height": 560
+      }
+    }
+  ]
+}
