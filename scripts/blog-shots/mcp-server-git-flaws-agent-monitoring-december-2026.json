@@ -1,0 +1,62 @@
+{
+  "slug": "mcp-server-git-flaws-agent-monitoring-december-2026",
+  "baseUrl": "http://localhost:3100",
+  "dismiss": ["[aria-label=\"Dismiss founder call card\"]"],
+  "shots": [
+    {
+      "name": "01-git-tool-call",
+      "path": "/telemetry/traces/a8336506138eb6ec",
+      "clicks": ["css:::-p-text(Span Attributes)"],
+      "crop": { "x": 262, "y": 90, "width": 1172, "height": 700 }
+    },
+    {
+      "name": "02-config-names-program",
+      "path": "/telemetry/traces/1c23e473fc4e9be3",
+      "clicks": ["css:::-p-text(Span Attributes)"],
+      "crop": { "x": 262, "y": 90, "width": 1172, "height": 700 }
+    },
+    {
+      "name": "03-subprocess-span",
+      "path": "/telemetry/traces/b76e771769b89c32",
+      "clicks": ["css:::-p-text(Span Attributes)"],
+      "crop": { "x": 262, "y": 90, "width": 1172, "height": 650 }
+    },
+    {
+      "name": "04-pinned-refused",
+      "path": "/telemetry/traces/3d28c09d9aed4120",
+      "clicks": ["css:::-p-text(Span Attributes)"],
+      "crop": { "x": 262, "y": 90, "width": 1172, "height": 650 }
+    },
+    {
+      "name": "05-guard-denied",
+      "path": "/telemetry/traces/afc7bae1f0252bbf",
+      "clicks": ["css:::-p-text(Events)"],
+      "crop": { "x": 262, "y": 90, "width": 1172, "height": 650 }
+    },
+    {
+      "name": "06-ran-alert-condition",
+      "path": "/alerts/cmxf3ra6v097unycm875ml10p",
+      "waitMs": 4000,
+      "crop": { "x": 262, "y": 90, "width": 1172, "height": 700 }
+    },
+    {
+      "name": "07-ran-alert-activity",
+      "path": "/alerts/events",
+      "waitMs": 4000,
+      "crop": { "x": 262, "y": 90, "width": 1172, "height": 700 }
+    },
+    {
+      "name": "08-per-agent-table",
+      "path": "/d/be0f22f6-902c-446b-965f-c2315aa940c5",
+      "waitMs": 5000,
+      "scroll": 600,
+      "crop": { "x": 262, "y": 250, "width": 1172, "height": 230 }
+    },
+    {
+      "name": "09-programs-ran-chart",
+      "path": "/d/be0f22f6-902c-446b-965f-c2315aa940c5",
+      "waitMs": 5000,
+      "crop": { "x": 262, "y": 265, "width": 1172, "height": 495 }
+    }
+  ]
+}

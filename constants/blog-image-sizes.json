@@ -171,6 +171,46 @@
     "width": 1200,
     "height": 630
   },
+  "/static/images/blogs/mcp-server-git-flaws-agent-monitoring-december-2026/01-git-tool-call.webp": {
+    "width": 2344,
+    "height": 1400
+  },
+  "/static/images/blogs/mcp-server-git-flaws-agent-monitoring-december-2026/02-config-names-program.webp": {
+    "width": 2344,
+    "height": 1400
+  },
+  "/static/images/blogs/mcp-server-git-flaws-agent-monitoring-december-2026/03-subprocess-span.webp": {
+    "width": 2344,
+    "height": 1300
+  },
+  "/static/images/blogs/mcp-server-git-flaws-agent-monitoring-december-2026/04-pinned-refused.webp": {
+    "width": 2344,
+    "height": 1300
+  },
+  "/static/images/blogs/mcp-server-git-flaws-agent-monitoring-december-2026/05-guard-denied.webp": {
+    "width": 2344,
+    "height": 1300
+  },
+  "/static/images/blogs/mcp-server-git-flaws-agent-monitoring-december-2026/06-ran-alert-condition.webp": {
+    "width": 2344,
+    "height": 600
+  },
+  "/static/images/blogs/mcp-server-git-flaws-agent-monitoring-december-2026/07-ran-alert-activity.webp": {
+    "width": 2344,
+    "height": 250
+  },
+  "/static/images/blogs/mcp-server-git-flaws-agent-monitoring-december-2026/08-per-agent-table.webp": {
+    "width": 2344,
+    "height": 460
+  },
+  "/static/images/blogs/mcp-server-git-flaws-agent-monitoring-december-2026/09-programs-ran-chart.webp": {
+    "width": 2344,
+    "height": 990
+  },
+  "/static/images/blogs/mcp-server-git-flaws-agent-monitoring-december-2026/header.webp": {
+    "width": 1200,
+    "height": 630
+  },
   "/static/images/blogs/openai-incident-november-30-2026/01-failed-request-trace.webp": {
     "width": 2344,
     "height": 1300
