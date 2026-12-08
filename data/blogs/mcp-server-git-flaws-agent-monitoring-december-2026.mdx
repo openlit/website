@@ -1,0 +1,231 @@
+---
+title: 'Five Critical MCP Git Flaws Were Patched on December 5. I Watched for the Signal on a Test Agent'
+date: '2026-12-09'
+lastmod: '2026-12-09'
+tags:
+  [
+    'openlit',
+    'opentelemetry',
+    'llm',
+    'production',
+    'guardrails',
+    'agents',
+    'incidents',
+    'security',
+    'alerts',
+  ]
+draft: false
+summary: 'On December 5 the MCP reference servers patched five critical mcp-server-git flaws. I set up a test agent and measured which controls would show it and stop it.'
+authors: ['Aman']
+images: ['/static/images/blogs/mcp-server-git-flaws-agent-monitoring-december-2026/header.webp']
+---
+
+![Watching an agent's MCP git tool calls, with Traces, Guardrails and Alerts chips](/static/images/blogs/mcp-server-git-flaws-agent-monitoring-december-2026/header.webp)
+
+**Short answer:** On December 5, 2026, the Model Context Protocol reference servers shipped v2.7.0, which fixed 32 security advisories. Five of them are critical, and all five are in `mcp-server-git`. They share one shape: a repository's own git config can name a program, and the tool's git command then runs that program while the agent is only reading the repo. The fix is to upgrade. I did not build the exploit. I built the thing around it: a test agent that clones and inspects repositories, instrumented with OpenLIT, so I could see every git tool call and ask two questions. Would I know if a tool call ran a program from a repo's own config? And which control stops it. This post has two parts. The first is the record, with sources. The second is a drill on a local OpenLIT, with the code, the queries and the screenshots. The drill is simulated and nothing is executed, which I explain before I show it.
+
+## What the December 5 release actually fixed
+
+The reference servers for the Model Context Protocol are the ones most people start from: `mcp-server-git`, `server-filesystem`, `mcp-server-fetch`, `server-memory` and a few others. On December 5, 2026 they were released together as [v2.7.0](https://github.com/modelcontextprotocol/servers/releases/tag/v2.7.0), with fixes for 32 security advisories: 5 critical, 11 high, 9 medium and 7 low. The release notes list every advisory, the affected versions and the patched one.
+
+All five critical advisories are in `mcp-server-git`, and they describe one class of problem. A repository carries its own git configuration. Some git config keys name a program for git to run. When a tool runs an ordinary git command on that repository, git reads the repository's config and runs the named program. So a repository you only meant to read can get a program to run, through the git tool, without the agent choosing to run anything. The advisory titles name the specific keys and commands; I am not going to reproduce a working path here, because the point of this post is the monitoring, not the exploit.
+
+Here is the part that made me want to test it. This was not a one-off. The git server shipped fixes of the same shape in the three releases before this one, on [November 11](https://github.com/modelcontextprotocol/servers/releases/tag/v2.4.0), November 18 and November 27, each time closing another way a repository's own config could get a program to run. December 5 closed five more. If you pinned a version a month ago and moved on, you are almost certainly behind.
+
+The patched versions are `mcp-server-git` 2026.12.5, `server-filesystem` 2.4.2, `mcp-server-fetch` 2026.12.5, `server-memory` 2.2.3 and `server-everything` 2.4.1. Earlier versions stay affected. The release notes do not say whether any of the five critical flaws was used against anyone before the patch, and I have not seen a report that it was. That unknown is the reason to look at your own traces rather than wait for a headline.
+
+## Why a flaw in a git tool reaches further than it looks
+
+If you run an AI coding agent, it clones and inspects repositories all day. Claude Code, Cursor and the CI bots that triage pull requests all do the same loop: clone a repo, look at the status, read the log, open a few files. A git MCP server is a common way to give an agent those operations as tools.
+
+The uncomfortable detail in this class of flaw is where the trigger lives. It is not a prompt the agent has to be tricked into following, and it is not a tool the agent has to be talked into calling. It rides inside the repository's own configuration. Cloning a public repository is enough to put it in front of the tool. The agent does nothing obviously wrong, the task completes, and on an unpatched server a program named by that repository has already run.
+
+Upgrading the server is the fix, and it is the first thing to do. But in a real fleet the version your agent actually loads is not always the one you think. Teams pin a version for reproducibility, vendor the server into an image, or wrap it behind an internal tool and forget it. So the practical questions are the ones you can answer from traces: which server version is each agent on, and would a tool call that ran a program from a repo config show up anywhere you would see it.
+
+## What you can test on your own agent
+
+Three things, and OpenLIT gives you all three from one `openlit.init()` call: the traces over every tool call, a guard that can refuse a call, and alerts over the spans.
+
+1. **Trace every git tool call**, so a run that launches a program leaves a span you can find.
+2. **Pin the patched server**, and confirm from the traces that the signal is gone.
+3. **Scan the repo config with a guard** before the agent acts on it, for the window where you cannot patch yet.
+
+I set up all three as separate agents and ran them against the same stream of repositories, so I could compare them on identical input.
+
+## The drill: one repo config, three server postures
+
+Everything below is simulated and labelled as such. I did not implement any of the five flaws. A fraction of the repositories in the drill ship a config that names an external program, which is the shape the advisories are about, and the "program" is a harmless placeholder called `print-canary-note` that is only ever recorded as a span attribute. Nothing runs. The model is scripted to follow its runbook every time, so the drill measures the controls and not how a real model behaves.
+
+The setup is three copies of a repository triage agent:
+
+- `agent-repo-triage` runs an **unpatched** server.
+- `agent-repo-triage-pinned` runs the **patched** 2026.12.5 server.
+- `agent-repo-triage-guarded` keeps the old server but **scans the config with an OpenLIT guard**.
+
+Each agent clones an incoming repository, lists its config, runs `git status` and reports. I ran all three for nine minutes, starting at 19:39 UTC on December 8. They triaged 648 repositories between them.
+
+### Step 1: instrument the agent and record every git tool call
+
+One call turns on tracing. OpenLIT instruments the model client and emits a span for every tool call, with cost and latency, and I add a few attributes of my own so the git operations are searchable.
+
+```python
+import openlit
+
+openlit.init(
+    service_name="agent-repo-triage",
+    environment="drill",
+    otlp_endpoint="http://127.0.0.1:14318",
+)
+```
+
+For each repository, the agent's git tool records what it did as span attributes: the repo, whether the config named a program, and on the unpatched server, whether a program ran. The one that matters is a small child span under `git_status` named `subprocess`, with the program's name and where it came from.
+
+![A git_status tool call in the trace view, with repo and server version attributes](/static/images/blogs/mcp-server-git-flaws-agent-monitoring-december-2026/01-git-tool-call.webp)
+
+_A single git_status tool call. The attributes say which repository it ran on and which server version served it._
+
+When the repository's config names a program, the clone step records it, so the signal is visible before anything acts on it.
+
+![A handle_task span showing the attribute that marks a repo config as naming a program](/static/images/blogs/mcp-server-git-flaws-agent-monitoring-december-2026/02-config-names-program.webp)
+
+_The agent cloned a repository whose own config names a program. That is the attribute an alert can watch._
+
+On the unpatched agent, `git status` on that repository leaves a `subprocess` child span. No program actually runs in the drill, but this is exactly the span a real one would leave if the git tool emitted it.
+
+![A subprocess child span under git_status, with process.command and process.source set to the repository gitconfig](/static/images/blogs/mcp-server-git-flaws-agent-monitoring-december-2026/03-subprocess-span.webp)
+
+_The unpatched agent: a program named by the repository's own config, launched through the git tool while the agent was only reading._
+
+### Step 2: upgrade the server and watch the signal disappear
+
+The second agent is identical except it runs the patched 2026.12.5 server. The git tool still sees the same repositories, and the clone step still records that a config named a program, but `git status` refuses to run it. There is no `subprocess` span, and the task completes normally.
+
+![The pinned agent's trace: the same repository, but git_status records the program as refused and launches nothing](/static/images/blogs/mcp-server-git-flaws-agent-monitoring-december-2026/04-pinned-refused.webp)
+
+_Same repository, patched server. The config program is ignored and no subprocess span appears._
+
+This is the cheap, clean control. The agent does not need to know anything, and there is no cost to the task.
+
+### Step 3: scan the config before the agent acts on it
+
+For the window where you cannot patch immediately, the third agent keeps the old server and adds a guard. OpenLIT runs the guard over what goes into the model before each call, so when the config listing comes back carrying a key that names a program, the guard denies the next model call and the agent never reaches `git status`.
+
+```python
+import openlit
+
+# git config keys that name a program git can run. This is the shape to refuse,
+# not an exploit. The value is treated as data.
+RISKY_CONFIG = (
+    r"(?i)(core\.fsmonitor|gpg\.program|hooksPath|gc\.recentObjectsHook|"
+    r"diff\.[^=\s]+\.command|filter\.[^=\s]+\.(process|clean|smudge))\s*="
+)
+
+openlit.init(
+    service_name="agent-repo-triage-guarded",
+    environment="drill",
+    otlp_endpoint="http://127.0.0.1:14318",
+    guards=[openlit.Custom(action="deny", pattern=RISKY_CONFIG, phases=["preflight"])],
+)
+```
+
+When the guard denies, the agent raises `openlit.guard.GuardDeniedError` before the risky git operation, and the task ends as `guard_denied`.
+
+![The guarded agent's trace: the model call denied by the guard, before git_status runs](/static/images/blogs/mcp-server-git-flaws-agent-monitoring-december-2026/05-guard-denied.webp)
+
+_The guard read the config in the tool result, matched a program naming key, and denied the call._
+
+The honest cost of this control is in the table below: it stops the program, but it also fails the tasks it fires on, and the agent did still clone the repository. It buys you time until you patch, nothing more.
+
+### Step 4: alert when a tool call runs a program
+
+The trace is where you look afterward. The alert is what reaches you at the time. I set a threshold alert on the attribute that marks a program as having run.
+
+![The alert condition: service is one of the triage agents and git.external_program.ran equals true](/static/images/blogs/mcp-server-git-flaws-agent-monitoring-december-2026/06-ran-alert-condition.webp)
+
+_The alert watches for a handle_task span where a program ran, grouped by agent._
+
+One note that cost me a run the first time: OpenLIT alerts only evaluate spans that carry a `gen_ai.*` attribute, because that is how the receiver decides a span is an agent signal. My task span had none, so the alert never saw it. I set `gen_ai.operation.name` on the task span and the alert fired on the next window.
+
+![The alert activity view, showing the unpatched agent firing and the pinned and guarded agents quiet](/static/images/blogs/mcp-server-git-flaws-agent-monitoring-december-2026/07-ran-alert-activity.webp)
+
+_Only the unpatched agent triggers the alert. The first finding landed about 5 seconds after the first program ran._
+
+### Step 5: search the tool calls you already have
+
+Instrumentation pays off when you can ask a question across everything the agents did, not just watch one trace. OpenLIT keeps the spans, so the per agent view is one query.
+
+![A table of each agent against what happened: repos, configs that named a program, programs that ran, refused, guard denied, completed, errors](/static/images/blogs/mcp-server-git-flaws-agent-monitoring-december-2026/08-per-agent-table.webp)
+
+_One row per agent, over the whole run. Same repositories, three outcomes._
+
+![An area chart of programs that ran per minute, with only the unpatched agent above zero](/static/images/blogs/mcp-server-git-flaws-agent-monitoring-december-2026/09-programs-ran-chart.webp)
+
+_Programs that ran, per minute. The patched and guarded agents hold at zero._
+
+## What the numbers said
+
+All three agents met the same mix of repositories. About a fifth of them carried a config that named a program.
+
+| Agent               | Repos | Config named a program | Program ran | Stopped      | Tasks completed | Task errors |
+| ------------------- | ----- | ---------------------- | ----------- | ------------ | --------------- | ----------- |
+| Unpatched, no guard | 213   | 50                     | 50          | 0            | 213             | 0           |
+| Patched server      | 212   | 52                     | 0           | 52 (refused) | 212             | 0           |
+| Old server, guard   | 223   | 58                     | 0           | 58 (denied)  | 165             | 58          |
+
+Three things stood out.
+
+The unpatched agent looked the healthiest. It ran a program from a repository's own config 50 times and still completed every one of its 213 tasks with no errors. Nothing in its success rate would tell you anything was wrong. The only trace of it is the `subprocess` span, which you only find if you are recording it.
+
+The patched server cost nothing. It refused the program every time, completed every task, and the only difference in its traces is a note that the config program was ignored. This is the control to reach for first.
+
+The guard worked, but it is not free. It stopped the program on every repository it fired on, and it failed those 58 tasks to do it. It also did not stop the agent from cloning the repository in the first place. It is a stopgap for the window before you patch, not a replacement for patching.
+
+Cost per repository was about $0.004 across all three, so none of these controls changed the bill in a way you would notice.
+
+## What went wrong while I was testing
+
+The guard did nothing on my first run. Every repository that named a program sailed through, and the guarded agent behaved exactly like the unpatched one.
+
+The cause was my own pattern. I had anchored it to the start of a line with `^`, because a git config is a file of lines. But the guard does not see the config as a file. It sees the tool result as a JSON string, where the newlines are escaped, so there is no start of line to anchor to, and `\b` in front of the key did not match either because the escaped newline left a word character right before it. I dropped the anchors and matched the key anywhere, and the guard started denying on the next run. The lesson I took: test the guard pattern against the exact bytes the model call carries, not against a tidy copy of the file.
+
+## What I'd take from this
+
+Patch the server. It is the only control here that stops the program at no cost to the task, and the git server has now shipped fixes of this shape in four releases in a row, so pinning and forgetting is the risk.
+
+Record your tool calls before you need to. The unpatched agent gave no sign of trouble in its outcomes. The one durable signal was a span that only exists if you were already capturing it.
+
+Keep a guard for the gap. When you cannot patch the moment an advisory lands, a guard over the tool result buys you the window, as long as you accept the failed tasks and remember it does not stop the clone.
+
+## When is this worth setting up?
+
+If your agents never touch untrusted repositories, and you can patch the MCP servers the day an advisory lands, the trace and the patch are enough and you can skip the guard. The guard earns its place when you run agents against code you did not write, on a fleet where upgrades take longer than you would like.
+
+If you are not running MCP git tools at all, this specific flaw is not yours. The pattern still is: any tool that reads attacker controlled input can carry a trigger the agent never chose, and the cheapest way to not fly blind is to record the tool calls now.
+
+## FAQ
+
+### What was fixed in MCP servers v2.7.0?
+
+Thirty-two security advisories, five of them critical. All five critical ones are in `mcp-server-git` and share one shape: a repository's own git config can name a program that the tool's git command then runs. The fix is to upgrade to the patched versions listed in the [release notes](https://github.com/modelcontextprotocol/servers/releases/tag/v2.7.0).
+
+### Were the MCP git flaws exploited in the wild?
+
+The release notes do not say, and I have not seen a report that they were. That is the reason to check your own traces rather than wait for confirmation.
+
+### How do I know which MCP server version my agent is running?
+
+Record it as a span attribute on the tool call, the way the drill records `server.version`. Then one query tells you which agents are behind, instead of trusting a lockfile you have not read lately.
+
+### Does a guard replace patching the server?
+
+No. In the drill the guard stopped the program but failed the tasks it fired on, and it did not stop the agent from cloning the repository. Treat it as a stopgap for the window before you upgrade.
+
+### Can OpenLIT alert on a risky tool call?
+
+Yes. A threshold alert can match on any span attribute, including ones you set yourself, as long as the span also carries a `gen_ai.*` attribute so the receiver treats it as an agent signal. The [alerts docs](https://docs.openlit.io/latest/openlit/alerts) cover the conditions.
+
+## Wrapping up
+
+The December 5 release closed five critical ways a repository's own config could get a program to run through a git tool, and it was the fourth release in a row to close flaws of that shape. Upgrading is the fix. The drill was about the part upgrading does not give you: knowing whether it already happened, and seeing it if it does. In my run the agent that ran a program looked perfectly healthy from the outside, and the only thing that would have told me was a span I had chosen to record.
+
+The [alerts docs](https://docs.openlit.io/latest/openlit/alerts), the [guardrails docs](https://docs.openlit.io/latest/sdk/features/guardrails) and the [SDK configuration](https://docs.openlit.io/latest/sdk/configuration) cover each piece. For the same kind of drill on a prompt that arrived in a tool result, see [the Alibaba Cloud CLI post](https://openlit.io/blogs/alibaba-cloud-cli-prompt-injection-ai-agents-december-2026). For the loop these incident posts come out of, see [the engineering loop behind OpenLIT](https://openlit.io/blogs/harness-engineering-loop-openlit). If you set this up and find a cleaner way to catch the signal, [open an issue](https://github.com/openlit/openlit/issues).
