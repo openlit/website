@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
   ArrowRight,
@@ -11,7 +10,6 @@ import {
   Cpu,
   FlaskConical,
   GitCompare,
-  Github,
   Home,
   KeyRound,
   Newspaper,
@@ -22,7 +20,13 @@ import {
   FileText,
   type LucideIcon,
 } from 'lucide-react'
-import { OPENLIT_DEFINITION } from 'constants/openlit-definition'
+import { Github } from '@/components/ui/brand-icons'
+import { Button } from '@/components/ui/button'
+import { CardLink } from '@/components/ui/card-link'
+import { NOT_FOUND } from '@/data/not-found'
+import { NOT_FOUND_ZH } from '@/data/not-found.zh'
+import { hrefIn } from 'lib/i18n/shell'
+import type { Locale } from 'lib/i18n/config'
 import { useSiteSearch } from '@/components/shell/site-search'
 import { MarkedWord } from '@/components/common/marker-underline'
 
@@ -33,78 +37,50 @@ type QuickLink = {
   icon: LucideIcon
 }
 
-const SITE_LINKS: QuickLink[] = [
-  { label: 'Home', description: 'What OpenLIT is and how it works', href: '/', icon: Home },
-  { label: 'Pricing', description: 'Free OSS, Enterprise, and Cloud', href: '/pricing', icon: Tag },
-  {
-    label: 'Enterprise',
-    description: 'RBAC, audit logs, alerts, and more',
-    href: '/enterprise',
-    icon: Building2,
-  },
-  {
-    label: 'Compare',
-    description: 'OpenLIT vs Langfuse, LangSmith, and others',
-    href: '/compare',
-    icon: GitCompare,
-  },
-  {
-    label: 'Agent harness engineering',
-    description: 'Definition, layers, and tools',
-    href: '/agent-harness-engineering',
-    icon: BookOpen,
-  },
-  { label: 'Glossary', description: 'Key terms, explained', href: '/glossary', icon: BookText },
-  { label: 'Blog', description: 'Guides and deep dives', href: '/blogs', icon: Newspaper },
-  {
-    label: 'Videos',
-    description: 'Demos, talks, and Shorts',
-    href: '/videos',
-    icon: Clapperboard,
-  },
+type Copy = typeof NOT_FOUND
+
+const siteLinks = (t: Copy, locale: Locale): QuickLink[] => [
+  { ...t.site.home, href: hrefIn(locale, '/'), icon: Home },
+  { ...t.site.pricing, href: hrefIn(locale, '/pricing'), icon: Tag },
+  { ...t.site.compare, href: hrefIn(locale, '/compare'), icon: GitCompare },
+  { ...t.site.blogs, href: hrefIn(locale, '/blogs'), icon: Newspaper },
+  { ...t.site.videos, href: hrefIn(locale, '/videos'), icon: Clapperboard },
 ]
 
-const PRODUCT_LINKS: QuickLink[] = [
+const productLinks = (t: Copy): QuickLink[] => [
   {
-    label: 'Agent observability',
-    description: 'OpenTelemetry traces for LLM calls, tools, MCP, and agent steps',
+    ...t.product.observability,
     href: 'https://docs.openlit.io/latest/openlit/quickstart-ai-observability',
     icon: Workflow,
   },
   {
-    label: 'Evaluations',
-    description: 'LLM-as-a-judge, programmatic, and human feedback evals',
+    ...t.product.evals,
     href: 'https://docs.openlit.io/latest/openlit/quickstart-evals',
     icon: FlaskConical,
   },
   {
-    label: 'Guardrails',
-    description: 'Prompt injection, sensitive topic, and topic restriction checks',
+    ...t.product.guardrails,
     href: 'https://docs.openlit.io/latest/openlit/quickstart-guard',
     icon: ShieldCheck,
   },
   {
-    label: 'Prompt Hub',
-    description: 'Versioned prompts with variables, fetched at runtime',
+    ...t.product.prompts,
     href: 'https://docs.openlit.io/latest/openlit/prompts-experiments/prompt-hub',
     icon: FileText,
   },
   {
-    label: 'Vault',
-    description: 'Encrypted storage for LLM API keys and secrets',
+    ...t.product.vault,
     href: 'https://docs.openlit.io/latest/openlit/developer-resources/vault',
     icon: KeyRound,
   },
   {
-    label: 'GPU monitoring',
-    description: 'NVIDIA, AMD, and Intel GPU metrics on OpenTelemetry',
+    ...t.product.gpu,
     href: 'https://docs.openlit.io/latest/openlit/quickstart-gpu',
     icon: Cpu,
   },
 ]
 
 function LinkCard({ link }: { link: QuickLink }) {
-  const external = link.href.startsWith('http')
   const Icon = link.icon
   const className =
     'group flex items-start gap-3 rounded-lg border border-stone-200 bg-white p-4 transition hover:border-brandPrimary/40 dark:border-stone-800 dark:bg-stone-950'
@@ -124,65 +100,60 @@ function LinkCard({ link }: { link: QuickLink }) {
     </>
   )
 
-  return external ? (
-    <a href={link.href} target="_blank" rel="noopener noreferrer" className={className}>
+  return (
+    <CardLink href={link.href} className={className}>
       {content}
-    </a>
-  ) : (
-    <Link href={link.href} className={className}>
-      {content}
-    </Link>
+    </CardLink>
   )
 }
 
-export default function NotFoundContent() {
+export default function NotFoundContent({ locale = 'en' }: { locale?: Locale }) {
   const pathname = usePathname()
   const { openSearch } = useSiteSearch()
+  const t = locale === 'zh' ? NOT_FOUND_ZH : NOT_FOUND
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-12 md:px-6 md:py-16">
       <div className="max-w-3xl">
         <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-brandPrimary">
-          404 · Page not found
+          {t.eyebrow}
         </p>
         <h1 className="mt-3 text-3xl font-bold tracking-tight text-stone-950 dark:text-stone-50 md:text-4xl">
-          This page <MarkedWord>doesn&apos;t exist</MarkedWord>
+          {t.title.before}
+          <MarkedWord>{t.title.marked}</MarkedWord>
         </h1>
         <p className="mt-3 text-base leading-relaxed text-stone-600 dark:text-stone-300">
-          We couldn&apos;t find{' '}
+          {t.body.before}
           {pathname ? (
-            <code className="break-all rounded bg-stone-100 px-1.5 py-0.5 font-mono text-sm text-stone-800 dark:bg-stone-900 dark:text-stone-200">
+            <code className="break-all rounded-sm bg-stone-100 px-1.5 py-0.5 font-mono text-sm text-stone-800 dark:bg-stone-900 dark:text-stone-200">
               {pathname}
             </code>
           ) : (
-            'that page'
+            t.body.fallback
           )}
-          . It may have moved or been renamed. Search the site, or pick up from one of the pages
-          below.
+          {t.body.after}
         </p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-          <button
-            type="button"
-            onClick={openSearch}
-            className="inline-flex items-center justify-center gap-2 rounded-md bg-brandPrimary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-700"
-          >
+          <Button onClick={openSearch} variant="brand" size="block">
             <Search className="h-4 w-4" />
-            Search the site
-          </button>
-          <Link
-            href="/"
-            className="inline-flex items-center justify-center gap-2 rounded-md border border-stone-200 bg-white px-5 py-2.5 text-sm font-medium text-stone-700 transition hover:border-brandPrimary/40 dark:border-stone-700 dark:bg-stone-950 dark:text-stone-200"
+            {t.search}
+          </Button>
+          <Button
+            href={hrefIn(locale, '/')}
+            variant="brandOutline"
+            size="block"
+            className="bg-white dark:bg-stone-950"
           >
-            Back to homepage
+            {t.home}
             <ArrowRight className="h-4 w-4" />
-          </Link>
+          </Button>
         </div>
       </div>
 
       <section className="mt-12">
-        <h2 className="text-xl font-semibold text-stone-950 dark:text-stone-50">Popular pages</h2>
+        <h2 className="text-xl font-semibold text-stone-950 dark:text-stone-50">{t.popular}</h2>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {SITE_LINKS.map((link) => (
+          {siteLinks(t, locale).map((link) => (
             <LinkCard key={link.href} link={link} />
           ))}
         </div>
@@ -190,13 +161,13 @@ export default function NotFoundContent() {
 
       <section className="mt-12">
         <h2 className="text-xl font-semibold text-stone-950 dark:text-stone-50">
-          What you can do with OpenLIT
+          {t.productTitle}
         </h2>
         <p className="mt-1 max-w-3xl text-sm leading-relaxed text-stone-500 dark:text-stone-400">
-          {OPENLIT_DEFINITION}
+          {t.definition}
         </p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {PRODUCT_LINKS.map((link) => (
+          {productLinks(t).map((link) => (
             <LinkCard key={link.href} link={link} />
           ))}
         </div>
@@ -205,34 +176,35 @@ export default function NotFoundContent() {
       <section className="mt-12 grid gap-4 rounded-xl border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-950 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
         <div className="min-w-0">
           <h2 className="text-lg font-semibold text-stone-950 dark:text-stone-50">
-            Start tracing in two lines
+            {t.start.title}
           </h2>
-          <p className="mt-1 text-sm text-stone-600 dark:text-stone-300">
-            Self-host OpenLIT with Docker, then instrument your app with the SDK.
-          </p>
+          <p className="mt-1 text-sm text-stone-600 dark:text-stone-300">{t.start.body}</p>
+          {/* i18n-ignore: code */}
           <pre className="mt-4 overflow-x-auto rounded-md border border-stone-200 bg-stone-50 px-3 py-2.5 font-mono text-xs leading-relaxed text-stone-800 dark:border-stone-800 dark:bg-stone-900 dark:text-stone-200">
             {'pip install openlit\n\nimport openlit\nopenlit.init()'}
           </pre>
         </div>
         <div className="flex flex-col gap-2 md:w-56">
-          <a
+          <Button
             href="https://docs.openlit.io/latest/openlit/quickstart-ai-observability"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 rounded-md bg-brandPrimary px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-700"
+            external
+            variant="brand"
+            size="block"
+            className="px-4"
           >
             <BookOpen className="h-4 w-4" />
-            Quickstart
-          </a>
-          <a
+            {t.start.quickstart}
+          </Button>
+          <Button
             href="https://github.com/openlit/openlit"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 rounded-md border border-stone-200 px-4 py-2.5 text-sm font-medium text-stone-700 transition hover:border-brandPrimary/40 dark:border-stone-700 dark:text-stone-200"
+            external
+            variant="brandOutline"
+            size="block"
+            className="px-4"
           >
             <Github className="h-4 w-4" />
             GitHub
-          </a>
+          </Button>
         </div>
       </section>
     </div>

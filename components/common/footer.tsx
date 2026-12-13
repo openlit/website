@@ -1,166 +1,210 @@
 'use client'
 
-import siteMetadata from 'data/siteMetadata'
-import competitors from '@/data/comparisons'
-import BEST_GUIDES from '@/data/best-guides'
+import Link from 'next/link'
+import PixelWordmark from './pixel-wordmark'
 import { usePathname } from 'next/navigation'
+import { useContext } from 'react'
+import { ArrowUpRightIcon, BookOpenIcon, ChevronRightIcon, TerminalIcon } from 'lucide-react'
+import { GithubIcon } from '@/components/ui/brand-icons'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import siteMetadata from 'data/siteMetadata'
+import { useNavData, type NavData } from '@/components/shell/nav-data'
+import { GithubContext } from 'contexts/github'
+import { DOCS_URL, GET_STARTED_URL } from '@/components/shell/links'
+import { useLocale } from '@/components/i18n/locale'
+import { numbers } from 'lib/i18n/numbers'
+import type { Locale } from 'lib/i18n/config'
+import { hrefIn, SHELL } from 'lib/i18n/shell'
 
-import Image from 'next/image'
-import { Github, Mail, Youtube } from '../social-icons/icons'
+/*
+ * Every page ends with link columns split by rules, the repo row and the
+ * legal line.
+ */
 
-const Item = ({ link, text, target }: { link?: string; text?: string; target?: string }) =>
-  link &&
-  text && (
-    <a className="opacity-60 hover:text-brandPrimary hover:opacity-100" href={link} target={target}>
-      {text}
-    </a>
+type FooterLink = { text: string; link: string; mono?: boolean }
+
+type ShellText = (typeof SHELL)['en']
+
+/** The link columns in a language. Names of features, tools and guides stay as they are. */
+function columns(
+  m: ShellText,
+  locale: Locale,
+  nav: NavData
+): { heading: string; links: FooterLink[] }[] {
+  const f = m.footer
+  // Feature names come in the page's language from the nav data.
+  const name = (slug: string, en: string) => nav.features.find((x) => x.slug === slug)?.name || en
+  return [
+    {
+      heading: f.product,
+      links: [
+        { text: f.features, link: '/features' },
+        { text: name('gateway', 'Gateway'), link: '/features/gateway' },
+        { text: name('roi', 'ROI'), link: '/features/roi' },
+        { text: name('improvements', 'Improvements'), link: '/features/improvements' },
+        { text: f.pricing, link: '/pricing' },
+        { text: f.sandbox, link: '/sandbox' },
+      ],
+    },
+    {
+      heading: 'SDK',
+      links: [
+        {
+          text: 'pip install openlit', // i18n-ignore: a command
+          link: 'https://docs.openlit.io/latest/sdk/overview',
+          mono: true,
+        },
+        {
+          text: 'npm install openlit', // i18n-ignore: a command
+          link: 'https://docs.openlit.io/latest/sdk/overview',
+          mono: true,
+        },
+        { text: f.integrations, link: 'https://docs.openlit.io/latest/sdk/integrations/overview' },
+        { text: f.selfHosting, link: 'https://docs.openlit.io/latest/openlit/installation' },
+      ],
+    },
+    {
+      heading: f.resources,
+      links: [
+        { text: f.docs, link: DOCS_URL },
+        { text: f.blog, link: '/blogs' },
+        { text: f.videos, link: '/videos' },
+        { text: f.shorts, link: '/shorts' },
+        { text: f.guides, link: '/guides' },
+      ],
+    },
+    {
+      heading: f.compare,
+      links: [
+        ...nav.compare.map((c) => ({ text: m.vs(c.name), link: `/compare/${c.slug}` })),
+        { text: f.allComparisons, link: '/compare' },
+        ...nav.guides.map((g) => ({ text: g.name, link: `/guides/${g.slug}` })),
+      ],
+    },
+    {
+      heading: f.company,
+      links: [
+        { text: f.about, link: '/about-us' },
+        { text: f.contact, link: '/contact' },
+        { text: 'GitHub', link: siteMetadata.siteRepo },
+        { text: 'YouTube', link: siteMetadata.youtube },
+        { text: 'Slack', link: siteMetadata.slack },
+      ],
+    },
+  ]
+}
+
+function legal(m: ShellText): FooterLink[] {
+  return [
+    { text: m.footer.privacy, link: '/privacy-policy' },
+    { text: m.footer.terms, link: '/terms' },
+    { text: m.footer.security, link: 'https://github.com/openlit/openlit/blob/main/SECURITY.md' },
+    { text: m.footer.license, link: 'https://github.com/openlit/openlit/blob/main/LICENSE' },
+  ]
+}
+
+function FLink({ item, className }: { item: FooterLink; className: string }) {
+  const locale = useLocale()
+  const external = item.link.startsWith('http') || item.link.startsWith('mailto:')
+  if (external) {
+    return (
+      <a href={item.link} target="_blank" rel="noopener noreferrer" className={className}>
+        {item.text}
+        <ArrowUpRightIcon aria-hidden="true" className="ms-0.5 inline size-3 opacity-60" />
+      </a>
+    )
+  }
+  return (
+    <Link href={hrefIn(locale, item.link)} className={className}>
+      {item.text}
+    </Link>
   )
+}
 
-const linkGroups = [
-  {
-    heading: 'Documentation',
-    links: [
-      { text: 'Introduction', link: 'https://docs.openlit.io/latest/overview' },
-      { text: 'SDK Overview', link: 'https://docs.openlit.io/latest/sdk/overview' },
-      { text: 'Self-hosting', link: 'https://docs.openlit.io/latest/openlit/installation' },
-      { text: 'Integrations', link: 'https://docs.openlit.io/latest/sdk/integrations/overview' },
-      { text: 'Destinations', link: 'https://docs.openlit.io/latest/sdk/destinations/overview' },
-    ],
-  },
-  {
-    heading: 'Features',
-    links: [
-      { text: 'GPU Monitoring', link: 'https://docs.openlit.io/latest/sdk/features/gpu' },
-      { text: 'Evaluations', link: 'https://docs.openlit.io/latest/sdk/features/evaluations' },
-      {
-        text: 'Installation',
-        link: 'https://docs.openlit.io/latest/openlit/installation',
-      },
-      {
-        text: 'Prompt Hub',
-        link: 'https://docs.openlit.io/latest/openlit/prompts-experiments/prompt-hub',
-      },
-      {
-        text: 'Vault',
-        link: 'https://docs.openlit.io/latest/openlit/developer-resources/vault',
-      },
-    ],
-  },
-  {
-    heading: 'Company',
-    links: [
-      { text: 'About Us', link: '/about-us' },
-      { text: 'Contact', link: '/contact' },
-      { text: 'Sandbox', link: '/sandbox' },
-      { text: 'Blog', link: '/blogs' },
-      { text: 'Videos', link: '/videos' },
-      { text: 'Shorts', link: '/shorts' },
-      { text: 'Pricing', link: '/pricing' },
-      { text: 'Enterprise', link: '/enterprise' },
-      { text: 'Agent harness engineering', link: '/agent-harness-engineering' },
-      { text: 'Glossary', link: '/glossary' },
-      { text: 'GitHub', link: 'https://github.com/openlit/openlit' },
-    ],
-  },
-  {
-    heading: 'Comparisons',
-    links: [
-      ...BEST_GUIDES.map((g) => ({ text: g.name, link: `/guides/${g.slug}` })),
-      ...competitors.map((c) => ({ text: `vs ${c.name}`, link: `/compare/${c.slug}` })),
-      { text: 'All Comparisons', link: '/compare' },
-    ],
-  },
-  {
-    heading: 'Legal',
-    links: [
-      { text: 'Privacy Policy', link: '/privacy-policy' },
-      { text: 'Terms of Service', link: '/terms' },
-      {
-        text: 'Security',
-        link: 'https://github.com/openlit/openlit/blob/main/SECURITY.md',
-      },
-      {
-        text: 'Contributing',
-        link: 'https://github.com/openlit/openlit/blob/main/CONTRIBUTING.md',
-      },
-      { text: 'License', link: 'https://github.com/openlit/openlit/blob/main/LICENSE' },
-    ],
-  },
-]
+function Stars({ locale }: { locale: Locale }) {
+  const { info } = useContext(GithubContext)
+  const n = info?.stargazers_count
+  const label = n == null ? '—' : numbers(locale).compact(n)
+  return <Badge variant="count">{label}</Badge>
+}
 
-const socialLinks = [
-  { href: siteMetadata.github, icon: Github, label: 'GitHub' },
-  { href: siteMetadata.youtube, icon: Youtube, label: 'YouTube' },
-  { href: `mailto:${siteMetadata.email}`, icon: Mail, label: 'Email' },
-]
-
-export default function Footer() {
+export default function Footer({ locale = 'en' }: { locale?: Locale }) {
   const pathname = usePathname() || ''
-  // Immersive Shorts feed — keep the chrome light
+  const m = SHELL[locale]
+  const nav = useNavData()
+  // Immersive Shorts feed: keep the chrome light.
   if (pathname.startsWith('/shorts')) return null
 
   return (
-    <footer id="footer">
-      <section className="container px-4 py-12 sm:py-16">
-        <div className="flex flex-col gap-12 lg:flex-row lg:gap-16">
-          <div className="flex flex-col gap-5 lg:w-56 lg:shrink-0">
-            <a href="/" className="flex items-center gap-2 text-xl font-bold">
-              <Image
-                className="size-10 shrink-0 p-1 transition duration-75"
-                src="/static/images/logo.png"
-                alt="OpenLIT logo"
-                width={40}
-                height={40}
-              />
-              {siteMetadata.headerTitle}
-            </a>
-            <p className="text-sm leading-relaxed opacity-60">
-              Open-source agent harness engineering platform built on OpenTelemetry.
-            </p>
-            <div className="flex gap-3">
-              {socialLinks.map(({ href, icon: Icon, label }) => (
-                <a
-                  key={label}
-                  href={href}
-                  aria-label={label}
-                  className="flex size-9 shrink-0 items-center justify-center fill-current opacity-60 hover:text-brandPrimary hover:opacity-100"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Icon color="currentColor" />
-                </a>
-              ))}
-            </div>
-          </div>
-
-          <div className="grid flex-1 grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 sm:gap-x-8 lg:grid-cols-5">
-            {linkGroups.map((group) => (
-              <div key={group.heading} className="flex min-w-0 flex-col gap-3">
-                <h3 className="text-sm font-semibold uppercase tracking-wider opacity-70">
-                  {group.heading}
-                </h3>
-                {group.links.map((item) => (
-                  <Item key={item.text} link={item.link} text={item.text} />
+    <footer id="footer" className="cv bg-fp-bg pt-[clamp(64px,8cqi,120px)] text-fp-ink">
+      <div className="cv-px mx-auto max-w-[1400px]">
+        <nav
+          aria-label={m.footer.label}
+          className="grid grid-cols-2 border-b border-fp-line sm:grid-cols-3 lg:grid-cols-5"
+        >
+          {columns(m, locale, nav).map((col, i) => (
+            <div
+              key={col.heading}
+              className={`min-w-0 py-8 pe-6 ${i > 0 ? 'lg:border-l lg:border-fp-line lg:ps-6' : ''}`}
+            >
+              <h2 className="text-[15px] text-fp-ink3">{col.heading}</h2>
+              <ul className="mt-5 flex flex-col gap-3">
+                {col.links.map((item) => (
+                  <li key={item.text}>
+                    <FLink
+                      item={item}
+                      className={`text-[16px] leading-[1.4] text-fp-ink transition-colors hover:text-fp-ink2 ${item.mono ? 'font-mono text-[14px]' : ''}`}
+                    />
+                  </li>
                 ))}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="flex h-12 items-center justify-center border-t border-stone-200 dark:border-stone-800">
-        <p className="px-4 text-sm opacity-70">
-          &copy; {new Date().getFullYear()} AI Engineering Platform by{' '}
+              </ul>
+            </div>
+          ))}
+        </nav>
+        <div className="flex flex-col gap-4 border-b border-fp-line py-6 sm:flex-row sm:items-center sm:justify-between">
           <a
+            href={siteMetadata.siteRepo}
             target="_blank"
             rel="noopener noreferrer"
-            href={siteMetadata.github}
-            className="text-brandPrimary underline opacity-100 transition-all hover:no-underline"
+            className="inline-flex items-center gap-3 text-[15px] text-fp-ink2 hover:text-fp-ink"
           >
-            OpenLIT
+            <GithubIcon className="size-5 text-fp-ink" />
+            {m.footer.sdk}
+            <Stars locale={locale} />
           </a>
-        </p>
-      </section>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="me-2 text-[15px] text-fp-ink3">{m.footer.getOpenlit}</span>
+            <Button
+              href="https://github.com/openlit/openlit-platform"
+              external
+              variant="surface"
+              size="xl"
+            >
+              <GithubIcon className="size-4" />
+              {m.footer.selfHost}
+            </Button>
+            <Button href={DOCS_URL} external variant="surface" size="xl">
+              <BookOpenIcon className="size-4" />
+              {m.footer.readDocs}
+            </Button>
+          </div>
+        </div>
+      </div>
+      <div className="cv-px mx-auto max-w-[1400px] pt-[clamp(2rem,5cqi,4rem)]">
+        <PixelWordmark className="mx-auto max-w-6xl" />
+        {/* The legal line, under the name. */}
+        <div className="flex flex-col gap-3 pb-6 pt-8 text-[13px] text-fp-ink3 sm:flex-row sm:items-center sm:justify-between">
+          <ul className="flex flex-wrap gap-x-5 gap-y-1">
+            {legal(m).map((item) => (
+              <li key={item.text}>
+                <FLink item={item} className="hover:text-fp-ink" />
+              </li>
+            ))}
+          </ul>
+          <p className="font-mono">© {new Date().getFullYear()} OpenLIT</p>
+        </div>
+      </div>
     </footer>
   )
 }

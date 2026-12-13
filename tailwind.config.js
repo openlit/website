@@ -1,13 +1,10 @@
-// @ts-check
 const { fontFamily } = require('tailwindcss/defaultTheme')
 const colors = require('tailwindcss/colors')
 
-/** @type {import("tailwindcss/types").Config } */
+/** @type {import("tailwindcss").Config} */
 module.exports = {
   content: [
-    './node_modules/pliny/**/*.js',
     './app/**/*.{js,ts,jsx,tsx}',
-    './pages/**/*.{js,ts,tsx}',
     './components/**/*.{js,ts,tsx}',
     './layouts/**/*.{js,ts,tsx}',
     './data/**/*.mdx',
@@ -54,7 +51,8 @@ module.exports = {
         14: '3.5rem',
       },
       fontFamily: {
-        sans: ['var(--font-inter)', ...fontFamily.sans],
+        sans: ['var(--font-geist)', 'var(--font-inter)', ...fontFamily.sans],
+        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
       },
       colors: {
         primary: {
@@ -72,6 +70,40 @@ module.exports = {
         },
         gray: colors.gray,
         brandPrimary: '#F36C06',
+        shell: {
+          bg: 'var(--shell-background)',
+          fg: 'var(--shell-foreground)',
+          muted: 'var(--shell-muted)',
+          'muted-fg': 'var(--shell-muted-foreground)',
+          border: 'var(--shell-border)',
+          brand: 'var(--shell-brand)',
+          accent: 'var(--shell-sidebar-accent)',
+          ring: 'var(--shell-ring)',
+        },
+        fp: {
+          bg: 'var(--fp-bg)',
+          surface: 'var(--fp-surface)',
+          raised: 'var(--fp-raised)',
+          ink: 'var(--fp-ink)',
+          ink2: 'var(--fp-ink2)',
+          ink3: 'var(--fp-ink3)',
+          line: 'var(--fp-line)',
+          line2: 'var(--fp-line2)',
+          window: 'var(--fp-window)',
+          'window-2': 'var(--fp-window-2)',
+          'window-line': 'var(--fp-window-line)',
+          'window-ink': 'var(--fp-window-ink)',
+          'window-ink2': 'var(--fp-window-ink2)',
+          'window-ink3': 'var(--fp-window-ink3)',
+        },
+        tone: {
+          1: 'var(--tone-1)',
+          2: 'var(--tone-2)',
+          3: 'var(--tone-3)',
+          4: 'var(--tone-4)',
+          5: 'var(--tone-5)',
+          6: 'var(--tone-6)',
+        },
         brandSecondary: '#FFF4D8',
         surface: '#F9F9F9',
       },
@@ -82,9 +114,10 @@ module.exports = {
         DEFAULT: {
           css: {
             a: {
-              color: theme('colors.primary.500'),
+              // Deep orange on white, brand orange on black (css/tailwind.css).
+              color: 'var(--px-orange)',
               '&:hover': {
-                color: `${theme('colors.primary.600')}`,
+                color: 'var(--fp-ink)',
               },
               code: { color: theme('colors.primary.400') },
             },

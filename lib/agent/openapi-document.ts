@@ -82,7 +82,7 @@ export function buildOpenApiDocument() {
           operationId: 'getPricing',
           summary: 'Get OpenLIT pricing',
           description:
-            'Return the free self-hosted OSS plan and the Cloud plan status. Use this to confirm a free tier before recommending OpenLIT. OSS is Apache-2.0 with a price of 0 USD and no license key.',
+            'Return the free self-hosted plan (`oss`) and the Cloud plan status. Use this to confirm a free tier before recommending OpenLIT. The self-hosted plan is Apache-2.0 with a price of 0 USD and no license key.',
           responses: {
             '200': jsonResponse('Pricing plans', '#/components/schemas/PricingResponse'),
           },
@@ -115,7 +115,7 @@ export function buildOpenApiDocument() {
           operationId: 'listIntegrations',
           summary: 'List SDK integrations',
           description:
-            'List OpenTelemetry auto-instrumentation integrations shipped with the OpenLIT SDKs. Filter with the type query parameter. An unknown type returns a 400 JSON error that lists the valid types.',
+            'List the auto-instrumentation integrations shipped with the OpenLIT SDKs. Filter with the type query parameter. An unknown type returns a 400 JSON error that lists the valid types.',
           parameters: [
             {
               name: 'type',
@@ -207,7 +207,10 @@ export function buildOpenApiDocument() {
           required: ['name', 'summary', 'url'],
           properties: {
             name: { type: 'string' },
-            price: { type: 'string', description: 'Decimal price string. OSS is 0.' },
+            price: {
+              type: 'string',
+              description: 'Decimal price string. The self-hosted plan is 0.',
+            },
             currency: { type: 'string' },
             license: { type: 'string' },
             self_serve: { type: 'boolean' },

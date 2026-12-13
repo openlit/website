@@ -1,8 +1,8 @@
 import { getYoutubeCatalog, YOUTUBE_REVALIDATE_SECONDS } from 'lib/youtube'
 import siteMetadata from 'data/siteMetadata'
 
-export const revalidate = YOUTUBE_REVALIDATE_SECONDS
-export const runtime = 'edge'
+// Route segment config must be a literal: keep in step with YOUTUBE_REVALIDATE_SECONDS.
+export const revalidate = 3600
 
 const SITE = siteMetadata.siteUrl.replace(/\/$/, '')
 

@@ -4,7 +4,7 @@ import { youtubeShortsUrl, YOUTUBE_REVALIDATE_SECONDS } from './config'
  * Confirm whether a video is served as a YouTube Short by checking that
  * /shorts/{id} stays on the shorts URL (long videos redirect to /watch).
  */
-export async function isYoutubeShortByUrl(id: string): Promise<boolean | null> {
+async function isYoutubeShortByUrl(id: string): Promise<boolean | null> {
   try {
     const response = await fetch(youtubeShortsUrl(id), {
       method: 'HEAD',

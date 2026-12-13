@@ -93,7 +93,8 @@ async function main() {
   await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 2 })
   await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'light' }])
 
-  if (cfg.login) throw new Error(`${file}: remove "login"; set OPENLIT_EMAIL and OPENLIT_PASSWORD instead`)
+  if (cfg.login)
+    throw new Error(`${file}: remove "login"; set OPENLIT_EMAIL and OPENLIT_PASSWORD instead`)
   const isLocal = ['localhost', '127.0.0.1'].includes(new URL(base).hostname)
   if (!isLocal && !(process.env.OPENLIT_EMAIL && process.env.OPENLIT_PASSWORD)) {
     throw new Error(`Set OPENLIT_EMAIL and OPENLIT_PASSWORD to capture from ${base}`)

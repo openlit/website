@@ -1,10 +1,26 @@
-import { OPENLIT_DEFINITION } from 'constants/openlit-definition'
+import {
+  HOME_APP_CATEGORY,
+  HOME_DEFINITION,
+  HOME_FEATURE_LIST,
+  HOME_KEYWORDS,
+  HOME_SCHEMA,
+} from '@/data/home'
+import {
+  HOME_APP_CATEGORY_ZH,
+  HOME_DEFINITION_ZH,
+  HOME_FEATURE_LIST_ZH,
+  HOME_KEYWORDS_ZH,
+  HOME_SCHEMA_ZH,
+} from '@/data/home.zh'
+import { PRICING_SCHEMA } from '@/data/pricing'
+import { PRICING_SCHEMA_ZH } from '@/data/pricing.zh'
+import { LANG_TAG, LOCALES, type Locale } from 'lib/i18n/config'
 import { ORGANIZATION_ADDRESS, ORGANIZATION_CONTACT } from '../lib/agent/organization'
 
 const SITE = 'https://openlit.io'
-const DEFINITION = OPENLIT_DEFINITION
 const LOGO = `${SITE}/static/images/logo.png`
-const SHARE_IMAGE = `${SITE}/static/images/og-image.png`
+// The home share card (scripts/og-images.mjs), 1200 × 630.
+const SHARE_IMAGE = `${SITE}/static/images/og/home.png`
 // A real product screenshot (the README hero: an agent trace with LLM calls, tool calls and cost).
 const PRODUCT_SCREENSHOT =
   'https://raw.githubusercontent.com/openlit/openlit/main/docs/images/readme-hero-coding-agent-trace.png'
@@ -19,227 +35,203 @@ export const SCHEMA_IDS = {
   source: `${SITE}/#sourcecode`,
   website: `${SITE}/#website`,
   product: `${SITE}/#product`,
-  offerOss: `${SITE}/pricing#offer-oss`,
-  offerCloud: `${SITE}/pricing#offer-cloud`,
-  offerEnterprise: `${SITE}/pricing#offer-enterprise`,
+  offerOss: `${SITE}/pricing#offer-self`,
   catalog: `${SITE}/pricing#catalog`,
   serviceOss: `${SITE}/pricing#service-oss`,
   serviceCloud: `${SITE}/pricing#service-cloud`,
 }
 
-const KNOWS_ABOUT = [
-  'AI agent observability',
-  'LLM observability platform',
-  'LLM monitoring',
-  'Agent harness',
-  'Agent harness engineering',
-  'Agent observability',
-  'Agent evaluation',
-  'OpenTelemetry GenAI semantic conventions',
-  'LLM observability',
-  'LLM evaluation',
-  'Prompt management',
-  'LLM guardrails',
-  'GPU monitoring',
-]
-
-export const founderPersonSchema = {
-  '@type': 'Person',
-  '@id': SCHEMA_IDS.founder,
-  name: 'Aman Agarwal',
-  url: 'https://github.com/AmanAgarwal041',
-  image: `${SITE}/static/images/aman.jpg`,
-  jobTitle: 'Founder',
-  worksFor: { '@id': SCHEMA_IDS.org },
-  sameAs: [
-    'https://github.com/AmanAgarwal041',
-    'https://x.com/_typeofnull',
-    'https://www.linkedin.com/in/amanagarwal041/',
-  ],
-  knowsAbout: KNOWS_ABOUT,
-}
-
-export const organisationSchema = {
-  '@type': 'Organization',
-  '@id': SCHEMA_IDS.org,
-  name: 'OpenLIT',
-  legalName: 'OpenLIT',
-  url: SITE,
-  logo: {
-    '@type': 'ImageObject',
-    '@id': `${SITE}/#logo`,
-    url: LOGO,
-    width: 512,
-    height: 512,
+/** The site-wide JSON-LD's words in a language (data/home.ts and data/home.zh.ts). */
+const WORDS = {
+  en: {
+    definition: HOME_DEFINITION,
+    category: HOME_APP_CATEGORY,
+    features: HOME_FEATURE_LIST,
+    keywords: HOME_KEYWORDS,
+    schema: HOME_SCHEMA,
+    pricing: PRICING_SCHEMA,
   },
-  image: SHARE_IMAGE,
-  description: DEFINITION,
-  email: 'contact@openlit.io',
-  address: ORGANIZATION_ADDRESS,
-  // Founding date confirmed by the OpenLIT team (1 April 2024), ISO 8601 as schema.org expects.
-  foundingDate: '2024-04-01',
-  founder: { '@id': SCHEMA_IDS.founder },
-  employee: { '@id': SCHEMA_IDS.founder },
-  sameAs: [
-    GITHUB_REPO,
-    'https://github.com/openlit',
-    'https://x.com/openlit_io',
-    'https://www.linkedin.com/company/openlit/',
-    'https://www.youtube.com/@openlit',
-    'https://discord.com/invite/RbNPvG54',
-    'https://pypi.org/project/openlit/',
-    'https://www.npmjs.com/package/openlit',
-    'https://github.com/openlit/homebrew-openlit',
-    'https://docs.openlit.io/latest/overview',
-  ],
-  contactPoint: ORGANIZATION_CONTACT,
-  knowsAbout: KNOWS_ABOUT,
-  keywords: KNOWS_ABOUT.join(', '),
-  areaServed: 'Worldwide',
-}
-
-const ossOffer = {
-  '@type': 'Offer',
-  '@id': SCHEMA_IDS.offerOss,
-  name: 'OpenLIT OSS',
-  category: 'Open source self-hosted software',
-  price: '0',
-  priceCurrency: 'USD',
-  availability: 'https://schema.org/InStock',
-  url: `${SITE}/pricing`,
-  description:
-    'Free open-source agent harness engineering platform. Self-host under Apache 2.0 with unlimited usage.',
-  seller: { '@id': SCHEMA_IDS.org },
-  itemOffered: { '@id': SCHEMA_IDS.software },
-}
-
-const enterpriseOffer = {
-  '@type': 'Offer',
-  '@id': SCHEMA_IDS.offerEnterprise,
-  name: 'OpenLIT Enterprise Edition',
-  category: 'Licensed self-hosted software',
-  availability: 'https://schema.org/InStock',
-  url: `${SITE}/enterprise`,
-  description:
-    'Self-hosted OpenLIT with RBAC, scoped API keys, audit logs, alerts, premium connectors, GPU cost insights, and the eBPF controller. Contact sales for pricing.',
-  seller: { '@id': SCHEMA_IDS.org },
-  itemOffered: { '@id': SCHEMA_IDS.software },
-}
-
-const cloudOffer = {
-  '@type': 'Offer',
-  '@id': SCHEMA_IDS.offerCloud,
-  name: 'OpenLIT Cloud',
-  category: 'Hosted software',
-  availability: 'https://schema.org/PreOrder',
-  url: `${SITE}/pricing`,
-  description: 'Fully hosted OpenLIT coming soon. Feature set and pricing shared at launch.',
-  seller: { '@id': SCHEMA_IDS.org },
-}
-
-export const applicationSchema = {
-  '@type': 'SoftwareApplication',
-  '@id': SCHEMA_IDS.software,
-  name: 'OpenLIT',
-  alternateName: [
-    'OpenLIT AI agent observability platform',
-    'OpenLIT LLM observability platform',
-    'OpenLIT agent harness engineering platform',
-  ],
-  url: SITE,
-  image: SHARE_IMAGE,
-  screenshot: PRODUCT_SCREENSHOT,
-  operatingSystem: 'Linux, Windows, macOS',
-  applicationCategory: 'DeveloperApplication',
-  applicationSubCategory: 'AI agent and LLM observability platform',
-  description: DEFINITION,
-  isAccessibleForFree: true,
-  license: 'https://www.apache.org/licenses/LICENSE-2.0',
-  downloadUrl: 'https://github.com/openlit/openlit/pkgs/container/openlit',
-  installUrl: DOCS_INSTALL,
-  softwareHelp: {
-    '@type': 'CreativeWork',
-    url: DOCS_OVERVIEW,
-    name: 'OpenLIT documentation',
+  zh: {
+    definition: HOME_DEFINITION_ZH,
+    category: HOME_APP_CATEGORY_ZH,
+    features: HOME_FEATURE_LIST_ZH,
+    keywords: HOME_KEYWORDS_ZH,
+    schema: HOME_SCHEMA_ZH,
+    pricing: PRICING_SCHEMA_ZH,
   },
-  offers: {
+} satisfies Record<Locale, unknown>
+
+function founderPersonSchema(locale: Locale) {
+  const { schema } = WORDS[locale]
+  return {
+    '@type': 'Person',
+    '@id': SCHEMA_IDS.founder,
+    name: 'Aman Agarwal', // i18n-ignore: a name
+    url: 'https://github.com/AmanAgarwal041',
+    image: `${SITE}/static/images/aman.jpg`,
+    jobTitle: schema.founderTitle,
+    worksFor: { '@id': SCHEMA_IDS.org },
+    sameAs: [
+      'https://github.com/AmanAgarwal041',
+      'https://x.com/_typeofnull',
+      'https://www.linkedin.com/in/amanagarwal041/',
+    ],
+    knowsAbout: schema.knowsAbout,
+  }
+}
+
+function organisationSchema(locale: Locale) {
+  const { definition, schema } = WORDS[locale]
+  return {
+    '@type': 'Organization',
+    '@id': SCHEMA_IDS.org,
+    name: 'OpenLIT',
+    legalName: 'OpenLIT',
+    url: SITE,
+    logo: {
+      '@type': 'ImageObject',
+      '@id': `${SITE}/#logo`,
+      url: LOGO,
+      width: 512,
+      height: 512,
+    },
+    image: SHARE_IMAGE,
+    description: definition,
+    email: 'contact@openlit.io',
+    address: ORGANIZATION_ADDRESS,
+    // Founding date confirmed by the OpenLIT team (1 April 2024), ISO 8601 as schema.org expects.
+    foundingDate: '2024-04-01',
+    founder: { '@id': SCHEMA_IDS.founder },
+    employee: { '@id': SCHEMA_IDS.founder },
+    sameAs: [
+      GITHUB_REPO,
+      'https://github.com/openlit',
+      'https://x.com/openlit_io',
+      'https://www.linkedin.com/company/openlit/',
+      'https://www.youtube.com/@openlit',
+      'https://discord.com/invite/RbNPvG54',
+      'https://pypi.org/project/openlit/',
+      'https://www.npmjs.com/package/openlit',
+      'https://github.com/openlit/homebrew-openlit',
+      'https://docs.openlit.io/latest/overview',
+    ],
+    contactPoint: ORGANIZATION_CONTACT,
+    knowsAbout: schema.knowsAbout,
+    keywords: schema.knowsAbout.join(', '),
+    areaServed: 'Worldwide',
+  }
+}
+
+function ossOffer(locale: Locale) {
+  const { pricing } = WORDS[locale]
+  return {
     '@type': 'Offer',
+    '@id': SCHEMA_IDS.offerOss,
+    name: pricing.selfService.name,
+    category: pricing.categories.self,
     price: '0',
     priceCurrency: 'USD',
     availability: 'https://schema.org/InStock',
     url: `${SITE}/pricing`,
-  },
-  author: { '@id': SCHEMA_IDS.org },
-  publisher: { '@id': SCHEMA_IDS.org },
-  creator: { '@id': SCHEMA_IDS.org },
-  isBasedOn: { '@id': SCHEMA_IDS.source },
-  sameAs: [
-    GITHUB_REPO,
-    'https://pypi.org/project/openlit/',
-    'https://www.npmjs.com/package/openlit',
-  ],
-  featureList: [
-    'AI agent observability',
-    'LLM observability',
-    'Agent harness engineering',
-    'OpenTelemetry-native LLM tracing',
-    'Agent observability',
-    'Agent evals and LLM-as-a-judge',
-    'Guardrails',
-    'Coding agent observability (Claude Code, Codex, Cursor)',
-    'MCP observability',
-    'Prompt Hub prompt management',
-    'API key management (Vault)',
-    'Model comparison (OpenGround)',
-    'GPU monitoring',
-    'Cost tracking',
-  ],
-  keywords: KNOWS_ABOUT.join(', '),
+    description: pricing.freeOffer,
+    seller: { '@id': SCHEMA_IDS.org },
+    itemOffered: { '@id': SCHEMA_IDS.software },
+  }
 }
 
-export const sourceCodeSchema = {
-  '@type': 'SoftwareSourceCode',
-  '@id': SCHEMA_IDS.source,
-  name: 'OpenLIT',
-  description: DEFINITION,
-  url: GITHUB_REPO,
-  codeRepository: GITHUB_REPO,
-  license: 'https://www.apache.org/licenses/LICENSE-2.0',
-  programmingLanguage: [
-    { '@type': 'ComputerLanguage', name: 'Python' },
-    { '@type': 'ComputerLanguage', name: 'TypeScript' },
-    { '@type': 'ComputerLanguage', name: 'Go' },
-  ],
-  runtimePlatform: 'Linux, Windows, macOS',
-  creator: { '@id': SCHEMA_IDS.org },
-  copyrightHolder: { '@id': SCHEMA_IDS.org },
-  isPartOf: { '@id': SCHEMA_IDS.software },
-  sameAs: [GITHUB_REPO],
+function applicationSchema(locale: Locale) {
+  const { definition, category, features, keywords, schema } = WORDS[locale]
+  return {
+    '@type': 'SoftwareApplication',
+    '@id': SCHEMA_IDS.software,
+    name: 'OpenLIT',
+    alternateName: schema.alternateName,
+    url: SITE,
+    image: SHARE_IMAGE,
+    screenshot: PRODUCT_SCREENSHOT,
+    operatingSystem: 'Linux, Windows, macOS', // i18n-ignore: platform names
+    applicationCategory: 'DeveloperApplication',
+    applicationSubCategory: category,
+    description: definition,
+    isAccessibleForFree: true,
+    license: 'https://www.apache.org/licenses/LICENSE-2.0',
+    downloadUrl: 'https://github.com/openlit/openlit/pkgs/container/openlit',
+    installUrl: DOCS_INSTALL,
+    softwareHelp: {
+      '@type': 'CreativeWork',
+      url: DOCS_OVERVIEW,
+      name: schema.docsName,
+    },
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+      availability: 'https://schema.org/InStock',
+      url: `${SITE}/pricing`,
+    },
+    author: { '@id': SCHEMA_IDS.org },
+    publisher: { '@id': SCHEMA_IDS.org },
+    creator: { '@id': SCHEMA_IDS.org },
+    isBasedOn: { '@id': SCHEMA_IDS.source },
+    sameAs: [
+      GITHUB_REPO,
+      'https://pypi.org/project/openlit/',
+      'https://www.npmjs.com/package/openlit',
+    ],
+    featureList: features,
+    keywords: keywords.join(', '),
+  }
 }
 
-export const websiteSchema = {
-  '@type': 'WebSite',
-  '@id': SCHEMA_IDS.website,
-  name: 'OpenLIT',
-  url: SITE,
-  description: DEFINITION,
-  inLanguage: 'en-US',
-  publisher: { '@id': SCHEMA_IDS.org },
-  about: { '@id': SCHEMA_IDS.software },
+function sourceCodeSchema(locale: Locale) {
+  return {
+    '@type': 'SoftwareSourceCode',
+    '@id': SCHEMA_IDS.source,
+    name: 'OpenLIT',
+    description: WORDS[locale].definition,
+    url: GITHUB_REPO,
+    codeRepository: GITHUB_REPO,
+    license: 'https://www.apache.org/licenses/LICENSE-2.0',
+    programmingLanguage: [
+      { '@type': 'ComputerLanguage', name: 'Python' },
+      { '@type': 'ComputerLanguage', name: 'TypeScript' },
+      { '@type': 'ComputerLanguage', name: 'Go' },
+    ],
+    runtimePlatform: 'Linux, Windows, macOS', // i18n-ignore: platform names
+    creator: { '@id': SCHEMA_IDS.org },
+    copyrightHolder: { '@id': SCHEMA_IDS.org },
+    isPartOf: { '@id': SCHEMA_IDS.software },
+    sameAs: [GITHUB_REPO],
+  }
 }
 
-export const productSchema = {
-  '@type': 'Product',
-  '@id': SCHEMA_IDS.product,
-  name: 'OpenLIT',
-  description: DEFINITION,
-  image: [SHARE_IMAGE, LOGO],
-  brand: { '@id': SCHEMA_IDS.org },
-  manufacturer: { '@id': SCHEMA_IDS.org },
-  category: 'DeveloperApplication',
-  url: SITE,
-  sku: 'openlit-oss',
-  offers: ossOffer,
+function websiteSchema(locale: Locale) {
+  return {
+    '@type': 'WebSite',
+    '@id': SCHEMA_IDS.website,
+    name: 'OpenLIT',
+    url: SITE,
+    description: WORDS[locale].definition,
+    inLanguage: LOCALES.map((l) => LANG_TAG[l]),
+    publisher: { '@id': SCHEMA_IDS.org },
+    about: { '@id': SCHEMA_IDS.software },
+  }
+}
+
+function productSchema(locale: Locale) {
+  return {
+    '@type': 'Product',
+    '@id': SCHEMA_IDS.product,
+    name: 'OpenLIT',
+    description: WORDS[locale].definition,
+    image: [SHARE_IMAGE, LOGO],
+    brand: { '@id': SCHEMA_IDS.org },
+    manufacturer: { '@id': SCHEMA_IDS.org },
+    category: 'DeveloperApplication',
+    url: SITE,
+    sku: 'openlit-oss',
+    offers: ossOffer(locale),
+  }
 }
 
 export function createJsonLdGraph(entities: unknown[]) {
@@ -255,17 +247,21 @@ export function createJsonLdGraph(entities: unknown[]) {
   }
 }
 
-export const softwareApplicationJsonLd = {
-  '@context': 'https://schema.org',
-  ...applicationSchema,
+/** The SoftwareApplication in a page's language: description, features and keywords. */
+export function softwareApplicationJsonLdIn(locale: Locale) {
+  const app = { '@context': 'https://schema.org', ...applicationSchema(locale) }
+  return locale === 'en' ? app : { ...app, inLanguage: LANG_TAG[locale] }
 }
 
-export const siteGraph = createJsonLdGraph([
-  organisationSchema,
-  founderPersonSchema,
-  sourceCodeSchema,
-  websiteSchema,
-])
+/** The organization, founder, source code and website, in a page's language. */
+export function siteGraphIn(locale: Locale) {
+  return createJsonLdGraph([
+    organisationSchema(locale),
+    founderPersonSchema(locale),
+    sourceCodeSchema(locale),
+    websiteSchema(locale),
+  ])
+}
 
 function breadcrumbList(url: string, breadcrumbItems?: { name: string; url: string }[]) {
   if (!breadcrumbItems || breadcrumbItems.length === 0) return undefined
@@ -290,6 +286,8 @@ export function createWebPageSchema(
     pageType?: string
     about?: Record<string, unknown>
     fields?: Record<string, unknown>
+    /** BCP 47 language of the page. */
+    inLanguage?: string
   } = {}
 ) {
   const schema: Record<string, unknown> = {
@@ -298,7 +296,7 @@ export function createWebPageSchema(
     name,
     url,
     description,
-    inLanguage: 'en-US',
+    inLanguage: extra.inLanguage || LANG_TAG.en,
     isPartOf: { '@id': SCHEMA_IDS.website },
     about: extra.about || { '@id': SCHEMA_IDS.software },
     publisher: { '@id': SCHEMA_IDS.org },
@@ -349,6 +347,7 @@ export function createComparisonPageSchema({
   competitorName,
   breadcrumbs,
   dateModified,
+  keywords,
 }: {
   name: string
   url: string
@@ -356,6 +355,8 @@ export function createComparisonPageSchema({
   competitorName: string
   breadcrumbs?: { name: string; url: string }[]
   dateModified?: string
+  /** In the page's language (data/compare.ts COMPARE.meta.slugKeywords). */
+  keywords: string[]
 }) {
   return createWebPageSchema(name, url, description, breadcrumbs, {
     fields: {
@@ -366,165 +367,98 @@ export function createComparisonPageSchema({
         name: competitorName,
         applicationCategory: 'DeveloperApplication',
       },
-      keywords: `OpenLIT vs ${competitorName}, ${competitorName} alternatives, ${competitorName} alternative open source, agent observability, agent evals, LLM observability comparison`,
+      keywords: keywords.join(', '),
     },
   })
 }
 
-export function createDefinedTermSchema({
-  name,
-  description,
-  url,
-  inDefinedTermSet,
-}: {
+/** One plan on /pricing, as an Offer. Leave `price` out where none is set yet. */
+export type PricingOffer = {
+  id: string
   name: string
   description: string
-  url: string
-  inDefinedTermSet?: { '@type': string; name: string; url: string }
-}) {
-  return {
-    '@type': 'DefinedTerm',
-    '@id': `${url}#term`,
-    name,
-    description,
-    url,
-    inDefinedTermSet: inDefinedTermSet || {
-      '@type': 'DefinedTermSet',
-      name: 'OpenLIT Agent Harness Glossary',
-      url: `${SITE}/glossary`,
-    },
-  }
-}
-
-export function createDefinedTermSetSchema({
-  name,
-  url,
-  description,
-  terms,
-}: {
-  name: string
-  url: string
-  description: string
-  terms: { slug: string; name: string; definition: string }[]
-}) {
-  return {
-    '@type': 'DefinedTermSet',
-    '@id': `${url}#termset`,
-    name,
-    url,
-    description,
-    hasDefinedTerm: terms.map((term) => ({
-      '@type': 'DefinedTerm',
-      '@id': `${SITE}/glossary/${term.slug}#term`,
-      name: term.name,
-      description: term.definition,
-      url: `${SITE}/glossary/${term.slug}`,
-    })),
-  }
-}
-
-export function createTechArticleSchema({
-  name,
-  url,
-  description,
-  datePublished,
-  dateModified,
-  breadcrumbs,
-}: {
-  name: string
-  url: string
-  description: string
-  datePublished: string
-  dateModified?: string
-  breadcrumbs?: { name: string; url: string }[]
-}) {
-  return createWebPageSchema(name, url, description, breadcrumbs, {
-    pageType: 'TechArticle',
-    about: {
-      '@type': 'DefinedTerm',
-      name: 'Agent harness engineering',
-      url: `${SITE}/glossary/harness-engineering`,
-    },
-    fields: {
-      author: { '@id': SCHEMA_IDS.founder },
-      datePublished,
-      dateModified: dateModified || datePublished,
-      headline: name,
-    },
-  })
+  price?: string
+  availability: 'InStock' | 'PreOrder'
+  category: string
 }
 
 export function createPricingGraph({
   webpage,
   faq,
+  offers,
+  words,
+  url = `${SITE}/pricing`,
+  locale = 'en',
+  inLanguage,
 }: {
   webpage: Record<string, unknown>
   faq: Record<string, unknown>
+  /** The catalog's and Services' words in the page's language (data/pricing.ts PRICING_SCHEMA). */
+  words: {
+    catalog: string
+    selfService: { name: string; type: string; description: string }
+    cloudService: { name: string; type: string; description: string }
+  }
+  /** The plans, self-hosted first. */
+  offers: PricingOffer[]
+  url?: string
+  /** The language of the Product node's words. */
+  locale?: Locale
+  inLanguage?: string
 }) {
+  const lang = inLanguage ? { inLanguage } : {}
+  const nodes = offers.map((o) => ({
+    '@type': 'Offer',
+    '@id': `${SITE}/pricing#offer-${o.id}`,
+    name: o.name,
+    category: o.category,
+    ...(o.price !== undefined ? { price: o.price, priceCurrency: 'USD' } : {}),
+    availability: `https://schema.org/${o.availability}`,
+    url,
+    description: o.description,
+    seller: { '@id': SCHEMA_IDS.org },
+    itemOffered: { '@id': SCHEMA_IDS.software },
+    ...lang,
+  }))
+  const ref = (id: string) => ({ '@id': `${SITE}/pricing#offer-${id}` })
   return createJsonLdGraph([
     webpage,
-    {
-      ...productSchema,
-      url: `${SITE}/pricing`,
-    },
-    ossOffer,
-    enterpriseOffer,
-    cloudOffer,
+    { ...productSchema(locale), url },
+    ...nodes,
     {
       '@type': 'OfferCatalog',
       '@id': SCHEMA_IDS.catalog,
-      name: 'OpenLIT pricing',
-      url: `${SITE}/pricing`,
-      itemListElement: [
-        {
-          '@type': 'ListItem',
-          position: 1,
-          name: ossOffer.name,
-          item: ossOffer,
-        },
-        {
-          '@type': 'ListItem',
-          position: 2,
-          name: enterpriseOffer.name,
-          item: enterpriseOffer,
-        },
-        {
-          '@type': 'ListItem',
-          position: 3,
-          name: cloudOffer.name,
-          item: cloudOffer,
-        },
-      ],
+      name: words.catalog,
+      url,
+      itemListElement: nodes.map((n, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: n.name,
+        item: { '@id': n['@id'] },
+      })),
     },
     {
       '@type': 'Service',
       '@id': SCHEMA_IDS.serviceOss,
-      name: 'OpenLIT self-hosted OSS',
-      serviceType: 'Self-hosted agent harness engineering',
-      description:
-        'Self-host OpenLIT under Apache 2.0 with unlimited usage. Deploy with Docker Compose or Helm.',
+      name: words.selfService.name,
+      serviceType: words.selfService.type,
+      description: words.selfService.description,
       provider: { '@id': SCHEMA_IDS.org },
-      audience: {
-        '@type': 'Audience',
-        audienceType: 'Developers and AI engineering teams',
-      },
       areaServed: 'Worldwide',
-      offers: { '@id': SCHEMA_IDS.offerOss },
+      ...lang,
+      offers: offers.filter((o) => o.id.startsWith('self')).map((o) => ref(o.id)),
       termsOfService: `${SITE}/terms`,
     },
     {
       '@type': 'Service',
       '@id': SCHEMA_IDS.serviceCloud,
-      name: 'OpenLIT Cloud',
-      serviceType: 'Hosted agent harness engineering',
-      description: 'Fully hosted OpenLIT for teams that want managed operations. Coming soon.',
+      name: words.cloudService.name,
+      serviceType: words.cloudService.type,
+      description: words.cloudService.description,
       provider: { '@id': SCHEMA_IDS.org },
-      audience: {
-        '@type': 'Audience',
-        audienceType: 'Teams that prefer managed infrastructure',
-      },
       areaServed: 'Worldwide',
-      offers: { '@id': SCHEMA_IDS.offerCloud },
+      ...lang,
+      offers: offers.filter((o) => o.id.startsWith('cloud')).map((o) => ref(o.id)),
     },
     faq,
   ])
@@ -557,7 +491,7 @@ export function createVideoObjectSchema({
   embedUrl: string
   /**
    * URL of the actual media file bytes. Do not set this to a YouTube watch page
-   * URL — for YouTube embeds, prefer embedUrl only.
+   * URL. For YouTube embeds, prefer embedUrl only.
    */
   contentUrl?: string
   watchPageUrl: string

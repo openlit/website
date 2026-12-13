@@ -2,13 +2,12 @@ import { MARKDOWN_NOT_FOUND_HEADERS, markdownNotFoundBody } from 'lib/agent/not-
 import { getMarkdownBySlug } from 'lib/llms/pages'
 import { textResponse } from 'lib/llms/response'
 
-export const runtime = 'edge'
-
 type Params = {
-  params: { slug?: string[] }
+  params: Promise<{ slug?: string[] }>
 }
 
-export function GET(_request: Request, { params }: Params) {
+export async function GET(_request: Request, props: Params) {
+  const params = await props.params
   const markdown = getMarkdownBySlug(params.slug)
   if (!markdown) {
     const path = !params.slug || params.slug.length === 0 ? '/' : `/${params.slug.join('/')}`

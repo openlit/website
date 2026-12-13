@@ -4,7 +4,7 @@ import siteMetadata from '@/data/siteMetadata'
 import { usePathname } from 'next/navigation'
 import { createContext, useEffect, useRef, useState } from 'react'
 
-export type GithubInformation = {
+type GithubInformation = {
   name: string
   full_name: string
   html_url: string
@@ -37,7 +37,10 @@ export const GithubContext = createContext<GithubContextValue>({
   contributors: [],
 })
 
-const REPO_API = siteMetadata.siteRepo.replace('https://github.com/', 'https://api.github.com/repos/')
+const REPO_API = siteMetadata.siteRepo.replace(
+  'https://github.com/',
+  'https://api.github.com/repos/'
+)
 
 function isHumanContributor(contributor: GithubContributor) {
   if (contributor.type !== 'User') return false
@@ -63,6 +66,9 @@ async function fetchAllContributors(): Promise<GithubContributor[]> {
   return collected
 }
 
+/** The about page, in either language (/about-us, /zh/about-us). */
+const isAbout = (pathname: string | null) => /^(\/zh)?\/about-us/.test(pathname ?? '')
+
 export const GithubProvider = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname()
   const contributorsLoaded = useRef(false)
@@ -72,14 +78,37 @@ export const GithubProvider = ({ children }: { children: React.ReactNode }) => {
     contributors: [],
   })
 
+  // The star count waits until the page has loaded and the browser is idle, so
+  // it never competes with the page for the network or the main thread.
   useEffect(() => {
-    fetch(REPO_API)
-      .then((res) => res.json())
-      .then((data) => {
-        setGithub((e) => ({ ...e, info: data }))
-      })
-      .catch(() => {})
+    const load = () =>
+      fetch(REPO_API)
+        .then((res) => res.json())
+        .then((data) => {
+          setGithub((e) => ({ ...e, info: data }))
+        })
+        .catch(() => {})
+    let idle = 0
+    const start = () => {
+      idle =
+        typeof window.requestIdleCallback === 'function'
+          ? window.requestIdleCallback(load, { timeout: 2000 })
+          : window.setTimeout(load, 200)
+    }
+    if (document.readyState === 'complete') start()
+    else window.addEventListener('load', start, { once: true })
+    return () => {
+      window.removeEventListener('load', start)
+      if (typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(idle)
+      else window.clearTimeout(idle)
+    }
+  }, [])
 
+  // SDK downloads only show on the about page (components/about/live.tsx).
+  const downloadsLoaded = useRef(false)
+  useEffect(() => {
+    if (!isAbout(pathname) || downloadsLoaded.current) return
+    downloadsLoaded.current = true
     const regex = /<text[^>]*>([^<]*)<\/text>(?![\s\S]*<text)/
     Promise.all([
       fetch('https://static.pepy.tech/personalized-badge/openlit?period=total&units=NONE')
@@ -94,10 +123,10 @@ export const GithubProvider = ({ children }: { children: React.ReactNode }) => {
     ]).then(([a, b]) => {
       setGithub((e) => ({ ...e, sdk_downloads: a + b }))
     })
-  }, [])
+  }, [pathname])
 
   useEffect(() => {
-    if (!pathname?.startsWith('/about-us') || contributorsLoaded.current) return
+    if (!isAbout(pathname) || contributorsLoaded.current) return
     contributorsLoaded.current = true
 
     fetchAllContributors()

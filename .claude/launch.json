@@ -1,0 +1,14 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "website",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "node ./scripts/blog-image-sizes.mjs && INIT_CWD=$PWD node_modules/.bin/next dev --webpack -p 3002"
+      ],
+      "port": 3002
+    }
+  ]
+}

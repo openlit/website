@@ -10,8 +10,6 @@ import {
 import { looksLikeShort } from './parse-rss'
 import { parseIsoDurationSeconds } from './duration'
 
-export { parseIsoDurationSeconds } from './duration'
-
 type ApiSnippet = {
   title?: string
   description?: string

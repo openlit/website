@@ -1,17 +1,18 @@
-/** @type {import("pliny/config").PlinyConfig } */
 module.exports = {
   title: 'OpenLIT',
   author: 'OpenLIT',
   headerTitle: 'OpenLIT',
+  // The default meta description (data/home.ts HOME_DESCRIPTION, kept in step).
   description:
-    'OpenLIT is an open-source agent harness engineering platform: OpenTelemetry-native agent observability, evals, guardrails, prompt management, and cost and GPU monitoring for AI agents and coding agents. Free to self-host under Apache 2.0.',
-  about: `OpenLIT is an open-source agent harness engineering platform: OpenTelemetry-native agent observability, evals, guardrails, prompt management, and cost and GPU monitoring for AI agents and coding agents. Free to self-host under Apache 2.0. Instrument AI apps with OpenTelemetry-native SDKs, manage prompts in Prompt Hub, run agent evals, monitor coding agents, store API keys in Vault, and improve quality with production data.`,
+    'OpenLIT measures AI cost and ROI: cost per agent run, value per outcome and ROI per agent, so you can cut wasted AI spend and show finance the value.',
+  about: `OpenLIT is an AI cost and ROI platform. It prices every AI agent run, ties it to the outcome it produced, and shows ROI per agent, so teams can cut wasted AI spend and prove the value of the AI they keep. It reads the AI calls you already log, or one line of the OpenLIT SDK, and adds a gateway, dashboards, alerts, evaluations and experiments. Free to self-host under Apache 2.0.`,
   language: 'en-us',
   theme: 'dark',
   siteUrl: 'https://openlit.io',
   siteRepo: 'https://github.com/openlit/openlit',
   siteLogo: '/static/images/logo.png',
-  socialBanner: '/static/images/og-image.png',
+  // The home share card, 1200 × 630 (scripts/og-images.mjs).
+  socialBanner: '/static/images/og/home.png',
   email: 'contact@openlit.io',
   github: 'https://github.com/openlit',
   twitter: 'https://x.com/openlit_io',

@@ -122,8 +122,7 @@ export async function fetchYoutubeViaChannelPages(): Promise<YoutubeVideo[]> {
         const rows =
           (
             (meta?.metadata as Record<string, unknown> | undefined)?.contentMetadataViewModel as
-              | Record<string, unknown>
-              | undefined
+              Record<string, unknown> | undefined
           )?.metadataRows || []
         let publishedAt = ''
         if (Array.isArray(rows)) {
@@ -152,8 +151,7 @@ export async function fetchYoutubeViaChannelPages(): Promise<YoutubeVideo[]> {
 
       // Legacy long-form cards
       const videoRenderer = (obj.videoRenderer || obj.gridVideoRenderer) as
-        | Record<string, unknown>
-        | undefined
+        Record<string, unknown> | undefined
       if (videoRenderer && typeof videoRenderer.videoId === 'string') {
         const id = videoRenderer.videoId
         const title =

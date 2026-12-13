@@ -1,4 +1,4 @@
-import { PRICING_PLANS } from '../../constants/pricing'
+import { PRICING } from '../../constants/pricing'
 import { OPENAPI_HINT, apiError } from './json-error'
 
 export type PublicIntegration = {
@@ -82,21 +82,37 @@ export function handlePublicApi(input: {
 }
 
 function pricingBody() {
+  const [self, selfEnterprise] = PRICING.selfPlans
+  const price = (p: (typeof PRICING.cloudPlans)[number]) =>
+    typeof p.price === 'number' ? String(p.price) : null
   return {
-    oss: {
-      name: PRICING_PLANS.oss.name,
+    self_hosted: {
+      name: self.name,
       price: '0',
       currency: 'USD',
-      license: 'Apache-2.0',
       self_serve: true,
-      summary: PRICING_PLANS.oss.summary,
-      url: 'https://openlit.io/pricing',
+      summary: self.line,
+      url: 'https://openlit.io/pricing#self-hosted',
+    },
+    self_hosted_enterprise: {
+      name: selfEnterprise.name,
+      price: null,
+      summary: selfEnterprise.line,
+      contact: 'https://openlit.io/contact',
     },
     cloud: {
-      name: PRICING_PLANS.cloud.name,
+      name: 'OpenLIT Cloud',
       availability: 'coming_soon',
       self_serve: false,
-      summary: PRICING_PLANS.cloud.summary,
+      waitlist: 'mailto:contact@openlit.io',
+      plans: PRICING.cloudPlans.map((p) => ({
+        id: p.id,
+        name: p.name,
+        price: price(p),
+        currency: price(p) === null ? null : 'USD',
+        price_note: p.priceNote,
+        summary: p.line,
+      })),
       url: 'https://openlit.io/pricing',
     },
   }

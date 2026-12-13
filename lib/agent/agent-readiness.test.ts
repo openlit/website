@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { prefersMarkdown } from './accept.ts'
 import { isPreviewHost } from './preview-host.ts'
-import { WHEN_TO_USE_SECTION } from './instructions.ts'
 import { apiError } from './json-error.ts'
+import { API_CATALOG_TYPE, apiCatalog } from './api-catalog.ts'
 import { markdownNotFoundBody } from './not-found-markdown.ts'
 import { decideNegotiation, isHtmlOnlyPath, isMachinePath } from './negotiate.ts'
 import { buildOpenApiDocument } from './openapi-document.ts'
@@ -68,6 +68,11 @@ test('homepage markdown negotiation leaves HTML and machine routes alone', () =>
     'next'
   )
   assert.equal(isHtmlOnlyPath('/terms'), true)
+  // Chinese pages exist as HTML only: an agent gets the page, not a 404.
+  assert.equal(
+    decideNegotiation({ pathname: '/zh/pricing', wantsMarkdown: true, hasMarkdown: false }),
+    'next'
+  )
   assert.equal(isMachinePath('/api/v1/pricing'), true)
   assert.equal(isMachinePath('/.well-known/oauth-authorization-server'), true)
   assert.equal(
@@ -173,14 +178,6 @@ test('OAuth metadata publishes scopes and the required endpoints', () => {
   assert.equal(token.body.error, 'invalid_request')
 })
 
-test('llms.txt instructions name jobs and how to call OpenLIT', () => {
-  assert.match(WHEN_TO_USE_SECTION, /## When to use this/)
-  assert.match(WHEN_TO_USE_SECTION, /openlit\.init/)
-  assert.match(WHEN_TO_USE_SECTION, /brew install openlit\/openlit\/openlit/)
-  assert.match(WHEN_TO_USE_SECTION, /openapi\.json/)
-  assert.match(WHEN_TO_USE_SECTION, /Do not use OpenLIT/)
-})
-
 test('organization schema includes a postal address and a contact point', () => {
   assert.equal(ORGANIZATION_ADDRESS['@type'], 'PostalAddress')
   assert.equal(ORGANIZATION_ADDRESS.addressLocality, 'New Delhi')
@@ -229,7 +226,9 @@ test('onboarding and CLI payloads are self-serve', () => {
   assert.match(cli.homebrew.formula_url, /homebrew-openlit/)
 })
 
-test('only Cloudflare Pages preview subdomains are treated as previews', () => {
+test('only Cloudflare preview and workers.dev hosts are treated as previews', () => {
+  assert.equal(isPreviewHost('website.openlit.workers.dev'), true)
+  assert.equal(isPreviewHost('3f2a91c0-website.openlit.workers.dev'), true)
   assert.equal(isPreviewHost('665236bc.website-9f7.pages.dev'), true)
   assert.equal(isPreviewHost('competitors.website-9f7.pages.dev'), true)
   assert.equal(isPreviewHost('Feat-X.Website-9f7.pages.dev:443'), true)
@@ -238,4 +237,11 @@ test('only Cloudflare Pages preview subdomains are treated as previews', () => {
   assert.equal(isPreviewHost('www.openlit.io'), false)
   assert.equal(isPreviewHost('localhost:3000'), false)
   assert.equal(isPreviewHost(null), false)
+})
+
+test('API catalog (RFC 9727) points at the OpenAPI document and llms.txt', () => {
+  assert.match(API_CATALOG_TYPE, /^application\/linkset\+json/)
+  const [entry] = apiCatalog().linkset
+  assert.equal(entry['service-desc'][0].href, 'https://openlit.io/openapi.json')
+  assert.ok(entry.describedby.some((link) => link.href === 'https://openlit.io/llms.txt'))
 })

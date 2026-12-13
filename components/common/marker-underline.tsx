@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { cn } from 'lib/utils'
 
-export function MarkerUnderline({ className }: { className?: string }) {
+function MarkerUnderline({ className }: { className?: string }) {
   return (
     <svg
       className={cn(

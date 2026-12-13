@@ -2,10 +2,11 @@ import { MetadataRoute } from 'next'
 import { allBlogs } from 'contentlayer/generated'
 import siteMetadata from 'data/siteMetadata'
 import competitors from 'data/comparisons'
-import GLOSSARY_TERMS from 'data/glossary'
 import BEST_GUIDES from 'data/best-guides'
-import { COMPARE_UPDATED, GLOSSARY_UPDATED, HOME_UPDATED } from 'constants/site-dates'
+import { FEATURES, FEATURES_UPDATED } from 'data/features'
+import { COMPARE_UPDATED, HOME_UPDATED } from 'constants/site-dates'
 import { getYoutubeCatalog } from 'lib/youtube'
+import { LANG_TAG, LOCALES, localePath } from 'lib/i18n/config'
 
 const SITE = siteMetadata.siteUrl.replace(/\/$/, '')
 /** Stable content date for evergreen marketing pages (avoid build-time "today"). */
@@ -82,16 +83,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 1,
     }),
     entry({
+      path: 'features',
+      lastModified: FEATURES_UPDATED,
+      changeFrequency: 'monthly',
+      priority: 0.9,
+    }),
+    ...FEATURES.map((f) =>
+      entry({
+        path: `features/${f.slug}`,
+        lastModified: FEATURES_UPDATED,
+        changeFrequency: 'monthly',
+        priority: 0.8,
+      })
+    ),
+    entry({
       path: 'pricing',
       lastModified: CONTENT_UPDATED,
       changeFrequency: 'weekly',
       priority: 0.9,
-    }),
-    entry({
-      path: 'enterprise',
-      lastModified: CONTENT_UPDATED,
-      changeFrequency: 'monthly',
-      priority: 0.8,
     }),
     entry({
       path: 'compare',
@@ -100,22 +109,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.9,
     }),
     entry({
-      path: 'agent-harness-engineering',
-      lastModified: CONTENT_UPDATED,
-      changeFrequency: 'monthly',
-      priority: 0.9,
-    }),
-    entry({
       path: 'guides',
       lastModified: BEST_GUIDES.reduce((d, g) => (g.updated > d ? g.updated : d), CONTENT_UPDATED),
       changeFrequency: 'weekly',
       priority: 0.9,
-    }),
-    entry({
-      path: 'glossary',
-      lastModified: GLOSSARY_UPDATED,
-      changeFrequency: 'monthly',
-      priority: 0.8,
     }),
     entry({
       path: 'blogs',
@@ -171,15 +168,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })
   )
 
-  const glossaryRoutes = GLOSSARY_TERMS.map((term) =>
-    entry({
-      path: `glossary/${term.slug}`,
-      lastModified: GLOSSARY_UPDATED,
-      changeFrequency: 'monthly',
-      priority: 0.7,
-    })
-  )
-
   const guideRoutes = BEST_GUIDES.map((guide) =>
     entry({
       path: `guides/${guide.slug}`,
@@ -198,14 +186,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })
   )
 
-  return [
-    ...routes,
-    ...guideRoutes,
-    ...compareRoutes,
-    ...glossaryRoutes,
-    ...blogRoutes,
-    ...youtubeVideoRoutes,
-  ]
+  // Every page but posts and videos is also in Chinese (/zh/...): list both
+  // versions, each naming the other as its alternate.
+  const translated = [...routes, ...guideRoutes, ...compareRoutes]
+    .filter((r) => !/^\/(blogs|videos|shorts)(\/|$)/.test(r.url.slice(SITE.length)))
+    .flatMap((r) => {
+      const path = r.url.slice(SITE.length) || '/'
+      const url = (l: (typeof LOCALES)[number]) =>
+        `${SITE}${localePath(l, path)}`.replace(/\/$/, '')
+      const languages = Object.fromEntries([
+        ...LOCALES.map((l) => [LANG_TAG[l], url(l) || SITE]),
+        ['x-default', url('en') || SITE],
+      ])
+      return LOCALES.map((l) => ({ ...r, url: url(l) || SITE, alternates: { languages } }))
+    })
+  const englishOnly = [...routes, ...blogRoutes, ...youtubeVideoRoutes].filter((r) =>
+    /^\/(blogs|videos|shorts)(\/|$)/.test(r.url.slice(SITE.length))
+  )
+
+  return [...translated, ...englishOnly]
 }
 
 // Must stay static (no edge). Contentlayer in an edge sitemap breaks the

@@ -10,8 +10,12 @@ const MACHINE_EXACT = new Set([
   '/feed.xml',
 ])
 
-/** HTML pages that do not have a Markdown twin. Unknown paths are Markdown 404s. */
-const HTML_PREFIXES = ['/blogs', '/videos', '/shorts', '/static', '/tag']
+/**
+ * HTML pages that do not have a Markdown twin: an agent that asks for
+ * Markdown gets the HTML page instead. Unknown paths are Markdown 404s.
+ * The Chinese pages (/zh) are HTML only; their English twins have Markdown.
+ */
+const HTML_PREFIXES = ['/blogs', '/videos', '/shorts', '/static', '/tag', '/zh']
 const HTML_EXACT = new Set(['/terms', '/privacy-policy'])
 
 export function normalizePathname(pathname: string) {

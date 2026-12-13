@@ -1,3 +1,6 @@
+import type { Locale } from 'lib/i18n/config'
+import { COMPETITORS_ZH } from './comparisons.zh'
+
 export interface ComparisonFeature {
   category: string
   features: {
@@ -22,95 +25,93 @@ export interface Competitor {
   }
 }
 
+/** Rows several comparisons share. */
+const STORES = 'Works with your existing stores (ClickHouse, Tempo, Prometheus, Loki)'
+const SDK_60 = 'SDK auto-instrumentation for 60+ LLMs, frameworks and vector DBs'
+const GATEWAY = 'Gateway with budgets, caching and fallbacks'
+
 const competitors: Competitor[] = [
   {
     slug: 'openlit-vs-langfuse',
     name: 'Langfuse',
     tagline: 'OpenLIT vs Langfuse',
     description:
-      'OpenLIT vs Langfuse: OpenLIT is an Apache-2.0, OpenTelemetry-native Langfuse alternative with GPU monitoring, guardrails and Vault. Features and when to pick each.',
-    heroHeadline: 'OpenLIT vs Langfuse: an Apache-2.0, OpenTelemetry-native Langfuse alternative',
+      'OpenLIT vs Langfuse: both self-host free. OpenLIT adds cost and ROI per agent, a gateway, guardrails and experiments. Compare features and when to pick each.',
+    heroHeadline: 'OpenLIT vs Langfuse: a Langfuse alternative that shows ROI per agent',
     heroSubheadline:
-      'Both are open-source agent observability and evals tools. OpenLIT is built natively on OpenTelemetry with GPU monitoring, guardrails, and Vault. Here is a detailed comparison.',
+      'Both trace LLM apps, run evals and self-host for free. Langfuse centres on tracing, prompts and annotation. OpenLIT prices every agent run, ties it to the outcome it delivered and shows ROI per agent, with a gateway, evals, experiments and datasets built in. Here is a detailed comparison.',
     openSourceUrl: 'https://github.com/langfuse/langfuse',
     features: [
       {
-        category: 'Core Architecture',
+        category: 'Cost and ROI',
         features: [
-          {
-            name: 'OpenTelemetry-native',
-            openlit: true,
-            competitor: 'OTel ingestion added in v3; primary SDK is proprietary',
-          },
-          {
-            name: 'Open Source',
-            openlit: 'Apache 2.0',
-            competitor: 'MIT (core) + EE (enterprise)',
-          },
-          { name: 'Self-hostable', openlit: true, competitor: true },
-          { name: 'Cloud-managed option', openlit: 'Coming soon', competitor: true },
-          {
-            name: 'Vendor-neutral data export',
-            openlit: true,
-            competitor: 'Via OTel export (v3+)',
-          },
-        ],
-      },
-      {
-        category: 'LLM Monitoring',
-        features: [
-          { name: 'Token usage tracking', openlit: true, competitor: true },
           { name: 'Cost per request', openlit: true, competitor: true },
-          { name: 'Latency / p95 metrics', openlit: true, competitor: true },
-          { name: 'Prompt & response logging', openlit: true, competitor: true },
-          { name: 'Streaming support', openlit: true, competitor: true },
+          { name: 'Cost per agent run', openlit: true, competitor: 'Per trace' },
+          { name: 'ROI per agent (cost against outcome value)', openlit: true, competitor: false },
           {
-            name: '60+ integrations (LLMs, frameworks, VectorDBs, GPUs)',
-            openlit: true,
-            competitor: 'Relies on OTel SDKs or manual instrumentation',
+            name: 'Savings ranked by money saved',
+            openlit: 'Cloud and Enterprise',
+            competitor: false,
           },
-        ],
-      },
-      {
-        category: 'Infrastructure Monitoring',
-        features: [
-          { name: 'GPU monitoring (NVIDIA + AMD)', openlit: true, competitor: false },
-          { name: 'Vector DB tracing', openlit: true, competitor: false },
-          { name: 'Multi-environment tagging', openlit: true, competitor: true },
-          { name: 'Organisation management', openlit: true, competitor: true },
-        ],
-      },
-      {
-        category: 'Developer Tools',
-        features: [
-          { name: 'Prompt Hub (versioning)', openlit: true, competitor: true },
-          { name: 'Evaluations', openlit: true, competitor: true },
-          { name: 'Secrets Vault', openlit: true, competitor: false },
-          { name: 'Fleet Hub (multi-deployment)', openlit: true, competitor: false },
           { name: 'Custom model pricing', openlit: true, competitor: false },
         ],
       },
       {
-        category: 'Observability Backends',
+        category: 'Deployment',
         features: [
-          { name: 'Grafana / Prometheus export', openlit: true, competitor: 'Via OTel (v3+)' },
-          { name: 'Datadog export', openlit: true, competitor: false },
-          { name: 'Any OTLP-compatible backend', openlit: true, competitor: 'Via OTel (v3+)' },
+          { name: 'License', openlit: 'Apache 2.0', competitor: 'MIT (core) + EE (enterprise)' },
+          { name: 'Self-hostable', openlit: true, competitor: true },
+          { name: 'Managed cloud', openlit: 'Waitlist', competitor: true },
+          { name: STORES, openlit: true, competitor: false },
+        ],
+      },
+      {
+        category: 'Tracing',
+        features: [
+          { name: 'Token usage tracking', openlit: true, competitor: true },
+          { name: 'Latency / p95 metrics', openlit: true, competitor: true },
+          { name: 'Prompt & response logging', openlit: true, competitor: true },
+          { name: 'Streaming support', openlit: true, competitor: true },
+          {
+            name: SDK_60,
+            openlit: true,
+            competitor: 'Relies on third-party SDKs or manual instrumentation',
+          },
+        ],
+      },
+      {
+        category: 'Gateway',
+        features: [
+          { name: GATEWAY, openlit: true, competitor: false },
+          { name: 'Guardrails', openlit: 'In the Gateway', competitor: false },
+        ],
+      },
+      {
+        category: 'Quality',
+        features: [
+          { name: 'Prompt management (versioning)', openlit: true, competitor: true },
+          { name: 'Evaluations', openlit: '42 presets', competitor: true },
+          { name: 'Experiments and datasets', openlit: true, competitor: true },
+        ],
+      },
+      {
+        category: 'Teams',
+        features: [
+          { name: 'Organisation management', openlit: true, competitor: true },
+          { name: 'Grafana dashboard import', openlit: true, competitor: false },
         ],
       },
     ],
     summary: {
       chooseOpenlit: [
-        'You need GPU monitoring for self-hosted LLMs (Ollama, vLLM) on NVIDIA or AMD hardware',
-        'You want a fully OTel-native stack where every span is a standard OpenTelemetry span',
-        'You need Vector DB observability alongside LLM monitoring',
-        'You want Vault, Fleet Hub, and 60+ auto-instrumented integrations in one platform',
-        'You are already using OpenTelemetry and want data to flow to any OTLP backend',
+        'You need the cost of each agent run and the ROI of each agent, not only cost per trace',
+        'You want to read telemetry where it already lives in ClickHouse, Tempo, Prometheus or Loki',
+        'You want a gateway with budgets, caching, fallbacks and guardrails next to your traces',
+        'You want evals, experiments and datasets in the free self-hosted edition',
       ],
       chooseCompetitor: [
-        'You want a mature cloud SaaS with a larger community and dedicated support tiers',
+        'You want a managed cloud you can sign up for today (OpenLIT Cloud is on a waitlist)',
         'Your primary workflow centres on human annotation, labelling, and feedback loops',
-        'You need a polished evaluation and dataset management UI with fine-grained scoring',
       ],
     },
   },
@@ -119,79 +120,84 @@ const competitors: Competitor[] = [
     name: 'Helicone',
     tagline: 'OpenLIT vs Helicone',
     description:
-      'OpenLIT vs Helicone: an open-source Helicone alternative for agent observability and evals. SDK-based, OpenTelemetry-native, self-hostable with no proxy required.',
-    heroHeadline: 'OpenLIT vs Helicone: an open-source Helicone alternative',
+      'OpenLIT vs Helicone: a Helicone alternative with cost and ROI per agent, evals and experiments. SDK-based, free to self-host, no proxy needed. Which to pick.',
+    heroHeadline: 'OpenLIT vs Helicone: a Helicone alternative that prices every agent run',
     heroSubheadline:
-      'Helicone routes traffic through a proxy to capture telemetry. OpenLIT instruments your existing SDK calls directly: no proxy, no added latency, fully OpenTelemetry-native.',
+      'Helicone is a gateway that logs requests as they pass through it. OpenLIT prices every call and agent run from its SDK, its own gateway or the stores you already run, and ties each run to its outcome to show ROI per agent. Here is a detailed comparison.',
     openSourceUrl: 'https://github.com/Helicone/helicone',
     features: [
       {
-        category: 'Core Architecture',
+        category: 'Deployment',
         features: [
-          { name: 'OpenTelemetry-native', openlit: true, competitor: false },
-          { name: 'Open Source', openlit: 'Apache 2.0', competitor: 'Apache 2.0' },
+          { name: 'License', openlit: 'Apache 2.0', competitor: 'Apache 2.0' },
           { name: 'Self-hostable', openlit: true, competitor: true },
-          { name: 'Proxy-free (no added latency)', openlit: true, competitor: false },
+          { name: 'Works without a proxy', openlit: true, competitor: false },
           { name: 'SDK-based instrumentation', openlit: true, competitor: false },
-          { name: 'Vendor-neutral data format', openlit: true, competitor: false },
+          { name: STORES, openlit: true, competitor: false },
         ],
       },
       {
-        category: 'LLM Monitoring',
+        category: 'Cost and ROI',
+        features: [
+          { name: 'Cost per request', openlit: true, competitor: true },
+          { name: 'Cost per agent run', openlit: true, competitor: 'Per request or session' },
+          { name: 'ROI per agent (cost against outcome value)', openlit: true, competitor: false },
+          {
+            name: 'Savings ranked by money saved',
+            openlit: 'Cloud and Enterprise',
+            competitor: false,
+          },
+          { name: 'Custom model pricing', openlit: true, competitor: false },
+        ],
+      },
+      {
+        category: 'Tracing',
         features: [
           { name: 'Token usage tracking', openlit: true, competitor: true },
-          { name: 'Cost per request', openlit: true, competitor: true },
           { name: 'Latency / p95 metrics', openlit: true, competitor: true },
           { name: 'Prompt & response logging', openlit: true, competitor: true },
           {
-            name: '60+ integrations (LLMs, frameworks, VectorDBs, GPUs)',
+            name: SDK_60,
             openlit: true,
             competitor: 'OpenAI-compatible endpoints only',
           },
         ],
       },
       {
-        category: 'Infrastructure Monitoring',
+        category: 'Gateway',
         features: [
-          { name: 'GPU monitoring (NVIDIA + AMD)', openlit: true, competitor: false },
-          { name: 'Vector DB tracing', openlit: true, competitor: false },
-          { name: 'Multi-environment tagging', openlit: true, competitor: true },
+          { name: 'OpenAI- and Anthropic-compatible gateway', openlit: true, competitor: true },
+          { name: 'Request caching', openlit: true, competitor: true },
+          { name: 'Rate limiting & key management', openlit: true, competitor: true },
+        ],
+      },
+      {
+        category: 'Quality',
+        features: [
+          { name: 'Prompt management (versioning)', openlit: true, competitor: true },
+          { name: 'Evaluations', openlit: '42 presets', competitor: 'Basic' },
+        ],
+      },
+      {
+        category: 'Teams',
+        features: [
           { name: 'Organisation management', openlit: true, competitor: true },
-        ],
-      },
-      {
-        category: 'Developer Tools',
-        features: [
-          { name: 'Prompt Hub (versioning)', openlit: true, competitor: true },
-          { name: 'Evaluations', openlit: true, competitor: 'Basic' },
-          { name: 'Secrets Vault', openlit: true, competitor: false },
-          { name: 'Fleet Hub (multi-deployment)', openlit: true, competitor: false },
-          { name: 'Custom model pricing', openlit: true, competitor: false },
-          { name: 'Request caching', openlit: false, competitor: true },
-          { name: 'Rate limiting & key management', openlit: false, competitor: true },
-        ],
-      },
-      {
-        category: 'Observability Backends',
-        features: [
-          { name: 'Grafana / Prometheus export', openlit: true, competitor: false },
-          { name: 'Datadog export', openlit: true, competitor: false },
-          { name: 'Any OTLP-compatible backend', openlit: true, competitor: false },
+          { name: 'Grafana dashboard import', openlit: true, competitor: false },
         ],
       },
     ],
     summary: {
       chooseOpenlit: [
-        'You cannot tolerate proxy-introduced latency on every LLM call',
-        'You need GPU monitoring for self-hosted models (NVIDIA or AMD)',
-        'You use non-OpenAI-compatible APIs (Anthropic native SDK, Bedrock, Vertex AI, etc.)',
-        'You want to forward telemetry to Grafana, Datadog, or any OTLP backend',
-        'You need Vector DB observability alongside LLM request tracing',
+        'You need cost per agent run and ROI per agent, not only cost per request',
+        'You want to measure calls without routing every one through a proxy',
+        'You use APIs that are not OpenAI-compatible (Anthropic native SDK, Bedrock, Vertex AI, etc.)',
+        'You want evals, experiments and datasets next to your cost data',
+        'You want to read telemetry already stored in ClickHouse, Tempo, Prometheus or Loki',
       ],
       chooseCompetitor: [
-        'You want built-in request caching to reduce API costs',
-        'You need proxy-layer rate limiting and API key management',
-        'You prefer a cloud-first setup with minimal local infrastructure',
+        'You only need a gateway that logs requests, set up by changing the provider base URL',
+        'Your team already routes its traffic through Helicone',
+        'You want a hosted gateway rather than running one yourself',
       ],
     },
   },
@@ -200,62 +206,59 @@ const competitors: Competitor[] = [
     name: 'LangSmith',
     tagline: 'OpenLIT vs LangSmith',
     description:
-      'Self-hosted, Apache-2.0 LangSmith alternative. Compare tracing, agent evals, prompt management, OpenTelemetry support, pricing and lock-in.',
-    heroHeadline: 'OpenLIT vs LangSmith: an open-source LangSmith alternative',
+      'OpenLIT vs LangSmith: a self-hosted, Apache 2.0 LangSmith alternative. Compare tracing, cost and ROI per agent, evals, prompt management, pricing and lock-in.',
+    heroHeadline: 'OpenLIT vs LangSmith: a self-hosted LangSmith alternative with ROI per agent',
     heroSubheadline:
-      "LangSmith is LangChain's proprietary observability platform. OpenLIT is framework-agnostic, fully open-source (Apache 2.0), and works with any LLM provider or orchestration framework.",
+      "LangSmith is LangChain's proprietary tracing and evaluation platform. OpenLIT works with any framework or provider, self-hosts for free under Apache 2.0, and shows what each agent run costs and what it returns. Here is a detailed comparison.",
     features: [
       {
-        category: 'Core Architecture',
+        category: 'Deployment',
         features: [
-          { name: 'OpenTelemetry-native', openlit: true, competitor: false },
-          { name: 'Open Source', openlit: 'Apache 2.0', competitor: false },
-          {
-            name: 'Self-hostable',
-            openlit: true,
-            competitor: 'Enterprise plan only',
-          },
+          { name: 'License', openlit: 'Apache 2.0', competitor: 'Proprietary' },
+          { name: 'Self-hostable', openlit: true, competitor: 'Enterprise plan only' },
           {
             name: 'Framework-agnostic',
             openlit: true,
-            competitor: 'Best with LangChain; supports others via SDK',
+            competitor: 'LangChain native; others via SDK',
           },
-          { name: 'Free self-hosted tier', openlit: true, competitor: false },
+          { name: STORES, openlit: true, competitor: false },
         ],
       },
       {
-        category: 'LLM Monitoring',
+        category: 'Cost and ROI',
+        features: [
+          { name: 'Cost per request', openlit: true, competitor: true },
+          { name: 'Cost per agent run', openlit: true, competitor: 'Per trace' },
+          { name: 'ROI per agent (cost against outcome value)', openlit: true, competitor: false },
+          {
+            name: 'Savings ranked by money saved',
+            openlit: 'Cloud and Enterprise',
+            competitor: false,
+          },
+          { name: 'Custom model pricing', openlit: true, competitor: false },
+        ],
+      },
+      {
+        category: 'Tracing',
         features: [
           { name: 'Token usage tracking', openlit: true, competitor: true },
-          { name: 'Cost per request', openlit: true, competitor: true },
           { name: 'Latency / p95 metrics', openlit: true, competitor: true },
           { name: 'Prompt & response logging', openlit: true, competitor: true },
           {
-            name: '60+ integrations (LLMs, frameworks, VectorDBs, GPUs)',
+            name: SDK_60,
             openlit: true,
             competitor: 'Primarily via LangChain wrappers',
           },
         ],
       },
       {
-        category: 'Infrastructure Monitoring',
+        category: 'Quality',
         features: [
-          { name: 'GPU monitoring (NVIDIA + AMD)', openlit: true, competitor: false },
-          { name: 'Vector DB tracing', openlit: true, competitor: false },
-          { name: 'Multi-environment tagging', openlit: true, competitor: true },
-          { name: 'Organisation management', openlit: true, competitor: true },
-        ],
-      },
-      {
-        category: 'Developer Tools',
-        features: [
-          { name: 'Prompt Hub (versioning)', openlit: true, competitor: true },
-          { name: 'Evaluations', openlit: true, competitor: true },
-          { name: 'Secrets Vault', openlit: true, competitor: false },
-          { name: 'Fleet Hub (multi-deployment)', openlit: true, competitor: false },
-          { name: 'Custom model pricing', openlit: true, competitor: false },
-          { name: 'Prompt playground', openlit: false, competitor: true },
-          { name: 'Dataset management for evals', openlit: false, competitor: true },
+          { name: 'Prompt management (versioning)', openlit: true, competitor: true },
+          { name: 'Evaluations', openlit: '42 presets', competitor: true },
+          { name: 'Prompt playground', openlit: 'Up to 4 models side by side', competitor: true },
+          { name: 'Dataset management for evals', openlit: true, competitor: true },
+          { name: GATEWAY, openlit: true, competitor: false },
         ],
       },
       {
@@ -274,16 +277,16 @@ const competitors: Competitor[] = [
     ],
     summary: {
       chooseOpenlit: [
-        'You are not using LangChain and want framework-agnostic, auto-instrumented observability',
+        'You are not on LangChain and want tracing that works with any framework or provider',
         'You need to self-host for data privacy, compliance, or cost control without an Enterprise plan',
-        'You need GPU monitoring for locally-hosted models on NVIDIA or AMD hardware',
+        'You need cost per agent run and ROI per agent to show finance what your AI returns',
         'You want unlimited traces on self-hosted infrastructure at zero licensing cost',
-        'You require OpenTelemetry compatibility to route data to Grafana, Datadog, or other backends',
+        'You want to read telemetry already stored in ClickHouse, Tempo, Prometheus or Loki',
       ],
       chooseCompetitor: [
-        'Your stack is deeply integrated with LangChain and you want first-class toolchain support',
-        "You need LangSmith's prompt playground and dataset management for systematic eval workflows",
-        'You are comfortable with cloud-only and want a managed service without any ops overhead',
+        'Your agents are built on LangChain or LangGraph and you want tracing the framework sets up for you',
+        "You want LangSmith's prompt playground and datasets for your LangChain apps",
+        'You want a managed cloud service rather than running the platform yourself',
       ],
     },
   },
@@ -292,62 +295,56 @@ const competitors: Competitor[] = [
     name: 'Datadog LLM Observability',
     tagline: 'OpenLIT vs Datadog LLM Observability',
     description:
-      'OpenLIT vs Datadog: an open-source Datadog LLM Observability alternative for agent observability, evals and guardrails. Self-host free under Apache 2.0.',
-    heroHeadline: 'OpenLIT vs Datadog: an open-source Datadog LLM Observability alternative',
+      'OpenLIT vs Datadog LLM Observability: price every agent run, see ROI per agent, add evals and guardrails. Free to self-host under Apache 2.0. Which to pick.',
+    heroHeadline: 'OpenLIT vs Datadog: a Datadog LLM Observability alternative with ROI per agent',
     heroSubheadline:
-      'Datadog is a powerful general-purpose observability platform, but LLM monitoring is a paid add-on requiring existing Datadog infrastructure. OpenLIT is purpose-built for AI engineering, open-source, and free to self-host.',
+      'Datadog is a general observability platform; its LLM monitoring is a paid add-on that needs Datadog in place. OpenLIT is built for AI cost and ROI: it prices every agent run, shows ROI per agent and self-hosts for free. Here is a detailed comparison.',
     features: [
       {
-        category: 'Core Architecture',
+        category: 'Deployment',
         features: [
-          {
-            name: 'OpenTelemetry-native',
-            openlit: true,
-            competitor: 'OTel ingestion supported; primary agent is proprietary',
-          },
-          { name: 'Open Source', openlit: 'Apache 2.0', competitor: false },
+          { name: 'License', openlit: 'Apache 2.0', competitor: 'Proprietary' },
           { name: 'Self-hostable', openlit: true, competitor: false },
-          { name: 'Purpose-built for LLM / AI engineering', openlit: true, competitor: false },
+          { name: 'Purpose-built for AI cost and ROI', openlit: true, competitor: false },
           { name: 'Free self-hosted tier', openlit: true, competitor: false },
+          { name: STORES, openlit: true, competitor: false },
         ],
       },
       {
-        category: 'LLM Monitoring',
+        category: 'Cost and ROI',
         features: [
-          { name: 'Token usage tracking', openlit: true, competitor: true },
           { name: 'Cost per request', openlit: true, competitor: true },
-          { name: 'Latency / p95 metrics', openlit: true, competitor: true },
-          { name: 'Prompt & response logging', openlit: true, competitor: true },
+          { name: 'Cost per agent run', openlit: true, competitor: 'Per trace' },
+          { name: 'ROI per agent (cost against outcome value)', openlit: true, competitor: false },
           {
-            name: '60+ integrations (LLMs, frameworks, VectorDBs, GPUs)',
-            openlit: true,
-            competitor: 'Limited LLM providers supported natively',
+            name: 'Savings ranked by money saved',
+            openlit: 'Cloud and Enterprise',
+            competitor: false,
           },
           { name: 'Custom model pricing', openlit: true, competitor: false },
         ],
       },
       {
-        category: 'Infrastructure Monitoring',
+        category: 'Tracing',
         features: [
+          { name: 'Token usage tracking', openlit: true, competitor: true },
+          { name: 'Latency / p95 metrics', openlit: true, competitor: true },
+          { name: 'Prompt & response logging', openlit: true, competitor: true },
           {
-            name: 'GPU monitoring (NVIDIA + AMD)',
+            name: SDK_60,
             openlit: true,
-            competitor: 'General GPU metrics only, not LLM-context-aware',
+            competitor: 'Limited LLM providers supported natively',
           },
-          { name: 'Vector DB tracing', openlit: true, competitor: false },
-          { name: 'Multi-environment tagging', openlit: true, competitor: true },
-          { name: 'Organisation management', openlit: true, competitor: true },
         ],
       },
       {
-        category: 'Developer Tools',
+        category: 'Quality and control',
         features: [
-          { name: 'Prompt Hub (versioning)', openlit: true, competitor: false },
-          { name: 'Evaluations', openlit: true, competitor: 'Basic (LLM-as-judge)' },
-          { name: 'Secrets Vault', openlit: true, competitor: false },
-          { name: 'Fleet Hub (multi-deployment)', openlit: true, competitor: false },
+          { name: 'Prompt management (versioning)', openlit: true, competitor: false },
+          { name: 'Evaluations', openlit: '42 presets', competitor: 'Basic (LLM-as-judge)' },
+          { name: GATEWAY, openlit: true, competitor: false },
           {
-            name: 'Out-of-box LLM dashboards',
+            name: 'Out-of-box AI cost dashboards',
             openlit: true,
             competitor: 'Requires setup / add-on',
           },
@@ -374,15 +371,15 @@ const competitors: Competitor[] = [
     ],
     summary: {
       chooseOpenlit: [
-        'You want purpose-built LLM observability without the overhead of a general APM platform',
-        'You need to self-host for data privacy, compliance, or to avoid cloud vendor costs',
-        'You want Prompt Hub, Vault, and Fleet Hub included as part of your AI engineering platform',
-        'You prefer open standards (Apache 2.0, OpenTelemetry) over proprietary agents and lock-in',
-        'You want GPU monitoring that is context-aware of LLM inference, not just system-level GPU metrics',
+        'You want AI cost and ROI per agent without paying for a general APM platform',
+        'You need to self-host for data privacy, compliance, or to avoid per-host and usage fees',
+        'You want prompts, evals, experiments and a gateway in the same product as your cost data',
+        'You want an Apache 2.0 platform you can run and keep without a vendor contract',
+        'You want to read telemetry already stored in ClickHouse, Tempo, Prometheus or Loki',
       ],
       chooseCompetitor: [
-        'You are already invested in Datadog and want a single pane of glass across all infrastructure',
-        'You need enterprise-grade SLAs, SOC 2, HIPAA compliance, and dedicated support contracts',
+        'You already pay for Datadog and want LLM traces in the same account as your APM, logs and infrastructure',
+        'You need a hosted vendor with SOC 2 and HIPAA coverage and a support contract',
         'You want unified alerting across LLM, APM, infrastructure, and logs in one existing platform',
       ],
     },
@@ -392,35 +389,38 @@ const competitors: Competitor[] = [
     name: 'Arize Phoenix',
     tagline: 'OpenLIT vs Arize Phoenix',
     description:
-      'OpenLIT vs Arize Phoenix: an Apache-2.0 Phoenix alternative with self-hosted traces, agent evals, Prompt Hub, guardrails and GPU monitoring.',
-    heroHeadline: 'OpenLIT vs Arize Phoenix: an open-source Phoenix alternative',
+      'OpenLIT vs Arize Phoenix: an Apache 2.0 Phoenix alternative with self-hosted traces, cost and ROI per agent, evals, prompts, guardrails and a gateway.',
+    heroHeadline: 'OpenLIT vs Arize Phoenix: a Phoenix alternative with cost and ROI per agent',
     heroSubheadline:
-      'Both are open-source options for LLM tracing and evaluation. OpenLIT is Apache 2.0 and OpenTelemetry-native with Prompt Hub, agent monitoring, Vault, and GPU telemetry in one self-hosted platform. Phoenix centres on OpenInference tracing and eval workflows under Elastic License 2.0.',
+      'Both trace LLM apps, run evals and self-host. OpenLIT is Apache 2.0, prices every agent run, shows ROI per agent, and adds a gateway, experiments and datasets. Phoenix centres on OpenInference tracing and eval workflows under Elastic License 2.0. Here is a detailed comparison.',
     openSourceUrl: 'https://github.com/Arize-ai/phoenix',
     features: [
       {
-        category: 'Core Architecture',
+        category: 'Deployment',
         features: [
-          {
-            name: 'OpenTelemetry-native',
-            openlit: true,
-            competitor: 'OpenInference / OTel-friendly tracing',
-          },
-          { name: 'Open Source', openlit: 'Apache 2.0', competitor: 'Elastic License 2.0' },
+          { name: 'License', openlit: 'Apache 2.0', competitor: 'Elastic License 2.0' },
           { name: 'Self-hostable', openlit: true, competitor: true },
-          { name: 'Cloud-managed option', openlit: 'Coming soon', competitor: true },
+          { name: 'Managed cloud', openlit: 'Waitlist', competitor: true },
+          { name: STORES, openlit: true, competitor: false },
+        ],
+      },
+      {
+        category: 'Cost and ROI',
+        features: [
+          { name: 'Cost per request', openlit: true, competitor: true },
+          { name: 'Cost per agent run', openlit: true, competitor: 'Per trace' },
+          { name: 'ROI per agent (cost against outcome value)', openlit: true, competitor: false },
           {
-            name: 'Vendor-neutral OTLP export',
-            openlit: true,
-            competitor: 'Via OTel / export paths',
+            name: 'Savings ranked by money saved',
+            openlit: 'Cloud and Enterprise',
+            competitor: false,
           },
         ],
       },
       {
-        category: 'LLM Monitoring',
+        category: 'Tracing',
         features: [
           { name: 'Token usage tracking', openlit: true, competitor: true },
-          { name: 'Cost per request', openlit: true, competitor: true },
           { name: 'Latency / p95 metrics', openlit: true, competitor: true },
           { name: 'Prompt & response logging', openlit: true, competitor: true },
           {
@@ -428,49 +428,34 @@ const competitors: Competitor[] = [
             openlit: true,
             competitor: true,
           },
+          { name: 'Agent graph and conversation view', openlit: true, competitor: 'Via traces' },
         ],
       },
       {
-        category: 'Infrastructure Monitoring',
-        features: [
-          { name: 'GPU monitoring (NVIDIA + AMD)', openlit: true, competitor: false },
-          { name: 'Vector DB tracing', openlit: true, competitor: true },
-          { name: 'Multi-environment tagging', openlit: true, competitor: true },
-        ],
-      },
-      {
-        category: 'Developer Tools',
+        category: 'Quality',
         features: [
           {
-            name: 'Prompt Hub (versioning)',
+            name: 'Prompt management (versioning)',
             openlit: true,
             competitor: 'Eval / playground oriented',
           },
           { name: 'Evaluations (LLM-as-a-judge)', openlit: true, competitor: true },
-          { name: 'Secrets Vault', openlit: true, competitor: false },
-          { name: 'Fleet Hub (multi-deployment)', openlit: true, competitor: false },
-          { name: 'AI agent monitoring UI', openlit: true, competitor: 'Via traces' },
-        ],
-      },
-      {
-        category: 'Observability Backends',
-        features: [
-          { name: 'Grafana / Prometheus export', openlit: true, competitor: 'Via export / OTel' },
-          { name: 'Any OTLP-compatible backend', openlit: true, competitor: 'Via OTel paths' },
+          { name: 'Experiments and datasets', openlit: true, competitor: true },
+          { name: GATEWAY, openlit: true, competitor: false },
         ],
       },
     ],
     summary: {
       chooseOpenlit: [
         'You need Apache 2.0 rather than Elastic License 2.0 for compliance or redistribution',
-        'You want Prompt Hub, Vault, agent monitoring, and GPU metrics in the same self-hosted product as traces',
-        'You want fully OpenTelemetry-native spans you can forward to any OTLP backend',
-        'You prefer one AI engineering platform instead of stitching eval UI + separate ops tooling',
+        'You need cost per agent run and ROI per agent, not only traces and eval scores',
+        'You want a gateway with budgets, caching and guardrails in the same product',
+        'You want to read telemetry already stored in ClickHouse, Tempo, Prometheus or Loki',
       ],
       chooseCompetitor: [
-        'You prefer Phoenix’s tracing and evaluation UX and are comfortable with Elastic License 2.0',
+        'Elastic License 2.0 works for your legal team and you want Phoenix’s tracing and eval tools',
         'Your workflows centre on OpenInference and Phoenix notebooks / eval experiments',
-        'You already use Arize’s broader ML observability ecosystem',
+        'You already use Arize for ML model monitoring',
       ],
     },
   },
@@ -479,31 +464,38 @@ const competitors: Competitor[] = [
     name: 'Comet Opik',
     tagline: 'OpenLIT vs Comet Opik',
     description:
-      'OpenLIT vs Comet Opik: compare two Apache-2.0 agent observability platforms. OpenLIT adds OTel-native GPU telemetry, Prompt Hub, Vault and guardrails.',
-    heroHeadline: 'OpenLIT vs Comet Opik: an open-source Opik alternative',
+      'OpenLIT vs Comet Opik: two Apache 2.0 agent platforms compared. OpenLIT adds cost and ROI per agent, with budgets, caching and guardrails in its gateway.',
+    heroHeadline: 'OpenLIT vs Comet Opik: an Opik alternative with cost and ROI per agent',
     heroSubheadline:
-      'Opik is an Apache-2.0 open-source project for LLM tracing and evaluation with Comet ecosystem ties. OpenLIT is also Apache 2.0 and self-hostable, with OpenTelemetry-native instrumentation, Prompt Hub, agent monitoring, Vault, and GPU collectors in one platform.',
+      'Opik is an Apache 2.0 project for LLM tracing and evaluation from Comet, the ML experiment tracking company. OpenLIT is also Apache 2.0 and self-hostable, and centres on cost per agent run and ROI per agent, with a gateway that enforces budgets, caching and guardrails. Here is a detailed comparison.',
     openSourceUrl: 'https://github.com/comet-ml/opik',
     features: [
       {
-        category: 'Core Architecture',
+        category: 'Deployment',
         features: [
-          { name: 'OpenTelemetry-native', openlit: true, competitor: 'OTel-compatible options' },
-          { name: 'Open Source', openlit: 'Apache 2.0', competitor: 'Apache 2.0' },
+          { name: 'License', openlit: 'Apache 2.0', competitor: 'Apache 2.0' },
           { name: 'Self-hostable', openlit: true, competitor: true },
-          { name: 'Cloud-managed option', openlit: 'Coming soon', competitor: true },
+          { name: 'Managed cloud', openlit: 'Waitlist', competitor: true },
+          { name: STORES, openlit: true, competitor: false },
+        ],
+      },
+      {
+        category: 'Cost and ROI',
+        features: [
+          { name: 'Cost per request', openlit: true, competitor: true },
+          { name: 'Cost per agent run', openlit: true, competitor: 'Per trace' },
+          { name: 'ROI per agent (cost against outcome value)', openlit: true, competitor: false },
           {
-            name: 'Vendor-neutral OTLP export',
-            openlit: true,
-            competitor: 'Partial / via integrations',
+            name: 'Savings ranked by money saved',
+            openlit: 'Cloud and Enterprise',
+            competitor: false,
           },
         ],
       },
       {
-        category: 'LLM Monitoring',
+        category: 'Tracing',
         features: [
           { name: 'Token usage tracking', openlit: true, competitor: true },
-          { name: 'Cost per request', openlit: true, competitor: true },
           { name: 'Latency / p95 metrics', openlit: true, competitor: true },
           { name: 'Prompt & response logging', openlit: true, competitor: true },
           {
@@ -511,45 +503,36 @@ const competitors: Competitor[] = [
             openlit: true,
             competitor: true,
           },
+          {
+            name: 'Agent graph and conversation view',
+            openlit: true,
+            competitor: 'Via traces / experiments',
+          },
         ],
       },
       {
-        category: 'Infrastructure Monitoring',
+        category: 'Quality',
         features: [
-          { name: 'GPU monitoring (NVIDIA + AMD)', openlit: true, competitor: false },
-          { name: 'Vector DB tracing', openlit: true, competitor: 'Limited / via traces' },
-          { name: 'Multi-environment tagging', openlit: true, competitor: true },
-        ],
-      },
-      {
-        category: 'Developer Tools',
-        features: [
-          { name: 'Prompt Hub (versioning)', openlit: true, competitor: true },
+          { name: 'Prompt management (versioning)', openlit: true, competitor: true },
           { name: 'Evaluations (LLM-as-a-judge)', openlit: true, competitor: true },
-          { name: 'Secrets Vault', openlit: true, competitor: false },
-          { name: 'Fleet Hub (multi-deployment)', openlit: true, competitor: false },
-          { name: 'AI agent monitoring UI', openlit: true, competitor: 'Via traces / experiments' },
+          { name: 'Experiments and datasets', openlit: true, competitor: true },
         ],
       },
       {
-        category: 'Observability Backends',
-        features: [
-          { name: 'Grafana / Prometheus export', openlit: true, competitor: false },
-          { name: 'Any OTLP-compatible backend', openlit: true, competitor: 'Limited' },
-        ],
+        category: 'Teams',
+        features: [{ name: 'Grafana dashboard import', openlit: true, competitor: false }],
       },
     ],
     summary: {
       chooseOpenlit: [
-        'You want OpenTelemetry-native telemetry you can also send to Grafana, Datadog, or any OTLP backend',
-        'You need GPU monitoring alongside LLM traces for self-hosted inference',
-        'You want Vault, Fleet Hub, and agent monitoring included with evals and Prompt Hub',
-        'You prefer a platform built around OTel conventions end to end',
+        'You need cost per agent run and ROI per agent next to your traces and evals',
+        'You want a gateway with budgets, caching, fallbacks and guardrails in the same product',
+        'You want to read telemetry already stored in ClickHouse, Tempo, Prometheus or Loki',
+        'You want your Grafana dashboards next to your AI cost data',
       ],
       chooseCompetitor: [
-        'You are already invested in the Comet ML ecosystem and want Opik’s eval workflows',
-        'Your primary need is tracing + evaluation without GPU or Vault features',
-        'You prefer Opik’s experiment-centric UX over an OTel-first platform model',
+        'You already use Comet ML for experiment tracking and want Opik’s evals in the same account',
+        'Your main need is tracing and evaluation, without cost and ROI reporting',
       ],
     },
   },
@@ -558,26 +541,37 @@ const competitors: Competitor[] = [
     name: 'Braintrust',
     tagline: 'OpenLIT vs Braintrust',
     description:
-      'OpenLIT vs Braintrust: an open-source Braintrust alternative for agent evals and observability. Apache 2.0, self-host free, OpenTelemetry-native.',
-    heroHeadline: 'OpenLIT vs Braintrust: an open-source Braintrust alternative',
+      'OpenLIT vs Braintrust: a Braintrust alternative for agent evals, experiments and cost tracking, with ROI per agent. Apache 2.0 and free to self-host.',
+    heroHeadline: 'OpenLIT vs Braintrust: a self-hosted Braintrust alternative with ROI per agent',
     heroSubheadline:
-      'Braintrust is widely used for prompt management, datasets, and evaluation experiments as a managed product. OpenLIT is an open-source Apache-2.0 platform you self-host for LLM observability, LLM-as-a-judge, Prompt Hub, and cost tracking on OpenTelemetry.',
+      'Braintrust is a managed product for prompts, datasets and evaluation experiments. OpenLIT is an Apache 2.0 platform you self-host for free, with evals, experiments, datasets and prompts next to the cost of every agent run and the ROI of each agent. Here is a detailed comparison.',
     features: [
       {
-        category: 'Core Architecture',
+        category: 'Deployment',
         features: [
-          { name: 'OpenTelemetry-native', openlit: true, competitor: false },
-          { name: 'Open Source', openlit: 'Apache 2.0', competitor: 'Commercial / cloud-first' },
+          { name: 'License', openlit: 'Apache 2.0', competitor: 'Commercial / cloud-first' },
           { name: 'Self-hostable', openlit: true, competitor: 'Limited / commercial' },
           { name: 'Free self-hosted tier', openlit: true, competitor: false },
-          { name: 'Vendor-neutral data export', openlit: true, competitor: false },
+          { name: STORES, openlit: true, competitor: false },
         ],
       },
       {
-        category: 'LLM Monitoring',
+        category: 'Cost and ROI',
+        features: [
+          { name: 'Cost per request', openlit: true, competitor: true },
+          { name: 'Cost per agent run', openlit: true, competitor: 'Per trace' },
+          { name: 'ROI per agent (cost against outcome value)', openlit: true, competitor: false },
+          {
+            name: 'Savings ranked by money saved',
+            openlit: 'Cloud and Enterprise',
+            competitor: false,
+          },
+        ],
+      },
+      {
+        category: 'Tracing',
         features: [
           { name: 'Token usage tracking', openlit: true, competitor: true },
-          { name: 'Cost per request', openlit: true, competitor: true },
           { name: 'Latency / p95 metrics', openlit: true, competitor: true },
           { name: 'Prompt & response logging', openlit: true, competitor: true },
           {
@@ -588,21 +582,11 @@ const competitors: Competitor[] = [
         ],
       },
       {
-        category: 'Infrastructure Monitoring',
+        category: 'Quality',
         features: [
-          { name: 'GPU monitoring (NVIDIA + AMD)', openlit: true, competitor: false },
-          { name: 'Vector DB tracing', openlit: true, competitor: false },
-          { name: 'Multi-environment tagging', openlit: true, competitor: true },
-        ],
-      },
-      {
-        category: 'Developer Tools',
-        features: [
-          { name: 'Prompt Hub (versioning)', openlit: true, competitor: true },
+          { name: 'Prompt management (versioning)', openlit: true, competitor: true },
           { name: 'Evaluations (LLM-as-a-judge)', openlit: true, competitor: true },
-          { name: 'Dataset / experiment UX', openlit: 'Via evals + traces', competitor: true },
-          { name: 'Secrets Vault', openlit: true, competitor: false },
-          { name: 'Fleet Hub (multi-deployment)', openlit: true, competitor: false },
+          { name: 'Datasets and experiments', openlit: true, competitor: true },
         ],
       },
       {
@@ -623,15 +607,14 @@ const competitors: Competitor[] = [
     ],
     summary: {
       chooseOpenlit: [
-        'You need an Apache-2.0, self-hosted stack for compliance or cost control',
-        'You want OpenTelemetry-native tracing plus evals and Prompt Hub in one product',
-        'You need GPU monitoring, Vault, or agent monitoring alongside evaluation',
+        'You need an Apache 2.0, self-hosted stack for compliance or cost control',
+        'You want evals and experiments next to the cost of each agent run and the ROI of each agent',
+        'You want a gateway with budgets, caching and guardrails in the same product',
         'You want unlimited self-hosted usage without per-trace SaaS pricing',
       ],
       chooseCompetitor: [
-        'You want a managed cloud product optimised for eval experiments and datasets',
-        'Self-hosting and open-source licensing are not requirements',
-        'You prefer Braintrust’s experiment and scoring UX as your primary workflow',
+        'You want a managed cloud product for eval experiments and datasets',
+        'Self-hosting and a permissive license are not requirements',
       ],
     },
   },
@@ -640,10 +623,10 @@ const competitors: Competitor[] = [
     name: 'OpenLLMetry',
     tagline: 'OpenLIT vs OpenLLMetry',
     description:
-      'OpenLIT vs OpenLLMetry: OpenLLMetry is an OTel instrumentation library; OpenLIT is a full self-hosted agent harness platform with tracing, evals and guardrails.',
-    heroHeadline: 'OpenLIT vs OpenLLMetry: an open-source OpenLLMetry alternative platform',
+      'OpenLIT vs OpenLLMetry: OpenLLMetry is an instrumentation library; OpenLIT is a self-hosted platform with cost and ROI per agent, tracing, evals and guardrails.',
+    heroHeadline: 'OpenLIT vs OpenLLMetry: a full platform, not only an instrumentation library',
     heroSubheadline:
-      'OpenLLMetry (by Traceloop) is an instrumentation library that emits OpenTelemetry spans for LLM apps. OpenLIT is a full self-hosted platform (UI, evaluations, Prompt Hub, agents, Vault, GPU) with its own SDKs that also ingest and export OTLP.',
+      'OpenLLMetry (by Traceloop) is an instrumentation library that sends LLM traces to a backend you run. OpenLIT is a full self-hosted platform: it prices every agent run, shows ROI per agent, and includes a UI, evals, experiments, prompts and a gateway. It also takes the traces OpenLLMetry sends. Here is a detailed comparison.',
     openSourceUrl: 'https://github.com/Traceloop/openllmetry',
     features: [
       {
@@ -651,11 +634,10 @@ const competitors: Competitor[] = [
         features: [
           {
             name: 'Category',
-            openlit: 'Full AI engineering platform + SDK',
-            competitor: 'Instrumentation library (OTLP exporter)',
+            openlit: 'AI cost and ROI platform + SDK',
+            competitor: 'Instrumentation library',
           },
-          { name: 'OpenTelemetry-native', openlit: true, competitor: true },
-          { name: 'Open Source', openlit: 'Apache 2.0', competitor: 'Apache 2.0 (SDK)' },
+          { name: 'License', openlit: 'Apache 2.0', competitor: 'Apache 2.0 (SDK)' },
           {
             name: 'Self-hosted product UI',
             openlit: true,
@@ -663,13 +645,13 @@ const competitors: Competitor[] = [
           },
           {
             name: 'Requires a separate backend',
-            openlit: 'Optional (ships with platform stack)',
+            openlit: 'Optional (ships its own store)',
             competitor: true,
           },
         ],
       },
       {
-        category: 'LLM Monitoring',
+        category: 'Tracing',
         features: [
           { name: 'Auto-instrument LLM calls', openlit: true, competitor: true },
           { name: 'Token / cost attributes on spans', openlit: true, competitor: true },
@@ -680,40 +662,40 @@ const competitors: Competitor[] = [
       {
         category: 'Platform features',
         features: [
+          { name: 'Cost per agent run', openlit: true, competitor: false },
+          { name: 'ROI per agent (cost against outcome value)', openlit: true, competitor: false },
           { name: 'Evaluations (LLM-as-a-judge)', openlit: true, competitor: false },
-          { name: 'Prompt Hub (versioning)', openlit: true, competitor: false },
-          { name: 'Secrets Vault', openlit: true, competitor: false },
-          { name: 'AI agent monitoring UI', openlit: true, competitor: false },
-          { name: 'GPU collector', openlit: true, competitor: false },
+          { name: 'Prompt management (versioning)', openlit: true, competitor: false },
+          { name: GATEWAY, openlit: true, competitor: false },
         ],
       },
       {
         category: 'Interoperability',
         features: [
           {
-            name: 'Can send OTLP to OpenLIT',
+            name: 'Can send traces to OpenLIT',
             openlit: 'N/A (is the platform)',
             competitor: true,
           },
           {
-            name: 'Works with Grafana / any OTLP backend',
+            name: STORES,
             openlit: true,
-            competitor: true,
+            competitor: 'Sends to your backend',
           },
         ],
       },
     ],
     summary: {
       chooseOpenlit: [
-        'You want a self-hosted UI for traces, evals, prompts, agents, and costs, not only an SDK',
-        'You need Prompt Hub, LLM-as-a-judge, Vault, or GPU monitoring out of the box',
-        'You prefer one Apache-2.0 platform that includes instrumentation and the backend',
-        'You want to accept OTLP from OpenLLMetry or other OTel sources into OpenLIT',
+        'You want a self-hosted UI for traces, costs, evals and prompts, not only an SDK',
+        'You need cost per agent run and ROI per agent out of the box',
+        'You prefer one Apache 2.0 platform that includes instrumentation and the backend',
+        'You want to bring traces from OpenLLMetry or other instrumentation into OpenLIT',
       ],
       chooseCompetitor: [
-        'You only need an instrumentation library and already have an OTLP backend',
+        'You only need an instrumentation library and already have a tracing backend',
         'You are standardising on Traceloop/OpenLLMetry instrumentation across services',
-        'You do not need a prompt, eval, or agent product UI',
+        'You do not need a prompt, eval, or cost product UI',
       ],
     },
   },
@@ -722,21 +704,63 @@ const competitors: Competitor[] = [
 export default competitors
 
 const sentence = (s: string) => {
-  const t = s.trim().replace(/[.…]+$/, '')
+  const t = s.trim().replace(/[.…。]+$/, '')
   // "You need …" -> "you need …", but keep acronyms and names ("GPU …", "OpenLIT …").
   return /^[A-Z][a-z]/.test(t) && !/^OpenLIT/.test(t) ? t[0].toLowerCase() + t.slice(1) : t
 }
 const licenseText = (v: boolean | string) =>
-  v === true ? 'open source' : v === false ? 'not open source' : v
+  v === true ? 'permissive license' : v === false ? 'proprietary' : v
+const licenseTextZh = (v: boolean | string) =>
+  v === true ? '宽松许可证' : v === false ? '商业闭源' : v
+
+/** A competitor with its words in a language (slug, links and facts stay). */
+export function competitorIn(slug: string, locale: Locale = 'en'): Competitor | undefined {
+  const c = getCompetitor(slug)
+  if (!c || locale === 'en') return c
+  const zh = COMPETITORS_ZH[slug]
+  return zh ? { ...c, ...zh } : c
+}
+
+export function competitorsIn(locale: Locale): Competitor[] {
+  return competitors.map((c) => competitorIn(c.slug, locale) as Competitor)
+}
 
 /**
  * Questions people ask an AI assistant about OpenLIT vs a competitor, answered only from the comparison data
  * above. Shown on the page, in its Markdown, and as FAQPage JSON-LD.
  */
-export function compareFaq(competitor: Competitor): { question: string; answer: string }[] {
-  const license = competitor.features
+export function compareFaq(
+  competitor: Competitor,
+  locale: Locale = 'en'
+): { question: string; answer: string }[] {
+  // The license row is found by its English name, then read in this language.
+  const en = getCompetitor(competitor.slug) ?? competitor
+  const at = en.features
     .flatMap((c) => c.features)
-    .find((f) => f.name.toLowerCase() === 'open source')
+    .findIndex((f) => f.name.toLowerCase() === 'license')
+  const license = at < 0 ? undefined : competitor.features.flatMap((c) => c.features)[at]
+  if (locale === 'zh') {
+    const name = competitor.name
+    const intro = competitor.heroSubheadline.replace(/\s*以下是详细对比。?$/, '').trim()
+    const faq = [
+      { question: `OpenLIT 和 ${name} 有什么区别？`, answer: intro },
+      {
+        question: `什么情况下该选 OpenLIT，而不是 ${name}？`,
+        answer: `以下情况适合选 OpenLIT：${competitor.summary.chooseOpenlit.map(sentence).join('；')}。`,
+      },
+      {
+        question: `什么情况下该选 ${name}，而不是 OpenLIT？`,
+        answer: `以下情况适合选 ${name}：${competitor.summary.chooseCompetitor.map(sentence).join('；')}。`,
+      },
+    ]
+    if (license) {
+      faq.push({
+        question: `${name} 采用什么许可证？`,
+        answer: `${name}：${licenseTextZh(license.competitor)}。${en.openSourceUrl ? `源码：${en.openSourceUrl}。` : ''}OpenLIT：${licenseTextZh(license.openlit)}，可免费自托管。源码：https://github.com/openlit/openlit。`,
+      })
+    }
+    return faq
+  }
   const intro = competitor.heroSubheadline
     .replace(/\s*Here is a detailed comparison\.?$/, '')
     .trim()
@@ -756,13 +780,13 @@ export function compareFaq(competitor: Competitor): { question: string; answer: 
   ]
   if (license) {
     faq.push({
-      question: `Is ${competitor.name} open source?`,
-      answer: `${competitor.name}: ${licenseText(license.competitor)}.${competitor.openSourceUrl ? ` Source: ${competitor.openSourceUrl}.` : ''} OpenLIT: ${licenseText(license.openlit)}, self-hosted for free. Source: https://github.com/openlit/openlit.`,
+      question: `What license does ${competitor.name} use?`,
+      answer: `${competitor.name}: ${licenseText(license.competitor)}.${competitor.openSourceUrl ? ` Source: ${competitor.openSourceUrl}.` : ''} OpenLIT: ${licenseText(license.openlit)}, free to self-host. Source: https://github.com/openlit/openlit.`,
     })
   }
   return faq
 }
 
-export function getCompetitor(slug: string): Competitor | undefined {
+function getCompetitor(slug: string): Competitor | undefined {
   return competitors.find((c) => c.slug === slug)
 }

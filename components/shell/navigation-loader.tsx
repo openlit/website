@@ -13,6 +13,8 @@ import {
 } from 'react'
 import { cn } from 'lib/utils'
 import OpenlitLoader from '@/components/common/openlit-loader'
+import { useLocale } from '@/components/i18n/locale'
+import { SHELL } from 'lib/i18n/shell'
 
 // Wait before showing so instant (prefetched) navigations don't flash the overlay,
 // then keep it up long enough to read as one gesture instead of a blink.
@@ -52,13 +54,15 @@ function isPlainLeftClick(event: MouseEvent) {
 
 export function NavigationLoaderProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname()
-  const [pending, setPending] = useState(false)
+  // The path a navigation started from; pending until the route changes.
+  const [pendingFrom, setPendingFrom] = useState<string | null>(null)
+  const pending = pendingFrom !== null && pendingFrom === pathname
   const [visible, setVisible] = useState(false)
   const shownAt = useRef(0)
   const renderedPath = useRef(pathname)
-  const showTimer = useRef<number>()
-  const hideTimer = useRef<number>()
-  const maxTimer = useRef<number>()
+  const showTimer = useRef<number | undefined>(undefined)
+  const hideTimer = useRef<number | undefined>(undefined)
+  const maxTimer = useRef<number | undefined>(undefined)
 
   const clearTimers = () => {
     window.clearTimeout(showTimer.current)
@@ -67,7 +71,6 @@ export function NavigationLoaderProvider({ children }: { children: ReactNode }) 
   }
 
   const finish = useCallback(() => {
-    setPending(false)
     window.clearTimeout(showTimer.current)
     window.clearTimeout(maxTimer.current)
     const remaining = shownAt.current ? MIN_VISIBLE_MS - (Date.now() - shownAt.current) : 0
@@ -76,6 +79,7 @@ export function NavigationLoaderProvider({ children }: { children: ReactNode }) 
       () => {
         shownAt.current = 0
         setVisible(false)
+        setPendingFrom(null)
       },
       Math.max(0, remaining)
     )
@@ -83,7 +87,7 @@ export function NavigationLoaderProvider({ children }: { children: ReactNode }) 
 
   const begin = useCallback(() => {
     clearTimers()
-    setPending(true)
+    setPendingFrom(renderedPath.current)
     showTimer.current = window.setTimeout(() => {
       shownAt.current = Date.now()
       setVisible(true)
@@ -141,15 +145,17 @@ export function NavigationLoaderProvider({ children }: { children: ReactNode }) 
 }
 
 function NavigationLoaderOverlay({ visible }: { visible: boolean }) {
+  const locale = useLocale()
   return (
     <div
       aria-hidden={!visible}
       className={cn(
-        'pointer-events-none fixed inset-0 z-[60] flex items-center justify-center bg-white/85 backdrop-blur-sm transition-opacity duration-200 dark:bg-stone-950/85',
-        visible ? 'pointer-events-auto opacity-100' : 'opacity-0'
+        'z-60 backdrop-blur-xs pointer-events-none fixed inset-0 flex items-center justify-center bg-white/85 transition-[opacity,visibility] duration-200 dark:bg-stone-950/85',
+        // Hidden once faded: an invisible full-screen backdrop blur still costs every frame behind it.
+        visible ? 'pointer-events-auto visible opacity-100' : 'invisible opacity-0'
       )}
     >
-      {visible ? <OpenlitLoader size={72} label="Loading page" /> : null}
+      {visible ? <OpenlitLoader size={72} label={SHELL[locale].loading} /> : null}
     </div>
   )
 }

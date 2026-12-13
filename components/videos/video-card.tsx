@@ -1,88 +1,198 @@
 import Image from 'next/image'
-import Link from 'next/link'
-import { Play } from 'lucide-react'
+import { ArrowRightIcon, PlayIcon } from 'lucide-react'
+import { CardLink } from '@/components/ui/card-link'
+import { Badge } from '@/components/ui/badge'
+import { pixelFont } from '@/components/home/pixel-font'
+import type { YoutubeVideo } from 'lib/youtube/types'
+import { parseIsoDurationSeconds } from 'lib/youtube/duration'
 import { cn } from 'lib/utils'
 
-type VideoCardProps = {
-  id: string
-  title: string
-  description?: string
-  thumbnailUrl: string
-  publishedAt?: string
-  href: string
-  durationLabel?: string
-  className?: string
+/*
+ * The videos list's tiles, in the blog's look: a hairline-framed thumbnail
+ * (a facade: no YouTube iframe loads until the watch page), a white title, a
+ * muted date, and quiet category chips. Categories come from the title, so a
+ * new upload sorts itself.
+ */
+
+export const VIDEO_CATEGORIES = [
+  { value: 'incidents', label: 'Incidents', match: /incident|outage|went missing/ },
+  { value: 'agents', label: 'Agent cost', match: /\bagents?\b|cost|roi/ },
+  {
+    value: 'dashboards',
+    label: 'Dashboards',
+    match: /dashboard|widget|chart|filter|folder|pin a|home board|auto refresh|drag and drop/,
+  },
+  {
+    value: 'tours',
+    label: 'Product tours',
+    match: /overview|introduction|what is|enterprise|connectors?|explained/,
+  },
+] as const
+
+export function videoCategories(video: YoutubeVideo) {
+  const text = video.title.toLowerCase()
+  return VIDEO_CATEGORIES.filter((c) => c.match.test(text)).map((c) => c.value)
 }
 
-function formatPublished(value?: string) {
+const LABEL: Record<string, string> = Object.fromEntries(
+  VIDEO_CATEGORIES.map((c) => [c.value, c.label])
+)
+
+export function formatDuration(iso?: string) {
+  const seconds = parseIsoDurationSeconds(iso)
+  if (typeof seconds !== 'number') return undefined
+  const m = Math.floor(seconds / 60)
+  const s = seconds % 60
+  return `${m}:${s.toString().padStart(2, '0')}`
+}
+
+export function formatPublished(value?: string, month: 'short' | 'long' = 'short') {
   if (!value) return null
   const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return value
-  return date.toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  })
+  if (Number.isNaN(date.getTime())) return null
+  return date.toLocaleDateString('en-US', { year: 'numeric', month, day: 'numeric' })
 }
 
-/**
- * Thumbnail facade — avoids loading a YouTube iframe until the user opens the watch page.
- */
-export default function VideoCard({
-  id,
-  title,
-  description,
-  thumbnailUrl,
-  publishedAt,
-  href,
-  durationLabel,
-  className,
-}: VideoCardProps) {
-  const published = formatPublished(publishedAt)
+/** What a search over the list matches a video on. */
+export const videoSearchText = (video: YoutubeVideo) => `${video.title} ${video.description}`
 
+function Thumb({
+  video,
+  sizes,
+  priority,
+}: {
+  video: YoutubeVideo
+  sizes: string
+  priority?: boolean
+}) {
+  const duration = formatDuration(video.duration)
   return (
-    <article className={cn('group flex flex-col gap-3', className)}>
-      <Link
-        href={href}
-        className="relative block aspect-video overflow-hidden rounded-lg bg-stone-100 outline-none ring-offset-2 focus-visible:ring-2 focus-visible:ring-brandPrimary/50 dark:bg-stone-900 dark:ring-offset-stone-950"
-        aria-label={`Watch ${title}`}
-      >
-        <Image
-          src={thumbnailUrl}
-          alt=""
-          fill
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          className="object-cover transition duration-300 group-hover:scale-[1.02]"
-          unoptimized
-        />
-        <span className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-80" />
-        <span className="absolute inset-0 flex items-center justify-center">
-          <span className="flex size-12 items-center justify-center rounded-full bg-black/70 text-white shadow-lg transition group-hover:scale-105 group-hover:bg-brandPrimary">
-            <Play className="ml-0.5 size-5 fill-current" aria-hidden />
-          </span>
+    <span className="relative block aspect-video overflow-hidden border border-fp-line2 bg-black">
+      <Image
+        src={video.thumbnailUrl}
+        alt=""
+        fill
+        sizes={sizes}
+        priority={priority}
+        unoptimized
+        className="ease-(--ease-out) object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+      />
+      <span className="absolute inset-0 flex items-center justify-center">
+        <span className="flex size-11 items-center justify-center rounded-[4px] bg-[#120c08]/80 text-white transition-colors duration-200 group-hover:bg-[#fa7904] group-hover:text-[#120c08]">
+          <PlayIcon aria-hidden className="ml-0.5 size-4 fill-current" />
         </span>
-        {durationLabel ? (
-          <span className="absolute bottom-2 right-2 rounded bg-black/80 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-white">
-            {durationLabel}
+      </span>
+      {duration ? (
+        <span className="absolute bottom-2 right-2 bg-black/80 px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-white">
+          {duration}
+        </span>
+      ) : null}
+    </span>
+  )
+}
+
+function Chips({ video }: { video: YoutubeVideo }) {
+  const cats = videoCategories(video).slice(0, 2)
+  if (!cats.length) return null
+  return (
+    <ul className="flex flex-wrap gap-1.5">
+      {cats.map((c) => (
+        <Badge as="li" key={c} className="text-[11px]">
+          {LABEL[c]}
+        </Badge>
+      ))}
+    </ul>
+  )
+}
+
+function Published({ video }: { video: YoutubeVideo }) {
+  const published = formatPublished(video.publishedAt)
+  if (!published) return null
+  return (
+    <span className="mt-auto pt-4 text-[13px] text-fp-ink3">
+      <time dateTime={video.publishedAt}>{published}</time>
+    </span>
+  )
+}
+
+/** The newest video, wide. */
+export function FeaturedVideo({ video }: { video: YoutubeVideo }) {
+  return (
+    <CardLink
+      href={`/videos/${video.id}`}
+      search={videoSearchText(video)}
+      category={videoCategories(video).join(' ')}
+      className="group grid items-center gap-8 bg-fp-bg p-6 transition-colors hover:bg-fp-surface sm:p-8 md:grid-cols-12 md:gap-10"
+    >
+      <span className="block md:col-span-7">
+        <Thumb
+          video={video}
+          priority
+          sizes="(min-width: 1280px) 700px, (min-width: 768px) 55vw, 100vw"
+        />
+      </span>
+      <span className="flex h-full flex-col md:col-span-5">
+        <span
+          className={`${pixelFont.className} mb-4 inline-flex w-fit bg-[#fa7904] px-1.5 py-1 text-[9px] uppercase leading-none text-[#120c08]`}
+        >
+          Latest
+        </span>
+        <h2 className="mt-1 text-balance text-[clamp(1.375rem,2.4cqi,1.875rem)] font-medium leading-tight tracking-tight text-fp-ink">
+          {video.title}
+        </h2>
+        {video.description ? (
+          <span className="mt-4 line-clamp-4 text-[15px] leading-relaxed text-fp-ink2">
+            {video.description}
           </span>
         ) : null}
-      </Link>
-      <div className="min-w-0">
-        <h2 className="line-clamp-2 text-base font-semibold leading-snug text-stone-950 dark:text-stone-50">
-          <Link href={href} className="hover:text-brandPrimary">
-            {title}
-          </Link>
-        </h2>
-        {description ? (
-          <p className="mt-1 line-clamp-2 text-sm text-stone-600 dark:text-stone-400">
-            {description}
-          </p>
-        ) : null}
-        {published ? (
-          <p className="mt-1.5 text-xs text-stone-500 dark:text-stone-500">{published}</p>
-        ) : null}
-        <span className="sr-only">Video id {id}</span>
-      </div>
-    </article>
+        <span className="mt-5">
+          <Chips video={video} />
+        </span>
+        <Published video={video} />
+        <span className="text-(--px-orange) mt-5 inline-flex items-center gap-1.5 text-[14px] font-medium">
+          Watch video
+          <ArrowRightIcon className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
+        </span>
+      </span>
+    </CardLink>
+  )
+}
+
+/** One video in the grid. */
+export function VideoCard({
+  video,
+  className,
+  headingLevel = 3,
+}: {
+  video: YoutubeVideo
+  className?: string
+  headingLevel?: 2 | 3
+}) {
+  const Heading = headingLevel === 2 ? 'h2' : 'h3'
+  return (
+    <CardLink
+      href={`/videos/${video.id}`}
+      search={videoSearchText(video)}
+      category={videoCategories(video).join(' ')}
+      className={cn(
+        'group flex flex-col bg-fp-bg p-6 transition-colors hover:bg-fp-surface sm:p-8',
+        className
+      )}
+    >
+      <span className="mb-6 block">
+        <Thumb
+          video={video}
+          sizes="(min-width: 1280px) 400px, (min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw"
+        />
+      </span>
+      <Heading className="flex items-start gap-2 text-[17px] font-medium leading-snug text-fp-ink">
+        <span className="line-clamp-3 text-balance">{video.title}</span>
+        <ArrowRightIcon className="mt-1 size-4 shrink-0 -translate-x-1 opacity-0 transition duration-200 group-hover:translate-x-0 group-hover:opacity-100" />
+      </Heading>
+      <span className="mt-4">
+        <Chips video={video} />
+      </span>
+      <Published video={video} />
+    </CardLink>
   )
 }

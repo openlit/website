@@ -1,66 +1,11 @@
 const { withContentlayer } = require('next-contentlayer2')
+const { initOpenNextCloudflareForDev } = require('@opennextjs/cloudflare')
+
+// Gives `next dev` the Cloudflare bindings (wrangler.jsonc) the Worker has.
+initOpenNextCloudflareForDev()
 const withBundleAnalyzer = require('@next/bundle-analyzer')({
   enabled: process.env.ANALYZE === 'true',
 })
-const DuplicatePackageCheckerPlugin = require('duplicate-package-checker-webpack-plugin')
-
-/**
- * Reprints edge server JS as ASCII-only after minification.
- *
- * The minifier turns quoted keys such as "\u{1D51A}" (from html-entities, used by
- * the blog renderer) into bare non-ASCII identifiers. On Cloudflare Pages,
- * next-on-pages then failed to parse the blog bundle with
- * "Unexpected character '\uFFFD'" at one of those characters, depending on
- * where it landed in the file. ASCII-only output has no multi-byte characters
- * left to break. Terser only parses and reprints here: no compress, no mangle.
- */
-class AsciiOnlyEdgeOutputPlugin {
-  apply(compiler) {
-    const { Compilation, sources } = compiler.webpack
-    compiler.hooks.compilation.tap('AsciiOnlyEdgeOutputPlugin', (compilation) => {
-      compilation.hooks.processAssets.tapPromise(
-        {
-          name: 'AsciiOnlyEdgeOutputPlugin',
-          stage: Compilation.PROCESS_ASSETS_STAGE_OPTIMIZE_SIZE + 1,
-        },
-        async (assets) => {
-          const { minify } = require('next/dist/compiled/terser')
-          for (const name of Object.keys(assets)) {
-            if (!/\.(js|mjs)$/.test(name)) continue
-            const code = assets[name].source().toString()
-            // eslint-disable-next-line no-control-regex -- checking for ASCII-only output
-            if (/^[\x00-\x7f]*$/.test(code)) continue
-            let output
-            for (const asModule of [false, true]) {
-              try {
-                const result = await minify(code, {
-                  compress: false,
-                  mangle: false,
-                  module: asModule,
-                  ecma: 2020,
-                  format: { ascii_only: true, comments: 'some' },
-                })
-                output = result.code
-                break
-              } catch {
-                // Not a script; try again as an ES module.
-              }
-            }
-            if (output === undefined) {
-              compilation.warnings.push(
-                new compiler.webpack.WebpackError(
-                  `AsciiOnlyEdgeOutputPlugin: could not reprint ${name}; left unchanged`
-                )
-              )
-              continue
-            }
-            compilation.updateAsset(name, new sources.RawSource(output))
-          }
-        }
-      )
-    })
-  }
-}
 
 const ContentSecurityPolicy = `
   default-src 'self';
@@ -117,35 +62,18 @@ const securityHeaders = [
   {
     key: 'Link',
     value:
-      '<https://openlit.io/llms.txt>; rel="llms-txt", <https://openlit.io/llms-full.txt>; rel="llms-full-txt"',
+      '<https://openlit.io/llms.txt>; rel="llms-txt", <https://openlit.io/llms-full.txt>; rel="llms-full-txt", <https://openlit.io/.well-known/api-catalog>; rel="api-catalog"',
   },
 ]
 
-/**
- * @type {import('next/dist/next-server/server/config').NextConfig}
- **/
+/** @returns {import('next').NextConfig} */
 module.exports = () => {
   const plugins = [withContentlayer, withBundleAnalyzer]
   return plugins.reduce((acc, next) => next(acc), {
     reactStrictMode: true,
-    pageExtensions: ['ts', 'tsx', 'js', 'jsx', 'md', 'mdx'],
-    eslint: {
-      dirs: ['app', 'components', 'layouts', 'scripts'],
-    },
-    experimental: {
-      optimizePackageImports: ['lucide-react'],
-    },
     images: {
       formats: ['image/avif', 'image/webp'],
       remotePatterns: [
-        {
-          protocol: 'https',
-          hostname: 'picsum.photos',
-        },
-        {
-          protocol: 'https',
-          hostname: 'avatars.githubusercontent.com',
-        },
         {
           protocol: 'https',
           hostname: 'github.com',
@@ -171,6 +99,24 @@ module.exports = () => {
         // Duplicate URLs: redirect to the canonical page so only one is indexed.
         { source: '/about', destination: '/about-us', permanent: true },
         { source: '/privacy', destination: '/privacy-policy', permanent: true },
+        // Retired pages: Enterprise Edition is a plan on /pricing; the harness
+        // engineering pillar and the glossary go to the guides.
+        { source: '/enterprise', destination: '/pricing', permanent: true },
+        { source: '/enterprise.md', destination: '/pricing.md', permanent: true },
+        { source: '/agent-harness-engineering', destination: '/guides', permanent: true },
+        { source: '/agent-harness-engineering.md', destination: '/guides.md', permanent: true },
+        { source: '/glossary.md', destination: '/guides.md', permanent: true },
+        { source: '/glossary/:slug.md', destination: '/guides.md', permanent: true },
+        { source: '/glossary', destination: '/guides', permanent: true },
+        { source: '/glossary/:slug*', destination: '/guides', permanent: true },
+        // Renamed guide.
+        ...['', '/zh'].flatMap((prefix) =>
+          ['', '.md'].map((ext) => ({
+            source: `${prefix}/guides/best-open-source-llm-observability-tools${ext}`,
+            destination: `${prefix}/guides/best-self-hosted-llm-observability-tools${ext}`,
+            permanent: true,
+          }))
+        ),
       ]
     },
     async rewrites() {
@@ -183,9 +129,11 @@ module.exports = () => {
           source: '/.well-known/oauth-protected-resource',
           destination: '/oauth/protected-resource',
         },
+        { source: '/.well-known/api-catalog', destination: '/oauth/api-catalog' },
         { source: '/index.md', destination: '/markdown' },
+        { source: '/features.md', destination: '/markdown/features' },
+        { source: '/features/:slug.md', destination: '/markdown/features/:slug' },
         { source: '/pricing.md', destination: '/markdown/pricing' },
-        { source: '/enterprise.md', destination: '/markdown/enterprise' },
         { source: '/about-us.md', destination: '/markdown/about-us' },
         { source: '/about.md', destination: '/markdown/about-us' },
         { source: '/contact.md', destination: '/markdown/contact' },
@@ -193,12 +141,6 @@ module.exports = () => {
         { source: '/sandbox.md', destination: '/markdown/sandbox' },
         { source: '/compare.md', destination: '/markdown/compare' },
         { source: '/compare/:slug.md', destination: '/markdown/compare/:slug' },
-        {
-          source: '/agent-harness-engineering.md',
-          destination: '/markdown/agent-harness-engineering',
-        },
-        { source: '/glossary.md', destination: '/markdown/glossary' },
-        { source: '/glossary/:slug.md', destination: '/markdown/glossary/:slug' },
         { source: '/guides.md', destination: '/markdown/guides' },
         { source: '/guides/:slug.md', destination: '/markdown/guides/:slug' },
         { source: '/videos.md', destination: '/markdown/videos' },
@@ -212,17 +154,7 @@ module.exports = () => {
           source: '/(.*)',
           headers: securityHeaders,
         },
-        // Immutable cache for hashed Next.js static chunks. Production only: dev
-        // chunk names carry no hash (e.g. app/(wrapped)/page.js), so caching them
-        // for a year makes the browser run stale code after any edit.
-        ...(process.env.NODE_ENV === 'production'
-          ? [
-              {
-                source: '/_next/static/(.*)',
-                headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
-              },
-            ]
-          : []),
+        // Hashed chunks under /_next/static: Next.js sets immutable caching itself.
         {
           // Long-lived cache for public static assets (images, fonts, favicons)
           source: '/static/(.*)',
@@ -233,11 +165,6 @@ module.exports = () => {
       ]
     },
     webpack: (config, options) => {
-      config.plugins.push(new DuplicatePackageCheckerPlugin())
-      if (!options.dev && options.nextRuntime === 'edge') {
-        config.plugins.push(new AsciiOnlyEdgeOutputPlugin())
-      }
-
       // Disabling source maps in development breaks HMR and causes
       // "Cannot read properties of undefined (reading 'call')" chunk errors.
       if (!options.dev) {

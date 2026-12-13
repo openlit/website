@@ -7,12 +7,6 @@ import { fromHtmlIsomorphic } from 'hast-util-from-html-isomorphic'
 // Remark packages
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
-import {
-  remarkExtractFrontmatter,
-  remarkCodeTitles,
-  remarkImgToJsx,
-  extractTocHeadings,
-} from 'pliny/mdx-plugins/index.js'
 // Rehype packages
 import rehypeSlug from 'rehype-slug'
 import rehypeAutolinkHeadings from 'rehype-autolink-headings'
@@ -21,7 +15,6 @@ import rehypeCitation from 'rehype-citation'
 import rehypePrismPlus from 'rehype-prism-plus'
 import rehypePresetMinify from 'rehype-preset-minify'
 import siteMetadata from './data/siteMetadata'
-import { allCoreContent, sortPosts } from 'pliny/utils/contentlayer.js'
 
 const root = process.cwd()
 const isProduction = process.env.NODE_ENV === 'production'
@@ -53,7 +46,6 @@ const computedFields: ComputedFields = {
     type: 'string',
     resolve: (doc) => doc._raw.sourceFilePath,
   },
-  toc: { type: 'string', resolve: (doc) => extractTocHeadings(doc.body.raw) },
 }
 
 /**
@@ -76,25 +68,15 @@ function createTagCount(allBlogs) {
   writeFileSync('./app/tag-data.json', JSON.stringify(tagCount))
 }
 
-// function createSearchIndex(allBlogs) {
-//   if (
-//     siteMetadata?.search?.provider === 'kbar' &&
-//     siteMetadata.search.kbarConfig.searchDocumentsPath
-//   ) {
-//     writeFileSync(
-//       `public/${siteMetadata.search.kbarConfig.searchDocumentsPath}`,
-//       JSON.stringify(allCoreContent(sortPosts(allBlogs)))
-//     )
-//     console.log('Local search index generated...')
-//   }
-// }
-
 export const Blog = defineDocumentType(() => ({
   name: 'Blog',
   filePathPattern: 'blogs/**/*.mdx',
   contentType: 'mdx',
   fields: {
     title: { type: 'string', required: true },
+    // The search-result title, at most 50 characters (" | OpenLIT" follows).
+    // The full title stays the page's H1 and the article headline.
+    seoTitle: { type: 'string' },
     date: { type: 'date', required: true },
     tags: { type: 'list', of: { type: 'string' }, default: [] },
     lastmod: { type: 'date' },
@@ -168,13 +150,7 @@ export default makeSource({
   documentTypes: [Blog, Authors],
   mdx: {
     cwd: process.cwd(),
-    remarkPlugins: [
-      remarkExtractFrontmatter,
-      remarkGfm,
-      remarkCodeTitles,
-      remarkMath,
-      remarkImgToJsx,
-    ],
+    remarkPlugins: [remarkGfm, remarkMath],
     rehypePlugins: [
       rehypeSlug,
       [
@@ -196,6 +172,5 @@ export default makeSource({
   onSuccess: async (importData) => {
     const { allBlogs } = await importData()
     createTagCount(allBlogs)
-    // createSearchIndex(allBlogs)
   },
 })

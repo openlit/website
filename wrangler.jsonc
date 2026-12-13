@@ -1,0 +1,37 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // The site runs as a Worker built by OpenNext (yarn deploy).
+  "main": ".open-next/worker.js",
+  "name": "website",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      // Must match the Worker's name: OpenNext calls itself for revalidation.
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "website"
+    }
+  ],
+  "r2_buckets": [
+    {
+      // Create once: wrangler r2 bucket create website-opennext-cache
+      "binding": "NEXT_INC_CACHE_R2_BUCKET",
+      "bucket_name": "website-opennext-cache"
+    }
+  ],
+  "images": {
+    "binding": "IMAGES"
+  },
+  "send_email": [
+    {
+      // Waitlist sign-ups (app/api/waitlist/route.ts). Needs Email Routing on
+      // openlit.io with contact@openlit.io as a verified destination.
+      "name": "WAITLIST_EMAIL",
+      "destination_address": "contact@openlit.io"
+    }
+  ]
+}

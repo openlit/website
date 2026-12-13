@@ -1,348 +1,1129 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
 
-.task-list-item::before {
-  @apply hidden;
-}
+@config '../tailwind.config.js';
 
-.task-list-item {
-  @apply list-none;
-}
-
-.footnotes {
-  @apply pt-1;
-}
-
-.data-footnote-backref {
-  @apply no-underline;
-}
-
-.csl-entry {
-  @apply my-5;
-}
-
-/* https://stackoverflow.com/questions/61083813/how-to-avoid-internal-autofill-selected-style-to-be-applied */
-input:-webkit-autofill,
-input:-webkit-autofill:focus {
-  transition:
-    background-color 600000s 0s,
-    color 600000s 0s;
-}
-
-.katex-display {
-  overflow: auto hidden;
-}
-
-.content-header-link {
-  opacity: 0;
-  margin-left: -24px;
-  padding-right: 4px;
-}
-
-.content-header:hover .content-header-link,
-.content-header-link:hover {
-  opacity: 1;
-}
-
-.linkicon {
-  display: inline-block;
-  vertical-align: middle;
-}
-
-/* ─── Trusted-by marquee ─────────────────────────────────────────────────── */
-@keyframes marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-.animate-marquee {
-  animation: marquee 60s linear infinite;
-}
-
-.marquee-track:hover .animate-marquee {
-  animation-play-state: paused;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-marquee {
-    animation: none;
-  }
-}
-
-/* ─── High Contrast Mode fallback for gradient text ────────────────────── */
-@media (forced-colors: active) {
-  .bg-clip-text {
-    -webkit-text-fill-color: ButtonText;
-    color: ButtonText;
-  }
+/* Tailwind's stone and gray are warm or blue-tinted; the site uses
+   openlit-platform's pure neutrals, so both scales point at those. */
+@theme {
+  --color-stone-50: oklch(0.985 0 0);
+  --color-stone-100: oklch(0.97 0 0);
+  --color-stone-200: oklch(0.922 0 0);
+  --color-stone-300: oklch(0.87 0 0);
+  --color-stone-400: oklch(0.708 0 0);
+  --color-stone-500: oklch(0.556 0 0);
+  --color-stone-600: oklch(0.439 0 0);
+  --color-stone-700: oklch(0.371 0 0);
+  --color-stone-800: oklch(0.269 0 0);
+  --color-stone-900: oklch(0.205 0 0);
+  --color-stone-950: oklch(0.145 0 0);
+  --color-gray-50: oklch(0.985 0 0);
+  --color-gray-100: oklch(0.97 0 0);
+  --color-gray-200: oklch(0.922 0 0);
+  --color-gray-300: oklch(0.87 0 0);
+  --color-gray-400: oklch(0.708 0 0);
+  --color-gray-500: oklch(0.556 0 0);
+  --color-gray-600: oklch(0.439 0 0);
+  --color-gray-700: oklch(0.371 0 0);
+  --color-gray-800: oklch(0.269 0 0);
+  --color-gray-900: oklch(0.205 0 0);
+  --color-gray-950: oklch(0.145 0 0);
 }
 
 /*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
+
+@utility nav-selected {
+  /* Selected: fine diagonal hatching inside corner brackets in OpenLIT's
+     orange. Buttons show the brackets on hover, never the hatching. */
+  --mark: var(--shell-brand);
+  --hatch: color-mix(in oklch, var(--shell-foreground) 9%, transparent);
+  --arm: 6px;
+  position: relative;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--hatch) 0 1px,
+    transparent 1px 5px
+  );
+  background-color: var(--fill, transparent);
+  :is(&, .cta, .cta-quiet)::after {
+    content: '';
+    position: absolute;
+    inset: 2px;
+    border: 1px solid var(--mark);
+    border-radius: 3px;
+    pointer-events: none;
+    mask:
+      linear-gradient(#000 0 0) top left / var(--arm) var(--arm) no-repeat,
+      linear-gradient(#000 0 0) top right / var(--arm) var(--arm) no-repeat,
+      linear-gradient(#000 0 0) bottom left / var(--arm) var(--arm) no-repeat,
+      linear-gradient(#000 0 0) bottom right / var(--arm) var(--arm) no-repeat;
+  }
+}
+
+/* A touch target of at least 44 by 44px on touch screens, without
+   changing what is drawn: an invisible box centred on the control. The
+   control needs position: relative (Button has it). Not on .cta-line, whose
+   ::before draws its moving outline. */
+@utility hit {
+  @media (pointer: coarse) {
+    &:not(.cta-line)::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+      transform: translate(-50%, -50%);
+    }
+  }
+}
+
+@utility cta {
+  --arm: 6px;
+  position: relative;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--hatch) 0 1px,
+    transparent 1px 5px
+  );
+  background-color: var(--fill, transparent);
+  :is(.nav-selected, &, .cta-quiet)::after {
+    content: '';
+    position: absolute;
+    inset: 2px;
+    border: 1px solid var(--mark);
+    border-radius: 3px;
+    pointer-events: none;
+    mask:
+      linear-gradient(#000 0 0) top left / var(--arm) var(--arm) no-repeat,
+      linear-gradient(#000 0 0) top right / var(--arm) var(--arm) no-repeat,
+      linear-gradient(#000 0 0) bottom left / var(--arm) var(--arm) no-repeat,
+      linear-gradient(#000 0 0) bottom right / var(--arm) var(--arm) no-repeat;
+  }
+  --mark: transparent;
+  --hatch: transparent;
+  --fill: var(--shell-primary);
+  color: var(--shell-primary-foreground);
+  /* On the white fill the corners are drawn in black. */
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      --mark: var(--shell-primary-foreground);
+    }
+  }
+}
+
+@utility cta-quiet {
+  --arm: 6px;
+  position: relative;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--hatch) 0 1px,
+    transparent 1px 5px
+  );
+  background-color: var(--fill, transparent);
+  :is(.nav-selected, .cta, &)::after {
+    content: '';
+    position: absolute;
+    inset: 2px;
+    border: 1px solid var(--mark);
+    border-radius: 3px;
+    pointer-events: none;
+    mask:
+      linear-gradient(#000 0 0) top left / var(--arm) var(--arm) no-repeat,
+      linear-gradient(#000 0 0) top right / var(--arm) var(--arm) no-repeat,
+      linear-gradient(#000 0 0) bottom left / var(--arm) var(--arm) no-repeat,
+      linear-gradient(#000 0 0) bottom right / var(--arm) var(--arm) no-repeat;
+  }
+  --mark: transparent;
+  --hatch: transparent;
+  --fill: transparent;
+  color: var(--shell-foreground);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      --mark: color-mix(in oklch, var(--shell-foreground) 55%, transparent);
+    }
+  }
+}
+
+@layer utilities {
+  .task-list-item::before {
+    @apply hidden;
+  }
+
+  .task-list-item {
+    @apply list-none;
+  }
+
+  .footnotes {
+    @apply pt-1;
+  }
+
+  .data-footnote-backref {
+    @apply no-underline;
+  }
+
+  .csl-entry {
+    @apply my-5;
+  }
+
+  /* https://stackoverflow.com/questions/61083813/how-to-avoid-internal-autofill-selected-style-to-be-applied */
+  input:-webkit-autofill,
+  input:-webkit-autofill:focus {
+    transition:
+      background-color 600000s 0s,
+      color 600000s 0s;
+  }
+
+  .katex-display {
+    overflow: auto hidden;
+  }
+
+  .content-header-link {
+    opacity: 0;
+    margin-left: -24px;
+    padding-right: 4px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .content-header:hover .content-header-link,
+    .content-header-link:hover {
+      opacity: 1;
+    }
+  }
+
+  .linkicon {
+    display: inline-block;
+    vertical-align: middle;
+  }
+
+  /* ─── Trusted-by marquee ─────────────────────────────────────────────────── */
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  .animate-marquee {
+    animation: marquee 60s linear infinite;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .marquee-track:hover .animate-marquee {
+      animation-play-state: paused;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-marquee {
+      animation: none;
+    }
+  }
+
+  /*
  * Motion. Everything here animates only transform and opacity, so it runs on
  * the compositor and causes no layout shift. All of it is off for visitors who
  * ask for reduced motion: they see the finished, static state.
  */
-@keyframes trace-bar {
-  0% {
-    transform: scaleX(0);
-    opacity: 1;
+  @keyframes reveal-up {
+    from {
+      opacity: 0;
+      transform: translateY(1.5rem);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
-  16%,
-  78% {
-    transform: scaleX(1);
-    opacity: 1;
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Fades sections in as they scroll into view. Browsers without scroll-driven
+     animations skip this and show the section as normal. */
+    @supports (animation-timeline: view()) {
+      .reveal-on-scroll {
+        animation: reveal-up linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 35%;
+      }
+    }
   }
-  90%,
-  100% {
-    transform: scaleX(1);
-    opacity: 0;
+
+  /* Motion tokens (see .claude/skills/animate): strong ease-out for UI. */
+  :root {
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  /* ─── App shell: OpenLIT platform tokens ──────────────────────────────────
+   The sidebar and top bar mirror openlit-platform's AppShell
+   (packages/ui/src/components/app-shell.tsx and styles/globals.css). */
+  :root {
+    --shell-background: oklch(1 0 0);
+    --shell-foreground: oklch(0.145 0 0);
+    --shell-primary: oklch(0.205 0 0);
+    --shell-primary-foreground: oklch(0.985 0 0);
+    --shell-brand: oklch(0.646 0.222 41.116);
+    --shell-muted: oklch(0.97 0 0);
+    --shell-muted-foreground: oklch(0.556 0 0);
+    --shell-border: oklch(0.922 0 0);
+    --shell-ring: oklch(0.708 0 0);
+    --shell-sidebar-accent: oklch(0.97 0 0);
+    --shell-scrim: oklch(0 0 0 / 0.3);
+  }
+  .dark {
+    --shell-background: oklch(0.145 0 0);
+    --shell-foreground: oklch(0.985 0 0);
+    --shell-primary: oklch(0.922 0 0);
+    --shell-primary-foreground: oklch(0.205 0 0);
+    --shell-brand: oklch(0.75 0.183 55.934);
+    --shell-muted: oklch(0.269 0 0);
+    --shell-muted-foreground: oklch(0.708 0 0);
+    --shell-border: oklch(1 0 0 / 10%);
+    --shell-ring: oklch(0.556 0 0);
+    --shell-sidebar-accent: oklch(0.269 0 0);
+    --shell-scrim: oklch(0 0 0 / 0.55);
   }
 }
 
-@keyframes harness-flow {
-  from {
-    transform: translateX(-100%);
+@layer base {
+  /* Phones (see .claude/skills/mobile-native): no grey flash on tap, no
+     300ms wait for a double-tap, no font inflation in landscape, and
+     controls whose labels a long press doesn't select. Body text stays
+     selectable. */
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
   }
-  to {
-    transform: translateX(400%);
+  /* viewport-fit=cover paints under a landscape notch; keep content out of it. */
+  body {
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+  button,
+  a,
+  [role='button'],
+  [role='tab'],
+  summary {
+    touch-action: manipulation;
+  }
+  button,
+  [role='button'],
+  [role='tab'],
+  summary {
+    user-select: none;
+    -webkit-user-select: none;
   }
 }
 
-@keyframes reveal-up {
+/* The pixel font's stand-in while Press Start 2P loads (components/home/pixel-font.ts).
+   Press Start 2P is monospaced, every glyph 1em wide with a 1em ascent; a local
+   monospace scaled to the same advance takes the same room, so nothing set in
+   the pixel font rewraps or resizes when the real font swaps in. Arial (next/font's
+   default stand-in) is proportional, and uppercase lines ran wider and wrapped. */
+@font-face {
+  font-family: 'Pixel Fallback Courier';
+  src: local('Courier New'), local('CourierNewPSMT');
+  size-adjust: 166.64%;
+  ascent-override: 60.01%;
+  descent-override: 0%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Pixel Fallback Mono';
+  src: local('Menlo'), local('Menlo-Regular'), local('DejaVu Sans Mono'), local('Droid Sans Mono'),
+    local('Liberation Mono');
+  size-adjust: 166.1%;
+  ascent-override: 60.2%;
+  descent-override: 0%;
+  line-gap-override: 0%;
+}
+
+@property --cta-line-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* Site styles sit in the components layer, so utilities (lg:hidden, mt-6…) still win over them. */
+@layer components {
+
+/* ─── Feature pages ───────────────────────────────────────────────────────
+   Night and bone with five gem colours; each step's preview sits on a
+   pixel grid in its colour. */
+:root {
+  /* The page's colours are openlit-platform's: pure white in light, its
+     near-black in dark, neutral greys between, no tint. */
+  --fp-bg: oklch(1 0 0);
+  --fp-surface: oklch(0.985 0 0);
+  --fp-raised: oklch(0.97 0 0);
+  --fp-ink: oklch(0.145 0 0);
+  --fp-ink2: oklch(0.371 0 0);
+  --fp-ink3: oklch(0.556 0 0);
+  --fp-line: oklch(0.922 0 0);
+  --fp-line2: oklch(0.87 0 0);
+  --fp-window: oklch(0.145 0 0);
+  --fp-window-2: oklch(0.205 0 0);
+  --fp-window-line: oklch(1 0 0 / 10%);
+  --fp-window-ink: oklch(0.985 0 0);
+  --fp-window-ink2: oklch(0.708 0 0);
+  --fp-window-ink3: oklch(0.556 0 0);
+}
+.dark {
+  --fp-bg: oklch(0.145 0 0);
+  --fp-surface: oklch(0.205 0 0);
+  --fp-raised: oklch(0.269 0 0);
+  --fp-ink: oklch(0.985 0 0);
+  --fp-ink2: oklch(0.708 0 0);
+  --fp-ink3: oklch(0.556 0 0);
+  --fp-line: oklch(1 0 0 / 10%);
+  --fp-line2: oklch(1 0 0 / 15%);
+}
+@keyframes fp-rise {
   from {
     opacity: 0;
-    transform: translateY(1.5rem);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
     transform: none;
   }
 }
-
-.trace-bar {
-  transform-origin: left center;
+.fp-rise {
+  animation: fp-rise 0.45s var(--ease-out) both;
+}
+/* The headline only slides: it's visible from the first paint, so it counts
+   as the page's first big paint instead of waiting on a fade. */
+.cv-h1.fp-rise { animation-name: fp-slide; }
+@keyframes fp-slide { from { transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) {
+  .fp-rise {
+    animation: none;
+  }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .trace-bar {
-    animation: trace-bar 7s cubic-bezier(0.22, 1, 0.36, 1) infinite both;
-    animation-delay: var(--trace-delay, 0s);
-  }
+/* ─── Caveman type and spacing scale ──────────────────────────────────────
+   Measured from caveman.so: sizes are fluid with the page's width. Here they
+   follow the content column (a size container), so the sidebar doesn't skew
+   them. Colours: night/bone, as theirs. */
+.cv {
+  container-type: inline-size;
+}
+.cv-h1 {
+  font-size: clamp(2.5rem, 5.2cqi, 5rem);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  font-weight: 500;
+}
+.cv-h2 {
+  font-size: clamp(2rem, 4.12cqi, 3.75rem);
+  line-height: 1.05;
+  letter-spacing: -0.028em;
+  font-weight: 500;
+}
+.cv-lead {
+  font-size: clamp(1.0625rem, 1.683cqi, 1.5rem);
+  line-height: 1.45;
+}
+.cv-px {
+  padding-inline: clamp(1rem, 3cqi, 3rem);
+}
 
-  .harness-flow {
-    animation: harness-flow 4.5s linear infinite;
-  }
+/* Home hero river (components/home/river-scene.tsx). Logs drift downstream,
+   ripples slide, riders bob in two pixel steps. Reduced motion: logs rest at
+   their own --x and nothing moves. */
+.rv-log {
+  transform: translateX(var(--x, 0px));
+  animation: rv-drift linear infinite;
+}
+@keyframes rv-drift {
+  from { transform: translateX(-320px); }
+  to { transform: translateX(1640px); }
+}
+.rv-bob { animation: rv-bob 2.4s steps(2, jump-none) infinite; }
+@keyframes rv-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(3px); }
+}
+.rv-ripple { animation: rv-ripple linear infinite; }
+@keyframes rv-ripple { to { stroke-dashoffset: -240; } }
+@media (prefers-reduced-motion: reduce) {
+  .rv-log, .rv-bob, .rv-ripple { animation: none; }
+}
 
-  /* Fades sections in as they scroll into view. Browsers without scroll-driven
-     animations skip this and show the section as normal. */
-  @supports (animation-timeline: view()) {
-    .reveal-on-scroll {
-      animation: reveal-up linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 35%;
-    }
+/* River toy: a sent call floats off from where it landed; critters hop; bubbles pop. */
+.rv-sent {
+  transform: translateX(var(--x, 0px));
+  animation: rv-sent linear forwards;
+}
+@keyframes rv-sent {
+  from { transform: translateX(var(--from)); }
+  to { transform: translateX(1640px); }
+}
+.rv-hop { animation: rv-hop 0.45s steps(4, jump-none); }
+@keyframes rv-hop {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-22px); }
+}
+.rv-pop { animation: rv-pop 0.18s var(--ease-out, ease-out); transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes rv-pop { from { transform: scale(0.6); opacity: 0; } }
+.rv-splash { animation: rv-splash 0.5s steps(3, jump-none) forwards; }
+@keyframes rv-splash {
+  from { transform: translateY(8px); opacity: 1; }
+  to { transform: translateY(-6px); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rv-sent, .rv-hop, .rv-pop, .rv-splash { animation: none; }
+  .rv-splash { opacity: 0; }
+}
+
+/* The hero scene by day and by night (river-scene.tsx). Night is the
+   original palette; day is a white page with blue water and green hills.
+   Parts drawn for one only (sun or moon, kites or stars) carry rv-day or
+   rv-night. */
+:root {
+  --rv-far: #c9d6e2;
+  --rv-far-top: #e2eaf2;
+  --rv-near: #8fb86a;
+  --rv-water: #6fb5dc;
+  --rv-edge: #2f7fb4;
+  --rv-shine: #ffffff;
+  --rv-splash: #ffffff;
+  --rv-soil: #8f6b43;
+  --rv-soil-2: #6f5232;
+  --rv-shadow: oklch(0.87 0 0);
+}
+.dark {
+  --rv-far: #121722;
+  --rv-far-top: #222a3a;
+  --rv-near: #11180f;
+  --rv-water: #0b1822;
+  --rv-edge: #2a5068;
+  --rv-shine: #efe6cf;
+  --rv-splash: #8fb8cf;
+  --rv-soil: #17130f;
+  --rv-soil-2: #241c14;
+  --rv-shadow: #3a3e4a;
+}
+.dark .rv-day,
+html:not(.dark) .rv-night {
+  display: none;
+}
+.rv-daywash {
+  background: linear-gradient(to bottom, oklch(0.95 0.03 230), oklch(1 0 0 / 0) 70%);
+}
+.rv-kite {
+  transform-origin: 50% 0;
+  animation: rv-kite 3.2s steps(6, jump-none) infinite alternate;
+}
+@keyframes rv-kite {
+  from { transform: translate(0, 0) rotate(-6deg); }
+  to { transform: translate(10px, -8px) rotate(6deg); }
+}
+.rv-cloud {
+  animation: rv-cloud 60s ease-in-out infinite alternate;
+}
+@keyframes rv-cloud {
+  from { transform: translateX(-40px); }
+  to { transform: translateX(40px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rv-kite, .rv-cloud { animation: none; }
+}
+
+/* Hero sky: a few stars glow and twinkle in pixel steps, with a plus-shaped sparkle. */
+.rv-glow {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: #f6f2ea;
+  box-shadow: 0 0 4px 1px rgba(246, 242, 234, 0.25);
+  animation: rv-twinkle 3.6s steps(4, jump-none) infinite;
+}
+.rv-glow-big::before,
+.rv-glow-big::after {
+  content: '';
+  position: absolute;
+  background: rgba(246, 242, 234, 0.3);
+}
+.rv-glow-big::before { left: -5px; top: 1px; width: 13px; height: 1px; }
+.rv-glow-big::after { left: 1px; top: -5px; width: 1px; height: 13px; }
+@keyframes rv-twinkle {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 0.7; }
+}
+/* Feature hero scenes (components/features/scenes): the controls under the picture. */
+/* Scene controls: plaques set into the scene's ground, not boxes under it. */
+.sc-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.25rem;
+  padding: 0.5rem 0.7rem 0.45rem;
+  border: 0;
+  border-bottom: 3px solid var(--sc-edge, #d9d4cb);
+  background: rgb(11 9 7 / 0.72);
+  color: #f6f2ea;
+  font-size: 9px;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  cursor: pointer;
+  flex: none;
+  white-space: nowrap;
+  scroll-snap-align: center;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 120ms var(--ease-out), background-color 150ms ease;
+}
+.sc-btn::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: var(--sc-edge, #d9d4cb);
+  flex: none;
+}
+.sc-btn:active { transform: translateY(2px); }
+.sc-btn[aria-pressed='true'] { background: var(--sc-edge, #d9d4cb); color: #120c08; }
+.sc-btn[aria-pressed='true']::before { background: #120c08; }
+.sc-btn:disabled { opacity: 0.4; cursor: default; }
+.sc-btn:focus-visible { outline: 2px solid #fa7904; outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+  .sc-btn:not(:disabled):not([aria-pressed='true']):hover { background: rgb(36 28 20 / 0.9); }
+}
+/* Scene bits that blink, rise or swing. */
+.sc-blink { animation: rv-blink 0.8s steps(1) infinite; }
+.sc-rise { animation: sc-rise 0.9s var(--ease-out) forwards; transform-box: fill-box; }
+@keyframes sc-rise { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-40px); opacity: 0; } }
+.sc-grow { transform-box: fill-box; transform-origin: 50% 100%; transition: transform 500ms var(--ease-out); }
+.sc-ease { transition: transform 600ms cubic-bezier(0.77, 0, 0.175, 1); transform-box: view-box; }
+.sc-fade { transition: opacity 300ms var(--ease-out); }
+@media (prefers-reduced-motion: reduce) {
+  .sc-fade { transition: none; }
+}
+.sc-beam { transform-box: fill-box; transform-origin: 0% 50%; animation: sc-beam 1.6s steps(6, jump-none) infinite; }
+@keyframes sc-beam { 0%, 100% { opacity: 0.15; } 50% { opacity: 0.85; } }
+@media (prefers-reduced-motion: reduce) {
+  .sc-blink, .sc-rise, .sc-beam { animation: none; }
+  .sc-rise { opacity: 0; }
+  .sc-grow, .sc-ease { transition: none; }
+}
+/* Dialogue boxes: the "next" mark blinks like an old RPG's. */
+.rv-next { animation: rv-blink 0.8s steps(1) infinite; }
+@keyframes rv-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .rv-glow, .rv-next { animation: none; }
+}
+
+/* The river off-screen or in a hidden tab: its motion holds still. */
+.rv-paused *,
+.rv-paused *::before,
+.rv-paused *::after {
+  animation-play-state: paused !important;
+}
+
+/* The Cloud button's ring: the platform's chat-box line, a soft brand gradient
+   cut to 1px that slowly goes round. */
+.cta-line::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--cta-line-angle),
+    var(--shell-brand),
+    oklch(0.78 0.13 70) 90deg,
+    color-mix(in oklch, var(--shell-brand) 15%, var(--shell-border)) 180deg,
+    oklch(0.66 0.16 20) 270deg,
+    var(--shell-brand) 360deg
+  );
+  opacity: 0.8;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: cta-line 6s linear infinite;
+  pointer-events: none;
+}
+@keyframes cta-line {
+  to { --cta-line-angle: 360deg; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cta-line::before { animation: none; }
+}
+
+/* "Trusted by teams at": a scoreboard. Pixel frame with notched corners and a
+   hard shadow, a faint dot-matrix ground, the logos in one light tone. */
+/* The board follows the theme: black in dark, white in light, where the
+   light mono logos are inverted to read dark. */
+:root {
+  --tb-bg: oklch(1 0 0);
+  --tb-dot: oklch(0 0 0 / 0.07);
+  --tb-edge: oklch(0.87 0 0);
+  --tb-shadow: oklch(0.922 0 0);
+}
+.dark {
+  --tb-bg: #0b0b10;
+  --tb-dot: rgba(246, 242, 234, 0.06);
+  --tb-edge: #2b2e38;
+  --tb-shadow: #000;
+}
+html:not(.dark) .tb-logo {
+  filter: invert(1);
+}
+.tb-board {
+  position: relative;
+  padding: clamp(0.75rem, 1.5cqi, 1.25rem) 0;
+  background-color: var(--tb-bg);
+  background-image: radial-gradient(var(--tb-dot) 1px, transparent 1.5px);
+  background-size: 8px 8px;
+  border: 3px solid var(--tb-edge);
+  box-shadow: 6px 6px 0 var(--tb-shadow);
+  clip-path: polygon(
+    6px 0, calc(100% - 6px) 0, calc(100% - 6px) 3px, calc(100% - 3px) 3px, calc(100% - 3px) 6px, 100% 6px,
+    100% calc(100% + 6px), calc(100% + 6px) calc(100% + 6px), calc(100% + 6px) 100%, 6px 100%,
+    6px calc(100% - 3px), 3px calc(100% - 3px), 3px calc(100% - 6px), 0 calc(100% - 6px),
+    0 6px, 3px 6px, 3px 3px, 6px 3px
+  );
+}
+.tb-row {
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+.tb-rule {
+  height: 3px;
+  margin: 0.25rem 0;
+  background: repeating-linear-gradient(90deg, var(--tb-edge) 0 6px, transparent 6px 12px);
+}
+.tb-logo {
+  opacity: 0.62;
+  transition: opacity 150ms;
+}
+@media (hover: hover) and (pointer: fine) {
+  .tb-logo:hover {
+    opacity: 1;
   }
 }
+
+/* Pixel-font text: a hard one-step shadow, like old game titles. */
+.pixel-shadow {
+  text-shadow: 0.08em 0.08em 0 var(--rv-shadow);
+}
+
+/* Home, below the trusted-by board: Cloudflare-style framed blocks. A rule
+   across the column opens each block, with a plus where it meets each rail. */
+/* UI library (components/ui/section.tsx): a block of the framed column.
+   A rule on top; where it meets the rails, corner brackets as the product
+   draws them around a framed section: two 10px arms, brighter than the
+   lines they sit on. */
+.ui-block {
+  --ui-mark: color-mix(in oklch, var(--fp-ink) 45%, transparent);
+  --ui-arm: 10px;
+  position: relative;
+  border-top: 1px solid var(--fp-line);
+}
+.ui-block::before,
+.ui-block::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  z-index: 1;
+  width: var(--ui-arm);
+  height: var(--ui-arm);
+  border-top: 1px solid var(--ui-mark);
+  pointer-events: none;
+}
+.ui-block::before { left: -1px; border-left: 1px solid var(--ui-mark); }
+.ui-block::after { right: -1px; border-right: 1px solid var(--ui-mark); }
+.ui-block-closed { border-bottom: 1px solid var(--fp-line); }
+.ui-block-foot {
+  position: absolute;
+  bottom: -1px;
+  z-index: 1;
+  width: var(--ui-arm);
+  height: var(--ui-arm);
+  border-bottom: 1px solid var(--ui-mark);
+  border-color: var(--ui-mark);
+  pointer-events: none;
+}
+
+
+/* The line-art monitor (roi-monitor.tsx): a cream outline, green detail and
+   wires in from the data sources. Its channels are below (.ar-*). */
+/* Accents that sit on the page: lime and coral as they were on black, a
+   darker green and orange in light so small text still reads on white.
+   .px-art sets the dither drawings' ink (components/ui/dither.tsx). */
+:root { --px-orange: #c25400; --px-deepen: 45%; --px-good: #3d7a0f; --px-bad: #c2410c; --px-blue: #3b5bdb; --px-teal: #0b7f62; --px-ink: oklch(0.371 0 0); --lm-logo: brightness(0); }
+.dark { --px-orange: #fa7904; --px-deepen: 0%; --px-good: #c6f24e; --px-bad: #ff8a4c; --px-blue: #7d9bff; --px-teal: #1fcf9f; --px-ink: #d9d4cb; --lm-logo: brightness(0) invert(0.92); }
+.px-art { color: var(--px-ink); }
+
+/* The monitor in light mode: a white case and screen drawn in black lines,
+   grey detail. Dark keeps the cream case and green phosphor. */
+.lm {
+  --lm-line: oklch(0.145 0 0);
+  --lm-wire: oklch(0.371 0 0);
+  --lm-case: oklch(1 0 0);
+  --lm-glow: transparent;
+  --lm-screen: oklch(0.985 0 0);
+  --lm-screen-2: oklch(0.97 0 0);
+  --lm-screen-shade: inset 0 0 0 1px oklch(0.922 0 0);
+  --lm-scan: oklch(0 0 0 / 0.03);
+  --lm-box-line: oklch(0.87 0 0);
+  --lm-track: oklch(0.922 0 0);
+  --lm-muted: oklch(0.708 0 0);
+  --lm-hover: oklch(0.97 0 0);
+  container-type: inline-size;
+}
+.dark .lm {
+  --lm-line: #f1ecd2;
+  --lm-wire: #8fd19e;
+  --lm-case: #000;
+  --lm-glow: rgba(241, 236, 210, 0.06);
+  --lm-screen: #121416;
+  --lm-screen-2: #060708;
+  --lm-screen-shade: inset 0 0 28px rgba(0, 0, 0, 0.9);
+  --lm-scan: rgba(0, 0, 0, 0.28);
+  --lm-box-line: rgba(143, 209, 158, 0.3);
+  --lm-track: #1c1f22;
+  --lm-muted: #5b5650;
+  --lm-hover: rgba(143, 209, 158, 0.12);
+}
+.lm-row { display: flex; align-items: center; justify-content: center; }
+.lm-body { flex: 1 1 auto; min-width: 0; max-width: 46rem; }
+.lm-case {
+  display: flex;
+  gap: clamp(0.5rem, 1.6cqi, 1rem);
+  padding: clamp(0.6rem, 2cqi, 1.25rem);
+  border: 2px solid var(--lm-line);
+  border-radius: 14px;
+  background: var(--lm-case);
+  box-shadow: 0 0 0 1px var(--lm-glow), 0 0 24px var(--lm-glow);
+}
+.lm-frame {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: clamp(0.35rem, 1.2cqi, 0.7rem);
+  border: 1.5px solid var(--lm-wire);
+  border-radius: 6px;
+}
+.lm-screen {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(0.6rem, 2cqi, 1.1rem);
+  border-radius: clamp(14px, 4cqi, 30px) / clamp(10px, 3cqi, 22px);
+  background: radial-gradient(120% 110% at 50% 45%, var(--lm-screen) 0%, var(--lm-screen-2) 100%);
+  box-shadow: var(--lm-screen-shade);
+  color: var(--fp-ink);
+}
+.lm-screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, var(--lm-scan) 0 1px, transparent 1px 3px);
+}
+.lm-bar { margin-bottom: 0.75rem; color: var(--lm-wire); }
+.lm-led { width: 6px; height: 6px; background: var(--px-good); animation: rv-blink 1.2s steps(1) infinite; }
+.lm-switch { animation: lm-on 0.35s steps(4, end); }
+@keyframes lm-on {
+  0% { opacity: 0; transform: scaleY(0.02); }
+  50% { opacity: 1; transform: scaleY(0.02); }
+  100% { transform: scaleY(1); }
+}
+.lm-box { padding: clamp(0.4rem, 1.3cqi, 0.7rem); border: 1px solid var(--lm-box-line); }
+.lm-cursor {
+  display: inline-block;
+  width: 0.55em;
+  height: 1em;
+  margin-left: 0.3em;
+  vertical-align: -0.15em;
+  background: #fa7904;
+  animation: rv-blink 1s steps(1) infinite;
+}
+/* The side panel: channel buttons and a knob. */
+.lm-buttons { display: flex; flex-direction: column; gap: 0.5rem; width: clamp(3.25rem, 10cqi, 5.25rem); }
+.lm-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.2rem;
+  border: 1.5px solid var(--lm-wire);
+  border-radius: 4px;
+  font-size: clamp(5px, 1cqi, 7px);
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--lm-wire);
+  cursor: pointer;
+  transition:
+    background-color 0.12s,
+    color 0.12s,
+    transform 120ms var(--ease-out);
+}
+.lm-btn:active { transform: scale(0.96); }
+.lm-btn-n { font-size: 1.6em; }
+@media (hover: hover) and (pointer: fine) { .lm-btn:hover { background: var(--lm-hover); } }
+.lm-btn[aria-selected='true'] { background: #fa7904; border-color: #fa7904; color: #120c08; }
+.lm-btn:focus-visible { outline: 2px solid var(--lm-line); outline-offset: 2px; }
+.lm-knob {
+  width: 60%;
+  aspect-ratio: 1;
+  margin: auto auto 0.25rem;
+  border: 1.5px solid var(--lm-wire);
+  border-radius: 50%;
+  background: linear-gradient(var(--lm-wire), var(--lm-wire)) center 15% / 1.5px 35% no-repeat;
+}
+.lm-base {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 3%;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--lm-line);
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+}
+.lm-grille {
+  flex: 1;
+  height: 8px;
+  background: radial-gradient(circle, var(--lm-box-line) 1px, transparent 1.5px) 0 0 / 5px 4px;
+}
+.lm-brand { font-size: clamp(5px, 0.85cqi, 7px); letter-spacing: 0.2em; color: var(--lm-line); opacity: 0.38; white-space: nowrap; }
+.lm-feet { display: flex; justify-content: space-between; margin: 0 14%; }
+.lm-feet i { width: 12%; height: 12px; border: 1.5px solid var(--lm-wire); border-top: 0; border-radius: 0 0 4px 4px; }
+/* The wires in. */
+.lm-side { display: none; }
+.lm-top { display: none; }
+@media (min-width: 1024px) {
+  .lm-side { display: flex; flex-direction: column; gap: 2.5rem; flex: 0 0 9.5rem; }
+  .lm-top { display: flex; justify-content: center; gap: 9rem; height: 4.5rem; }
+}
+.lm-wire-h, .lm-wire-v { position: relative; display: flex; align-items: center; gap: 0.5rem; }
+.lm-wire-h { height: 1.5px; background: linear-gradient(90deg, var(--lm-wire) 50%, transparent 50%) 0 0 / 8px 1.5px; animation: lm-flow-r 0.6s linear infinite; }
+.lm-side-r .lm-wire-h { animation-name: lm-flow-l; justify-content: flex-start; }
+.lm-side-l .lm-wire-h { justify-content: flex-end; }
+@keyframes lm-flow-r { to { background-position: 8px 0; } }
+@keyframes lm-flow-l { to { background-position: -8px 0; } }
+.lm-wire-v {
+  flex-direction: column;
+  justify-content: flex-start;
+  width: 1.5px;
+  background: linear-gradient(var(--lm-wire) 50%, transparent 50%) 0 0 / 1.5px 8px;
+  animation: lm-flow-d 0.6s linear infinite;
+}
+@keyframes lm-flow-d { to { background-position: 0 8px; } }
+.lm-tag {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  padding: 0 0.45rem;
+  border: 1.5px solid var(--lm-wire);
+  border-radius: 6px;
+  background: var(--fp-bg);
+}
+.lm-logo { width: 18px; height: 18px; object-fit: contain; filter: var(--lm-logo); }
+.lm-logo-keep { width: 18px; height: 18px; object-fit: contain; border-radius: 3px; }
+.lm-logo-text { font: 600 11px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--fp-ink); }
+.lm-strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+.lm-strip .lm-tag { position: static; transform: none; }
+.lm-side-l .lm-tag { left: 0; transform: translateY(-50%); top: 50%; }
+.lm-side-r .lm-tag { right: 0; transform: translateY(-50%); top: 50%; }
+.lm-wire-v .lm-tag { top: 0; left: 50%; transform: translate(-50%, -50%); }
+.lm-diamond { width: 7px; height: 7px; background: var(--lm-wire); transform: rotate(45deg); flex: none; }
+.lm-side-l .lm-diamond { margin-right: 2px; }
+.lm-side-r .lm-diamond { margin-left: 2px; }
+.lm-wire-v .lm-diamond { position: absolute; bottom: 0; left: 50%; translate: -50% 0; }
+/* The Trace channel: one 8s loop; every moving piece shares keyframes,
+   and its animation-delay says when in the loop it acts. */
+.ar-wire { fill: none; stroke: var(--lm-muted); stroke-width: 2; stroke-dasharray: 4 4; }
+.ar-node { fill: var(--lm-case); stroke: var(--lm-wire); stroke-opacity: 0.5; stroke-width: 2; }
+.ar-agent { stroke: var(--px-good); stroke-opacity: 1; }
+.ar-label { fill: var(--fp-ink); font: 600 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.ar-sub { fill: var(--fp-ink3); font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.ar-meta { font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace; opacity: 0; animation: ar-show 8s steps(1) infinite; }
+.ar-packet { offset-rotate: 0deg; opacity: 0; animation: ar-hop 8s steps(10, end) infinite; }
+@keyframes ar-hop {
+  0% { offset-distance: 0%; opacity: 1; }
+  9% { offset-distance: 100%; opacity: 1; }
+  10%, 100% { offset-distance: 100%; opacity: 0; }
+}
+.ar-bar { transform-origin: left; transform: scaleX(0); animation: ar-grow 8s steps(6, end) infinite; }
+@keyframes ar-grow {
+  0% { transform: scaleX(0); }
+  12%, 82% { transform: scaleX(1); }
+  83%, 100% { transform: scaleX(0); }
+}
+@keyframes ar-show {
+  0%, 20% { opacity: 1; }
+  21%, 100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lm-led, .lm-cursor, .lm-switch, .lm-wire-h, .lm-wire-v { animation: none; }
+  .ar-packet { animation: none; display: none; }
+  .ar-meta { animation: none; opacity: 1; }
+  .ar-bar { animation: none; transform: none; }
+}
+/* Phones: the channel buttons sit under the screen, in a row. */
+@media (max-width: 639px) {
+  .lm-case { flex-direction: column; }
+  .lm-buttons { flex-direction: row; width: auto; }
+  .lm-btn { flex: 1; flex-direction: row; justify-content: center; font-size: 7px; padding: 0.55rem 0.3rem; }
+  .lm-btn-n { font-size: 1em; }
+  .lm-knob { display: none; }
+}
+
+/* Why OpenLIT (cf-why.tsx). */
+.why-phrase {
+  padding: 0.05em 0.45em;
+  border: 2px solid #fa7904;
+  background: rgba(250, 121, 4, 0.1);
+  box-shadow: 3px 3px 0 var(--tb-shadow);
+  color: var(--px-orange);
+  cursor: default;
+}
+.why-now { display: block; animation: why-roll 0.36s steps(4, end); }
+@keyframes why-roll {
+  from { transform: translateY(100%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.why-peek {
+  position: absolute;
+  left: -2px;
+  bottom: calc(100% + 6px);
+  padding: 0.05em 0.45em;
+  border: 2px solid var(--fp-line2);
+  background: var(--fp-surface);
+  color: var(--fp-ink3);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.15s steps(3), transform 0.15s steps(3);
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) { .why-phrase:hover .why-peek { opacity: 1; transform: none; } }
+/* The panels: old OS windows (striped title bar, scanlines), and alerts
+   pushing into the feed one at a time. */
+.why-stripes { background: repeating-linear-gradient(to bottom, var(--fp-ink3) 0 1px, transparent 1px 3px); opacity: 0.7; }
+.why-crt::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, var(--why-scan) 0 1px, transparent 1px 3px);
+}
+:root { --why-scan: oklch(0 0 0 / 0.025); }
+.dark { --why-scan: rgba(255, 255, 255, 0.025); }
+.why-caret {
+  display: inline-block;
+  width: 0.6em;
+  height: 1em;
+  margin-left: 0.4em;
+  vertical-align: -0.1em;
+  background: currentColor;
+  animation: rv-blink 1s steps(1) infinite;
+}
+.why-in { animation: why-in 0.4s steps(4, end); }
+@keyframes why-in { from { transform: translateY(-100%); opacity: 0; } }
+.why-win { animation: why-roll 0.36s steps(4, end); }
+/* Off screen, the loops stop (the Why panels and the monitor). */
+.why-off * { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  .why-now, .why-in, .why-win, .why-caret { animation: none; }
+}
+
+
+/* Team section (cf-team.tsx): the dotted flow through the scene. */
+.tm-flow { animation: tm-flow 1.2s linear infinite; }
+@keyframes tm-flow { to { stroke-dashoffset: -9; } }
+/* Birds crossing above the section, flapping (two frames), bobbing a little. */
+.tm-fly { animation: tm-fly 30s linear infinite; }
+@keyframes tm-fly {
+  from { transform: translate(0, 0); }
+  50% { transform: translate(calc(50% + 2rem), 6px); }
+  to { transform: translate(calc(100% + 4rem), 0); }
+}
+.tm-wing-up { animation: tm-flap 0.5s steps(1) infinite; }
+.tm-wing-down { animation: tm-flap 0.5s steps(1) infinite reverse; }
+.tm-flap-late .tm-wing-up, .tm-flap-late .tm-wing-down { animation-delay: -0.25s; }
+@keyframes tm-flap { 0% { opacity: 1; } 50% { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .harness-flow {
-    display: none;
-  }
+  .tm-flow, .tm-fly, .tm-wing-up, .tm-wing-down { animation: none; }
+  .tm-wing-down { opacity: 0; }
 }
 
-/*
- * Looping motion inside <AnimateInView>. Each element sets its own delay with
- * --d; the wrapper adds --anim-base to stagger cards. "armed" holds the start
- * frame until the wrapper scrolls into view, so nothing is hidden without JS.
- */
-@keyframes a-fade-up {
-  from {
+/* Closing call (cf-cta.tsx): the box leans towards the pointer, dithered
+   orange with a warm glow, icon tiles drifting, a strip scrolling past. */
+.cta-box {
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.5s var(--ease-out);
+  will-change: transform;
+}
+.cta-dots {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.22) 0.9px, transparent 1.3px) 0 0 / 5px 5px;
+  -webkit-mask: linear-gradient(to bottom, #000 30%, transparent);
+  mask: linear-gradient(to bottom, #000 30%, transparent);
+}
+.cta-glow {
+  background:
+    radial-gradient(40% 70% at 50% 100%, rgba(255, 236, 170, 0.95), rgba(255, 200, 110, 0.5) 45%, transparent 75%),
+    radial-gradient(circle, rgba(255, 245, 210, 0.5) 1px, transparent 1.4px) 0 0 / 4px 4px;
+  -webkit-mask: radial-gradient(45% 80% at 50% 100%, #000 40%, transparent 75%);
+  mask: radial-gradient(45% 80% at 50% 100%, #000 40%, transparent 75%);
+}
+.cta-tile { animation: cta-float 6s ease-in-out infinite alternate; }
+@keyframes cta-float { to { translate: 0 -8px; } }
+.cta-strip { animation: cta-strip 40s linear infinite; }
+@keyframes cta-strip { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .cta-box { transition: none; }
+  .cta-tile, .cta-strip { animation: none; }
+}
+}
+
+/* Scroll reveal (components/ui/reveal.tsx): rise 16px and fade in, once.
+   Marketing only; ease-out (the token above), a 55ms step per item. */
+@layer components {
+  [data-reveal] {
+    transition:
+      opacity 500ms var(--ease-out),
+      transform 700ms var(--ease-out);
+    transition-delay: calc(min(var(--i, 0), 8) * 55ms);
+  }
+  html[data-reveal] [data-reveal]:not([data-shown]) {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(16px);
   }
-}
-
-@keyframes a-fade-left {
-  from {
-    opacity: 0;
-    transform: translateX(-8px);
+  /* Reduced motion: a plain fade, no travel, no stagger. */
+  @media (prefers-reduced-motion: reduce) {
+    [data-reveal] {
+      transition: opacity 300ms ease;
+      transition-delay: 0ms;
+    }
+    html[data-reveal] [data-reveal]:not([data-shown]) {
+      transform: none;
+    }
   }
-}
-
-@keyframes a-grow-x {
-  from {
-    transform: scaleX(0);
+  @media print {
+    html[data-reveal] [data-reveal]:not([data-shown]) {
+      opacity: 1;
+      transform: none;
+    }
   }
-}
-
-@keyframes a-grow-y {
-  from {
-    transform: scaleY(0);
-  }
-}
-
-@keyframes a-pop {
-  0% {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-  70% {
-    opacity: 1;
-    transform: scale(1.08);
-  }
-}
-
-@keyframes a-draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-}
-
-@keyframes a-fade {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes a-ping {
-  0% {
-    transform: scale(1);
-    opacity: 0.6;
-  }
-  80%,
-  100% {
-    transform: scale(2.6);
-    opacity: 0;
-  }
-}
-
-/* Agent steps take turns lighting up, like a run in progress. */
-@keyframes a-step {
-  0%,
-  36%,
-  100% {
-    box-shadow: 0 0 0 0 rgba(243, 108, 6, 0);
-  }
-  6%,
-  28% {
-    box-shadow: 0 0 0 1px rgba(243, 108, 6, 0.55);
-  }
-}
-
-.a-grow-x {
-  transform-origin: left center;
-}
-
-.a-grow-y {
-  transform-origin: top center;
-}
-
-.a-draw {
-  stroke-dasharray: 1;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  /* Off screen: freeze whatever is mid-animation, including the ambient loops. */
-  [data-anim][data-paused] * {
-    animation-play-state: paused !important;
-  }
-
-  /* Loop: <AnimateInView> fades its contents out, then replays the build. */
-  [data-anim] > * {
-    transition: opacity 0.45s ease;
-  }
-
-  [data-anim='out'] > * {
-    opacity: 0;
-  }
-
-  [data-anim='armed'] :is(.a-fade-up, .a-fade-left, .a-pop, .a-fade, .a-step) {
-    opacity: 0;
-  }
-
-  [data-anim='armed'] .a-grow-x {
-    transform: scaleX(0);
-  }
-
-  [data-anim='armed'] .a-grow-y {
-    transform: scaleY(0);
-  }
-
-  [data-anim='armed'] .a-draw {
-    stroke-dashoffset: 1;
-  }
-
-  [data-anim='play'] :is(.a-fade-up, .a-fade-left, .a-grow-x, .a-grow-y, .a-pop, .a-draw, .a-fade) {
-    animation-duration: 0.55s;
-    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-    animation-fill-mode: both;
-    animation-delay: calc(var(--anim-base, 0ms) + var(--d, 0ms));
-  }
-
-  [data-anim='play'] .a-fade-up {
-    animation-name: a-fade-up;
-  }
-
-  [data-anim='play'] .a-fade-left {
-    animation-name: a-fade-left;
-  }
-
-  [data-anim='play'] .a-grow-x {
-    animation-name: a-grow-x;
-    animation-duration: 0.9s;
-  }
-
-  [data-anim='play'] .a-grow-y {
-    animation-name: a-grow-y;
-  }
-
-  [data-anim='play'] .a-pop {
-    animation-name: a-pop;
-    animation-duration: 0.45s;
-  }
-
-  [data-anim='play'] .a-draw {
-    animation-name: a-draw;
-    animation-duration: 1.4s;
-    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-  }
-
-  [data-anim='play'] .a-fade {
-    animation-name: a-fade;
-    animation-duration: 0.8s;
-  }
-
-  /* Ambient loops, after the entrance. */
-  [data-anim='play'] .a-ping {
-    animation: a-ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
-    animation-delay: calc(var(--anim-base, 0ms) + var(--d, 0ms));
-  }
-
-  [data-anim='play'] .a-step {
-    animation:
-      a-fade-left 0.55s cubic-bezier(0.22, 1, 0.36, 1) both,
-      a-step 3.6s ease-in-out infinite;
-    animation-delay:
-      calc(var(--anim-base, 0ms) + var(--d, 0ms)),
-      calc(var(--anim-base, 0ms) + var(--d-loop, 0ms));
-  }
-}
-
-/*
- * Skip rendering of below-the-fold blocks until they near the viewport.
- * Pair with an inline contain-intrinsic-size so skipped blocks keep their
- * height. Browsers without support render normally.
- */
-.cv-auto {
-  content-visibility: auto;
-}
-
-/* Hero loops stop while the hero is scrolled out of view. */
-[data-offscreen] :is(.trace-bar, .harness-flow) {
-  animation-play-state: paused;
 }

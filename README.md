@@ -35,6 +35,27 @@ OpenLIT gives teams OpenTelemetry-native agent observability, evaluations, guard
 - Machine-readable surfaces: `llms.txt`, `llms-full.txt`, and Markdown mirrors of key pages
 - SEO/AEO metadata and JSON-LD for Organization, SoftwareApplication, FAQPage, and DefinedTerm
 
+## 🛠️ Develop and deploy
+
+```bash
+yarn dev        # Next.js dev server (webpack, for Contentlayer)
+yarn build      # production build
+yarn preview    # build the Cloudflare Worker and run it locally (wrangler)
+yarn deploy     # build and deploy the Worker to Cloudflare
+```
+
+The site runs on Next.js 16, React 19 and Tailwind CSS 4, and deploys to Cloudflare as a Worker through [OpenNext](https://opennext.js.org/cloudflare). Before the first deploy:
+
+1. Create the R2 bucket that holds the page cache (the video pages revalidate hourly):
+
+   ```bash
+   npx wrangler r2 bucket create website-opennext-cache
+   ```
+
+2. In Cloudflare, serve openlit.io from the Worker named `website` (`wrangler.jsonc`) in place of the old Pages project. Deploy with `yarn deploy`, or connect the repository under **Workers & Pages → Create → Import a repository**. If you use that import, set the build command to `npx opennextjs-cloudflare build` and the deploy command to `npx opennextjs-cloudflare deploy`.
+
+3. Move the custom domain and any environment variables (such as `YOUTUBE_API_KEY`) from the Pages project to the Worker, then retire the Pages project.
+
 ## 🌱 Contributing
 
 Whether it's big or small, we love contributions 💚. Check out our [Contribution guide](https://github.com/openlit/openlit/blob/main/CONTRIBUTING.md) to get started.

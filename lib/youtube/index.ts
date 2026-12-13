@@ -10,19 +10,12 @@ import videoDetailsSnapshot from 'constants/youtube-video-details.json'
 export type { YoutubeCatalog, YoutubeVideo } from './types'
 
 export {
-  DEFAULT_YOUTUBE_CHANNEL_ID,
-  getYoutubeChannelId,
   getYoutubeChannelUrl,
-  getYoutubeApiKey,
   youtubeEmbedUrl,
-  youtubeThumbnailUrl,
   youtubeWatchUrl,
   youtubeShortsUrl,
   YOUTUBE_REVALIDATE_SECONDS,
-  YOUTUBE_CHANNEL_HANDLE,
 } from './config'
-
-export { parseIsoDurationSeconds } from './duration'
 
 async function fetchAtomFeed(query: string): Promise<YoutubeVideo[]> {
   const feedUrl = `https://www.youtube.com/feeds/videos.xml?${query}`
@@ -214,16 +207,6 @@ export async function getYoutubeCatalog(): Promise<YoutubeCatalog> {
     fetchedAt,
     error: errors.join(' | ') || 'YouTube catalog unavailable',
   }
-}
-
-export async function getLongFormVideos() {
-  const catalog = await getYoutubeCatalog()
-  return { ...catalog, items: catalog.videos }
-}
-
-export async function getShortsVideos() {
-  const catalog = await getYoutubeCatalog()
-  return { ...catalog, items: catalog.shorts }
 }
 
 export async function getVideoById(id: string): Promise<{

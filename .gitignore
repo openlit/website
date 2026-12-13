@@ -47,5 +47,10 @@ yarn-error.log*
 # Contentlayer
 .contentlayer
 
-# rive runtime (copied at build time by scripts/copy-rive-wasm.mjs)
-/public/static/rive/rive-*.wasm
+# OpenNext for Cloudflare
+.open-next
+.wrangler
+.dev.vars
+
+# TypeScript incremental build cache
+*.tsbuildinfo

@@ -1,7 +1,7 @@
 import { Authors } from 'contentlayer/generated'
 import Image from 'next/image'
 import Link from '@/components/common/link'
-import { CoreContent } from 'pliny/utils/contentlayer'
+import type { CoreContent } from 'lib/content'
 
 export default function PostAuthor({ authorDetails }: { authorDetails: CoreContent<Authors>[] }) {
   return (
@@ -24,10 +24,7 @@ export default function PostAuthor({ authorDetails }: { authorDetails: CoreConte
               <>
                 <dt className="sr-only">GitHub</dt>
                 <dd>
-                  <Link
-                    href={author.github}
-                    className="text-primary-500 hover:text-primary-600 dark:hover:text-primary-400"
-                  >
+                  <Link href={author.github} className="text-(--px-orange) hover:text-fp-ink">
                     {author.github.replace('https://github.com/', '@')}
                   </Link>
                 </dd>

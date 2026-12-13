@@ -1,22 +1,14 @@
 import { ReactNode } from 'react'
-import { CoreContent } from 'pliny/utils/contentlayer'
+import type { CoreContent } from 'lib/content'
 import type { Blog, Authors } from 'contentlayer/generated'
 import Link from '@/components/common/link'
 import siteMetadata from 'data/siteMetadata'
 import { Badge } from '@/components/ui/badge'
 import PostFooter from './post-footer'
 import PostAuthor from './post-author'
-import Bleed from 'pliny/ui/Bleed'
 import Image from 'next/image'
 
 const editUrl = (path) => `${siteMetadata.siteRepo}/blob/main/data/${path}`
-
-const postDateTemplate: Intl.DateTimeFormatOptions = {
-  weekday: 'long',
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric',
-}
 
 interface LayoutProps {
   content: CoreContent<Blog>
@@ -27,18 +19,17 @@ interface LayoutProps {
 }
 
 export default function PostLayout({ content, authorDetails, next, prev, children }: LayoutProps) {
-  const { filePath, path, date, lastmod, title, tags, images, layout } = content
-  const updated = lastmod && lastmod.slice(0, 10) > date.slice(0, 10) ? lastmod : null
+  const { filePath, title, tags, images, layout } = content
   const displayImage = images && images.length > 0 ? images[0] : '/static/images/twitter-card.png'
 
   return (
     <article>
-      <header className="pt-6 xl:pb-6">
+      <header className="pb-8 pt-4 sm:pt-6">
         <div className="space-y-1 text-center">
           {layout === 'PostBanner' && (
             <div className="w-full">
-              <Bleed>
-                <div className="relative aspect-[2/1] w-full">
+              <div className="relative -mx-6 mt-6 md:-mx-8 2xl:-mx-24">
+                <div className="aspect-2/1 relative w-full">
                   <Image
                     src={displayImage}
                     alt={title}
@@ -48,32 +39,10 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
                     className="object-cover"
                   />
                 </div>
-              </Bleed>
+              </div>
             </div>
           )}
-          <dl className="text-muted-foreground space-y-10">
-            <div>
-              <dt className="sr-only">Published on</dt>
-              <dd className="text-base font-medium leading-6">
-                <time dateTime={date}>
-                  {new Date(date).toLocaleDateString(siteMetadata.locale, postDateTemplate)}
-                </time>
-              </dd>
-              {updated ? (
-                <dd className="mt-1 text-sm">
-                  Updated{' '}
-                  <time dateTime={updated}>
-                    {new Date(updated).toLocaleDateString(siteMetadata.locale, {
-                      year: 'numeric',
-                      month: 'long',
-                      day: 'numeric',
-                    })}
-                  </time>
-                </dd>
-              ) : null}
-            </div>
-          </dl>
-          <h1 className="bg-gradient-to-r from-primary-400 via-orange-500 to-red-500 bg-clip-text text-3xl font-extrabold leading-9 text-transparent sm:text-4xl sm:leading-10 md:text-5xl md:leading-14">
+          <h1 className="text-balance text-3xl font-extrabold leading-9 tracking-tight text-stone-950 dark:text-white sm:text-4xl sm:leading-10 md:text-5xl md:leading-14">
             {title}
           </h1>
         </div>

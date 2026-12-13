@@ -2,301 +2,481 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 import {
-  BookOpen,
-  BookText,
-  Building2,
-  ChevronsUpDown,
-  Clapperboard,
-  GitCompare,
-  Github,
-  Home,
-  Info,
-  ListOrdered,
-  Moon,
-  Newspaper,
-  Search,
-  Sun,
-  Tag,
+  ArrowUpRightIcon,
+  Building2Icon,
+  ChevronRightIcon,
+  ChevronsUpDownIcon,
+  ClapperboardIcon,
+  FileTextIcon,
+  GitCompareIcon,
+  HomeIcon,
+  InfoIcon,
+  LanguagesIcon,
+  LayoutGridIcon,
+  ListOrderedIcon,
+  LogInIcon,
+  MoonIcon,
+  NewspaperIcon,
+  SearchIcon,
+  SunIcon,
+  TagIcon,
 } from 'lucide-react'
-import { cn } from 'lib/utils'
-import { useSidebarLayout } from './sidebar-layout-context'
-import { useSiteSearch } from './site-search'
-import { useTheme } from '@/components/theme-toggle'
-import Otter from '@/components/icons/otter'
+import { GithubIcon } from '@/components/ui/brand-icons'
+import { GithubContext } from 'contexts/github'
 import siteMetadata from '@/data/siteMetadata'
+import { useNavData, type NavFeature } from './nav-data'
+import { useTheme } from '@/components/theme-toggle'
+import { useSiteSearch } from './site-search'
+import { useSidebar } from './sidebar-layout-context'
+import {
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarItem,
+  SidebarSubLabel,
+} from './sidebar-parts'
+import { FeatureIcon, Logo } from './openlit-icons'
+import { SidebarPanel } from './sidebar-panel'
+import { ButtonBase } from '@/components/ui/button'
+import { Menu, MenuAction, MenuLink, MenuSection, MenuSeparator, MenuTrigger } from './menu'
 
-const ICON_CLASSES = 'size-4 shrink-0'
+import { DOCS_URL, GET_STARTED_URL } from './links'
+import { useLocale } from '@/components/i18n/locale'
+import { numbers } from 'lib/i18n/numbers'
+import { localePath, splitLocale, type Locale } from 'lib/i18n/config'
+import { hrefIn, SHELL } from 'lib/i18n/shell'
 
-const NAV_ITEMS = [
-  { label: 'Home', href: '/', icon: Home, match: (path: string) => path === '/' },
+/** A place the nav goes. `match` says when it's the page you're on. */
+export type Dest = {
+  key: string
+  href: string
+  label: string
+  icon: ReactNode
+  match: (path: string) => boolean
+}
+
+const under = (prefix: string) => (path: string) => path === prefix || path.startsWith(`${prefix}/`)
+
+/** A feature's destination; its name is already in the page's language (nav data). */
+const featureDest = (f: NavFeature): Dest => ({
+  key: f.slug,
+  href: `/features/${f.slug}`,
+  label: f.name,
+  icon: <FeatureIcon name={f.icon} />,
+  match: under(`/features/${f.slug}`),
+})
+
+/** English words, the fallback label of each destination; useDestText gives the page's language. */
+const EN = SHELL.en
+
+export const HOME: Dest = {
+  key: 'home',
+  href: '/',
+  label: EN.dests['home'],
+  icon: <HomeIcon />,
+  match: (p) => p === '/',
+}
+export const PRICING: Dest = {
+  key: 'pricing',
+  href: '/pricing',
+  label: EN.dests['pricing'],
+  icon: <TagIcon />,
+  match: under('/pricing'),
+}
+
+export const RESOURCES: Dest[] = [
   {
-    label: 'Pricing',
-    href: '/pricing',
-    icon: Tag,
-    match: (path: string) => path.startsWith('/pricing'),
-  },
-  {
-    label: 'Enterprise',
-    href: '/enterprise',
-    icon: Building2,
-    match: (path: string) => path.startsWith('/enterprise'),
-  },
-  {
-    label: 'Compare',
-    href: '/compare',
-    icon: GitCompare,
-    match: (path: string) => path.startsWith('/compare'),
-  },
-  {
-    label: 'Guides',
-    href: '/guides',
-    icon: ListOrdered,
-    match: (path: string) => path.startsWith('/guides'),
-  },
-  {
-    label: 'Harness',
-    href: '/agent-harness-engineering',
-    icon: BookOpen,
-    match: (path: string) =>
-      path.startsWith('/agent-harness-engineering') || path.startsWith('/glossary'),
-  },
-  {
-    label: 'Blogs',
+    key: 'blogs',
     href: '/blogs',
-    icon: Newspaper,
-    match: (path: string) => path.startsWith('/blogs'),
+    label: EN.dests['blogs'],
+    icon: <NewspaperIcon />,
+    match: under('/blogs'),
   },
   {
-    label: 'Videos',
+    key: 'compare',
+    href: '/compare',
+    label: EN.dests['compare'],
+    icon: <GitCompareIcon />,
+    match: under('/compare'),
+  },
+  {
+    key: 'videos',
     href: '/videos',
-    icon: Clapperboard,
-    match: (path: string) => path.startsWith('/videos') || path.startsWith('/shorts'),
+    label: EN.dests['videos'],
+    icon: <ClapperboardIcon />,
+    match: (p) => under('/videos')(p) || under('/shorts')(p),
   },
   {
-    label: 'About',
+    key: 'guides',
+    href: '/guides',
+    label: EN.dests['guides'],
+    icon: <ListOrderedIcon />,
+    match: under('/guides'),
+  },
+]
+export const COMPANY: Dest[] = [
+  {
+    key: 'about',
     href: '/about-us',
-    icon: Info,
-    match: (path: string) => path.startsWith('/about-us'),
+    label: EN.dests['about'],
+    icon: <InfoIcon />,
+    match: under('/about-us'),
   },
-  {
-    label: 'Docs',
-    href: 'https://docs.openlit.io/latest/overview',
-    icon: BookText,
-    external: true,
-    match: () => false,
-  },
-] as const
+]
 
-function CollapsedLabel({ label, show }: { label: string; show: boolean }) {
-  if (!show) return null
-  return (
-    <span
-      role="tooltip"
-      className="pointer-events-none absolute left-[calc(100%+0.5rem)] top-1/2 z-50 -translate-y-1/2 whitespace-nowrap rounded-md border border-stone-200 bg-white px-2 py-1 text-xs font-medium text-stone-900 opacity-0 shadow-sm transition-opacity group-hover:opacity-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-50"
-    >
-      {label}
-    </span>
+/** Each tool comparison, for the Compare panel. */
+const compareDest = (c: { slug: string; name: string }): Dest => ({
+  key: c.slug,
+  href: `/compare/${c.slug}`,
+  label: EN.vs(c.name),
+  icon: <GitCompareIcon />,
+  match: under(`/compare/${c.slug}`),
+})
+const ALL_COMPARISONS: Dest = {
+  key: 'compare-all',
+  href: '/compare',
+  label: EN.dests['compare-all'],
+  icon: <GitCompareIcon />,
+  match: (p) => p === '/compare',
+}
+
+const ALL_FEATURES: Dest = {
+  key: 'features-all',
+  href: '/features',
+  label: EN.dests['features-all'],
+  icon: <LayoutGridIcon />,
+  match: (p) => p === '/features',
+}
+
+const FEATURES_DEST: Dest = {
+  key: 'features',
+  href: '/features',
+  label: EN.dests['features'],
+  icon: <LayoutGridIcon />,
+  match: (p) => p === '/features',
+}
+
+/** Every destination, the features' from the server's nav data. */
+export function useAllDests() {
+  const { features } = useNavData()
+  return useMemo(() => {
+    const featureDests = features.map(featureDest)
+    return {
+      featureDests,
+      all: [HOME, ...featureDests, FEATURES_DEST, PRICING, ...RESOURCES, ...COMPANY] as Dest[],
+    }
+  }, [features])
+}
+
+/** The page's path without its language prefix. */
+export function useSitePath() {
+  return splitLocale(usePathname() || '/').path
+}
+
+/** A destination's label and link in the page's language. */
+export function useDestText() {
+  const locale = useLocale()
+  const m = SHELL[locale]
+  const { compare } = useNavData()
+  return useCallback(
+    (d: Dest) => {
+      const vs = compare.find((c) => c.slug === d.key && d.href === `/compare/${c.slug}`)
+      const label = (vs && m.vs(vs.name)) || m.dests[d.key] || d.label
+      return { label, href: hrefIn(locale, d.href) }
+    },
+    [locale, m, compare]
   )
 }
 
-function SidebarAccount() {
-  const { isExpanded } = useSidebarLayout()
-  const { toggleTheme } = useTheme()
-  const [open, setOpen] = useState(false)
-  const rootRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (!open) return
-    const onPointerDown = (event: MouseEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) {
-        setOpen(false)
-      }
-    }
-    document.addEventListener('mousedown', onPointerDown)
-    return () => document.removeEventListener('mousedown', onPointerDown)
-  }, [open])
-
+function NavRow({ dest, onNavigate }: { dest: Dest; onNavigate?: () => void }) {
+  const pathname = useSitePath()
+  const text = useDestText()(dest)
+  const { setMobileOpen } = useSidebar()
+  const active = dest.match(pathname)
   return (
-    <div
-      ref={rootRef}
-      className="relative mt-auto border-t border-stone-200 p-2 dark:border-stone-800"
+    <SidebarItem
+      icon={dest.icon}
+      label={text.label}
+      active={active}
+      render={
+        <Link
+          href={text.href}
+          // Fetched on hover, not as soon as the sidebar renders: the sidebar
+          // links to every feature page, and preloading them all slows first load.
+          prefetch={false}
+          aria-current={active ? 'page' : undefined}
+          onClick={() => {
+            onNavigate?.()
+            setMobileOpen(false)
+          }}
+        />
+      }
+    />
+  )
+}
+
+/** The product name, which switches between OpenLIT's places (as the app's org switcher). */
+function ProductSwitcher() {
+  const { expanded, hold } = useSidebar()
+  const locale = useLocale()
+  const m = SHELL[locale]
+  return (
+    <Menu
+      label={m.switchProduct}
+      className={`min-w-0 flex-1 transition-opacity ${!expanded ? 'pointer-events-none opacity-0' : ''}`}
+      onOpenChange={hold}
+      trigger={
+        <MenuTrigger
+          aria-label={m.switchProduct}
+          tabIndex={expanded ? undefined : -1}
+          className="outline-hidden flex h-8 w-full min-w-0 items-center gap-1.5 rounded-md bg-transparent px-2 text-start text-sm font-semibold text-shell-fg transition-colors hover:bg-shell-accent focus-visible:ring-[3px] focus-visible:ring-shell-ring"
+        >
+          <span className="min-w-0 flex-1 truncate">{m.website}</span>
+          <ChevronsUpDownIcon className="size-4 shrink-0 text-shell-muted-fg" />
+        </MenuTrigger>
+      }
     >
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-haspopup="menu"
-        aria-label={!isExpanded ? 'Otter' : undefined}
-        onClick={() => setOpen((value) => !value)}
-        className={cn(
-          'group relative flex w-full items-center gap-2 overflow-visible rounded-md border border-transparent px-2 py-1.5 text-stone-500 transition hover:bg-stone-100 hover:text-stone-950 dark:text-stone-300 dark:hover:bg-stone-900 dark:hover:text-white',
-          !isExpanded && 'justify-center px-2'
-        )}
-      >
-        <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-stone-100 text-stone-700 dark:bg-stone-900 dark:text-stone-200">
-          <Otter className="size-3.5" />
-        </span>
-        {isExpanded ? (
-          <>
-            <span className="grid min-w-0 flex-1 text-left text-[13px] leading-tight">
-              <span className="truncate font-medium text-stone-900 dark:text-stone-50">Otter</span>
-              <span className="truncate text-xs text-stone-500 dark:text-stone-400">
-                {siteMetadata.email}
+      <MenuSection label="OpenLIT">
+        <MenuLink href={localePath(locale, '/')}>
+          <HomeIcon />
+          {m.website}
+        </MenuLink>
+        <MenuLink href={localePath(locale, '/pricing')}>
+          <TagIcon />
+          {m.cloud}
+        </MenuLink>
+        <MenuLink href={DOCS_URL}>
+          <FileTextIcon />
+          {m.documentation}
+        </MenuLink>
+      </MenuSection>
+    </Menu>
+  )
+}
+
+function formatStars(locale: Locale, n?: number) {
+  if (n == null) return null
+  return numbers(locale).compact(n)
+}
+
+/** The footer's last row, where the app has the person's menu. */
+function CommunityMenu() {
+  const { hold } = useSidebar()
+  const locale = useLocale()
+  const m = SHELL[locale]
+  const path = useSitePath()
+  const other = locale === 'zh' ? 'en' : 'zh'
+  const { toggleTheme } = useTheme()
+  const { info } = useContext(GithubContext)
+  const stars = formatStars(locale, info?.stargazers_count)
+  return (
+    <Menu
+      label={m.github}
+      side="right"
+      onOpenChange={hold}
+      trigger={
+        <SidebarItem
+          icon={
+            <span className="[&_svg]:size-3.5! -mx-1 flex size-6 shrink-0 items-center justify-center rounded-md bg-shell-accent text-shell-fg">
+              <GithubIcon />
+            </span>
+          }
+          label={
+            <span className="flex min-w-0 flex-col leading-tight">
+              <span className="truncate text-shell-fg">openlit/openlit</span>
+              <span className="truncate text-xs font-normal text-shell-muted-fg">
+                {stars ? m.stars(stars) : 'GitHub'}
               </span>
             </span>
-            <ChevronsUpDown className="size-4 shrink-0" />
-          </>
-        ) : (
-          <CollapsedLabel label="Otter" show />
-        )}
-      </button>
-
-      {open ? (
-        <div
-          role="menu"
-          className="absolute bottom-[calc(100%-0.25rem)] left-2 z-50 w-[calc(100%-1rem)] min-w-48 rounded-lg border border-stone-200 bg-white p-1 shadow-lg dark:border-stone-700 dark:bg-stone-950"
-        >
-          <button
-            type="button"
-            role="menuitem"
-            className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-stone-700 transition hover:bg-stone-100 dark:text-stone-200 dark:hover:bg-stone-900"
-            onClick={() => {
-              toggleTheme()
-              setOpen(false)
-            }}
-          >
-            <Moon className="size-4 dark:hidden" />
-            <Sun className="hidden size-4 dark:block" />
-            <span className="dark:hidden">Dark mode</span>
-            <span className="hidden dark:inline">Light mode</span>
-          </button>
-          <a
-            role="menuitem"
-            href={siteMetadata.siteRepo}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-stone-700 transition hover:bg-stone-100 dark:text-stone-200 dark:hover:bg-stone-900"
-            onClick={() => setOpen(false)}
-          >
-            <Github className="size-4" />
-            GitHub
-          </a>
-        </div>
-      ) : null}
-    </div>
+          }
+          trailing={<ChevronsUpDownIcon />}
+          render={<MenuTrigger aria-label={m.github} className="h-11" />}
+        />
+      }
+    >
+      <MenuAction onSelect={toggleTheme}>
+        <MoonIcon className="dark:hidden" />
+        <SunIcon className="hidden dark:block" />
+        <span className="dark:hidden">{m.darkMode}</span>
+        <span className="hidden dark:inline">{m.lightMode}</span>
+      </MenuAction>
+      <MenuLink href={hrefIn(other, path)} hrefLang={other === 'zh' ? 'zh-Hans' : 'en'}>
+        <LanguagesIcon />
+        {other === 'zh' ? m.chinese : m.english}
+      </MenuLink>
+      <MenuSeparator />
+      <MenuLink href={siteMetadata.siteRepo}>
+        <GithubIcon />
+        {m.starOnGithub}
+      </MenuLink>
+      <MenuLink href={GET_STARTED_URL}>
+        <LogInIcon />
+        {m.getStarted}
+      </MenuLink>
+    </Menu>
   )
 }
 
-function NavItemShell({
-  className,
-  children,
+/** A row that opens a second nav. Selected while it is open, or while you're on one of its pages. */
+function PanelRow({
   label,
-  showLabel,
+  icon,
+  open,
+  here,
+  onToggle,
 }: {
-  className: string
-  children: ReactNode
   label: string
-  showLabel: boolean
+  icon: ReactNode
+  open: boolean
+  here: boolean
+  onToggle: () => void
 }) {
   return (
-    <span className={cn('group relative block', showLabel && 'overflow-visible')}>
-      <span className={className}>{children}</span>
-      <CollapsedLabel label={label} show={showLabel} />
-    </span>
+    <SidebarItem
+      icon={icon}
+      label={label}
+      active={open || here}
+      trailing={<ChevronRightIcon className="text-shell-muted-fg" />}
+      render={<ButtonBase aria-expanded={open} aria-haspopup="dialog" onClick={onToggle} />}
+    />
   )
 }
 
 export default function SiteSidebar() {
-  const pathname = usePathname() || '/'
-  const { isExpanded } = useSidebarLayout()
-  const { openSearch } = useSiteSearch()
-  const showCollapsedLabels = !isExpanded
-
+  const { openSearch, preloadSearch } = useSiteSearch()
+  const { setMobileOpen } = useSidebar()
+  const pathname = useSitePath()
+  const locale = useLocale()
+  const m = SHELL[locale]
+  const text = useDestText()
+  const { compare, features, featureSections } = useNavData()
+  // A second nav beside the sidebar (as Apps in openlit-platform): every
+  // feature, or every tool comparison. One at a time.
+  const [panel, setPanel] = useState<'features' | 'compare' | null>(null)
+  const closePanel = useCallback(() => setPanel(null), [])
   return (
-    <aside className="flex h-full flex-col overflow-visible bg-white dark:bg-stone-950">
-      <div className="flex flex-col gap-1 overflow-visible p-2">
-        <button
-          type="button"
-          aria-label="Search"
-          className={cn(
-            'group relative flex h-9 w-full items-center gap-2 rounded-lg border border-stone-200 bg-white px-2.5 text-black transition hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-950 dark:text-white dark:hover:bg-stone-900',
-            showCollapsedLabels && 'justify-center px-2'
-          )}
-          onClick={openSearch}
+    <>
+      <SidebarHeader>
+        <Link
+          href={localePath(locale, '/')}
+          className="shrink-0"
+          aria-label="OpenLIT"
+          onClick={() => setMobileOpen(false)}
         >
-          <Search className={ICON_CLASSES} />
-          {isExpanded ? (
-            <>
-              <span className="flex-1 text-left text-[13px] font-medium">Search</span>
-              <kbd className="rounded border border-stone-200 px-1 text-[10px] text-black/50 dark:border-stone-700 dark:text-white/50">
-                ⌘K
-              </kbd>
-            </>
+          <Logo uid="ol-side" />
+        </Link>
+        <ProductSwitcher />
+      </SidebarHeader>
+
+      {/* Search stays in view however far the list scrolls. */}
+      <SidebarItem
+        icon={<SearchIcon />}
+        label={m.search}
+        trailing={
+          <kbd className="rounded-sm border border-shell-border px-1 text-[10px] text-shell-muted-fg">
+            ⌘K
+          </kbd>
+        }
+        render={
+          <ButtonBase
+            className="my-0! rounded-none! px-5! h-10 border-b border-shell-border"
+            onPointerEnter={preloadSearch}
+            onFocus={preloadSearch}
+            onTouchStart={preloadSearch}
+            onClick={() => {
+              setMobileOpen(false)
+              openSearch()
+            }}
+          />
+        }
+      />
+
+      <SidebarContent label={m.main}>
+        <NavRow dest={HOME} />
+        <PanelRow
+          label={m.groups.features}
+          icon={<LayoutGridIcon />}
+          open={panel === 'features'}
+          here={under('/features')(pathname)}
+          onToggle={() => setPanel((p) => (p === 'features' ? null : 'features'))}
+        />
+        <NavRow dest={PRICING} />
+
+        <SidebarGroupLabel>{m.groups.resources}</SidebarGroupLabel>
+        {RESOURCES.map((d) =>
+          d.key === 'compare' ? (
+            <PanelRow
+              key={d.key}
+              label={text(d).label}
+              icon={d.icon}
+              open={panel === 'compare'}
+              here={d.match(pathname)}
+              onToggle={() => setPanel((p) => (p === 'compare' ? null : 'compare'))}
+            />
           ) : (
-            <CollapsedLabel label="Search" show />
-          )}
-        </button>
-      </div>
-
-      <nav
-        aria-label="Primary"
-        className={cn(
-          'flex flex-1 flex-col gap-0.5 px-2 pb-2',
-          isExpanded ? 'overflow-y-auto' : 'overflow-visible'
+            <NavRow key={d.key} dest={d} />
+          )
         )}
-      >
-        {NAV_ITEMS.map((item) => {
-          const active = item.match(pathname)
-          const className = cn(
-            'flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] font-medium transition-colors',
-            showCollapsedLabels && 'justify-center px-2',
-            active
-              ? 'bg-stone-100 text-black dark:bg-stone-900 dark:text-white'
-              : 'text-black hover:bg-stone-100 dark:text-white dark:hover:bg-stone-900'
-          )
-          const Icon = item.icon
-          const content = (
-            <>
-              <Icon className={ICON_CLASSES} />
-              <span className={cn('min-w-0 truncate', showCollapsedLabels && 'sr-only')}>
-                {item.label}
-              </span>
-            </>
-          )
 
-          if ('external' in item && item.external) {
-            return (
-              <a
-                key={item.label}
-                href={item.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={item.label}
-                className={cn('group relative', className)}
-              >
-                {content}
-                <CollapsedLabel label={item.label} show={showCollapsedLabels} />
-              </a>
-            )
+        <SidebarGroupLabel>{m.groups.company}</SidebarGroupLabel>
+        {COMPANY.map((d) => (
+          <NavRow key={d.key} dest={d} />
+        ))}
+      </SidebarContent>
+
+      {panel === 'features' ? (
+        <SidebarPanel title={m.groups.features} icon={<LayoutGridIcon />} onClose={closePanel}>
+          <NavRow dest={ALL_FEATURES} onNavigate={closePanel} />
+          <div className="mt-2 flex flex-col">
+            {features
+              .filter((f) => f.section === 'main')
+              .map((f) => (
+                <NavRow key={f.slug} dest={featureDest(f)} onNavigate={closePanel} />
+              ))}
+          </div>
+          {featureSections.map((sec) => (
+            <div key={sec} className="mt-2 flex flex-col">
+              <SidebarSubLabel>{m.sections[sec]}</SidebarSubLabel>
+              {features
+                .filter((f) => f.section === sec)
+                .map((f) => (
+                  <NavRow key={f.slug} dest={featureDest(f)} onNavigate={closePanel} />
+                ))}
+            </div>
+          ))}
+        </SidebarPanel>
+      ) : null}
+
+      {panel === 'compare' ? (
+        <SidebarPanel title={m.dests.compare} icon={<GitCompareIcon />} onClose={closePanel}>
+          <NavRow dest={ALL_COMPARISONS} onNavigate={closePanel} />
+          <div className="mt-2 flex flex-col">
+            {compare.map((c) => (
+              <NavRow key={c.slug} dest={compareDest(c)} onNavigate={closePanel} />
+            ))}
+          </div>
+        </SidebarPanel>
+      ) : null}
+
+      <SidebarFooter>
+        <SidebarItem
+          icon={<FileTextIcon />}
+          label={m.documentation}
+          trailing={<ArrowUpRightIcon />}
+          render={
+            <a
+              href={DOCS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={m.documentation}
+            />
           }
-
-          return (
-            <Link
-              key={item.label}
-              href={item.href}
-              aria-label={item.label}
-              aria-current={active ? 'page' : undefined}
-              className={cn('group relative', className)}
-            >
-              {content}
-              <CollapsedLabel label={item.label} show={showCollapsedLabels} />
-            </Link>
-          )
-        })}
-      </nav>
-
-      <SidebarAccount />
-    </aside>
+        />
+        <CommunityMenu />
+      </SidebarFooter>
+    </>
   )
 }

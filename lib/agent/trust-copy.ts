@@ -7,7 +7,7 @@ export const CONTACT_MARKDOWN = `# Contact OpenLIT
 - Security: https://github.com/openlit/openlit/blob/main/SECURITY.md
 - Docs: https://docs.openlit.io/latest/overview
 
-OpenLIT is an open-source agent harness engineering platform built in public. The company is headquartered in New Delhi, India. For product questions, documentation gaps, partnership notes, or press, email contact@openlit.io. That inbox is monitored by the people who maintain the project. You do not need to book a sales call to try the software.
+OpenLIT is an AI cost and ROI platform: it prices every AI agent run, ties it to the outcome it produced, and shows ROI per agent. The company is headquartered in New Delhi, India. For product questions, documentation gaps, partnership notes, or press, email contact@openlit.io. That inbox is monitored by the people who maintain the project. You do not need to book a sales call to try the software.
 
 ## What to include
 
@@ -19,7 +19,7 @@ Report vulnerabilities through the process in the GitHub security policy rather 
 
 ## Self-serve instead of email
 
-You can start without contacting us. The OSS edition is free under Apache 2.0. The local sandbox is documented at https://openlit.io/sandbox. API keys are created in your own OpenLIT UI under Settings → API Keys. Pricing is at https://openlit.io/pricing. The CLI install is at https://docs.openlit.io/latest/cli/installation.
+You can start without contacting us. The self-hosted edition is free under Apache 2.0. The local sandbox is documented at https://openlit.io/sandbox. API keys are created in your own OpenLIT UI under Settings → API Keys. Pricing is at https://openlit.io/pricing. The CLI install is at https://docs.openlit.io/latest/cli/installation.
 
 ## Other channels
 
@@ -37,7 +37,7 @@ export const PRIVACY_MARKDOWN = `# Privacy Policy
 - Contact: contact@openlit.io
 - Last updated: March 9, 2025
 
-OpenLIT operates the website https://openlit.io. This policy explains what the website collects and what the open-source software does not collect.
+OpenLIT operates the website https://openlit.io. This policy explains what the website collects and what self-hosted OpenLIT does not collect.
 
 The website uses Google Analytics (GA4) for aggregated usage data such as pages visited, time on site, and region. That data is not used to identify a named person. If you email contact@openlit.io, we keep the address and the message so we can reply. A functional \`theme\` cookie remembers light or dark mode. Analytics cookies come from Google Analytics and can be blocked in the browser.
 
@@ -69,7 +69,7 @@ cd openlit
 docker compose up -d
 \`\`\`
 
-The OpenLIT container serves the UI on port 3000 and the built-in OTLP receiver on 4317 (gRPC) and 4318 (HTTP). ClickHouse is included for traces, metrics, and logs. You need Docker and Docker Compose. On Kubernetes, the same stack is installed with \`helm install openlit openlit/openlit\` after adding the Helm repo at https://openlit.github.io/helm/.
+The OpenLIT container serves the UI on port 3000 and the built-in telemetry receiver on 4317 (gRPC) and 4318 (HTTP). ClickHouse is included for traces, metrics, and logs. You need Docker and Docker Compose. On Kubernetes, the same stack is installed with \`helm install openlit openlit/openlit\` after adding the Helm repo at https://openlit.github.io/helm/.
 
 ## API keys
 

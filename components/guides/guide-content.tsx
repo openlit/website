@@ -1,20 +1,33 @@
 import Link from 'next/link'
+import { ListOrderedIcon } from 'lucide-react'
+import { CardLink } from '@/components/ui/card-link'
 import type { BestGuide } from 'data/best-guides'
-import { BEST_GUIDES, getBestGuide } from 'data/best-guides'
-import ReadyToGetStarted from '@/components/common/ready-to-get-started'
+import { bestGuidesIn, getBestGuide } from 'data/best-guides'
+import { GUIDES } from '@/data/guides'
+import { GUIDES_ZH } from '@/data/guides.zh'
+import { localePath, type Locale } from 'lib/i18n/config'
+import { formatDateIn } from 'lib/i18n/dates'
+import { cell, Table, TableBody, TableHeadRow } from '@/components/ui/table'
+import { Block, Frame, SectionHead } from '@/components/ui/section'
+import { TileGrid } from '@/components/ui/tiles'
+import { Badge } from '@/components/ui/badge'
+import { ListSearchStatus } from '@/components/ui/list-search'
+import { ArticleBar, BarDot } from '@/components/shell/article-bar'
+import { NightSky } from '@/components/home/river-scene'
+import { pixelFont } from '@/components/home/pixel-font'
+import CfCta from '@/components/home/cf-cta'
+import { ui } from 'lib/i18n/ui'
 
-const PAGE_SHELL = 'mx-auto w-full max-w-4xl px-4 py-10 md:px-6 md:py-14'
-const H2 = 'text-2xl font-semibold tracking-tight text-stone-950 dark:text-stone-50'
-const BODY = 'text-base leading-relaxed text-stone-600 dark:text-stone-300'
+/*
+ * /guides and /guides/<slug>, in the blog's look: the home page's blocks and
+ * hairline tiles for the list, and a pinned article bar over each guide.
+ */
 
-function formatDate(value: string) {
-  return new Date(`${value}T00:00:00Z`).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    timeZone: 'UTC',
-  })
-}
+const H2 = 'text-2xl font-medium tracking-tight text-fp-ink'
+const BODY = 'text-[16px] leading-relaxed text-fp-ink2'
+const LINK = 'underline decoration-fp-line2 underline-offset-4 hover:text-(--px-orange)'
+
+const copy = (locale: Locale) => (locale === 'zh' ? GUIDES_ZH : GUIDES)
 
 function toolAnchor(name: string) {
   return name
@@ -23,301 +36,327 @@ function toolAnchor(name: string) {
     .replace(/(^-|-$)/g, '')
 }
 
-export function GuidesIndexContent() {
+function GuideCard({ guide, locale }: { guide: BestGuide; locale: Locale }) {
+  const t = copy(locale).index
   return (
-    <div className={PAGE_SHELL}>
-      <h1 className="text-3xl font-bold tracking-tight text-stone-950 dark:text-stone-50 md:text-4xl">
-        LLM and agent observability buyer&apos;s guides
-      </h1>
-      <p className={`mt-3 ${BODY}`}>
-        Side-by-side roundups of LLM observability and AI agent observability platforms, compared on
-        license, self-hosting, OpenTelemetry support, evals, and cost tracking.
-      </p>
-      <ul className="mt-10 divide-y divide-stone-200 border-t border-stone-200 dark:divide-stone-800 dark:border-stone-800">
-        {BEST_GUIDES.map((guide) => (
-          <li key={guide.slug} className="py-5">
-            <Link href={`/guides/${guide.slug}`} className="group block">
-              <h2 className="text-lg font-semibold text-stone-950 group-hover:text-brandPrimary dark:text-stone-50">
-                {guide.title}
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-stone-600 dark:text-stone-300">
-                {guide.description}
-              </p>
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <h2 className="mt-12 text-lg font-semibold text-stone-950 dark:text-stone-50">
-        How-to guides
-      </h2>
-      <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-600 dark:text-stone-300">
-        <li>
-          <Link
-            href="/blogs/monitor-claude-code-usage-and-cost"
-            className="font-medium hover:text-brandPrimary"
+    <CardLink
+      href={localePath(locale, `/guides/${guide.slug}`)}
+      search={[guide.title, guide.name, guide.description, ...guide.keywords].join(' ')}
+      category="buyer"
+      className="group flex flex-col bg-fp-bg p-6 transition-colors hover:bg-fp-surface sm:p-8"
+    >
+      <span className="flex size-9 items-center justify-center rounded-[4px] bg-[#fa7904] text-[#120c08] [&_svg]:size-4">
+        <ListOrderedIcon aria-hidden />
+      </span>
+      <h3 className="mt-5 text-balance text-[17px] font-medium leading-snug text-fp-ink">
+        {guide.title}
+      </h3>
+      <span className="mt-2 line-clamp-3 text-[15px] leading-relaxed text-fp-ink2">
+        {guide.description}
+      </span>
+      <span className="mt-auto flex flex-wrap items-center gap-2 pt-6 text-[13px] text-fp-ink3">
+        <Badge className="text-[11px]">{t.tools(guide.tools.length)}</Badge>
+        <span>
+          {t.updated} <time dateTime={guide.updated}>{formatDateIn(locale, guide.updated)}</time>
+        </span>
+      </span>
+    </CardLink>
+  )
+}
+
+export function GuidesIndexContent({ locale = 'en' }: { locale?: Locale }) {
+  const t = copy(locale).index
+  const guides = bestGuidesIn(locale)
+  return (
+    <div className="cv bg-fp-bg text-fp-ink">
+      <section
+        aria-labelledby="guides-title"
+        className="relative isolate overflow-hidden bg-fp-bg pb-[clamp(3rem,6cqi,5rem)] text-fp-ink"
+      >
+        <NightSky />
+        <div className="cv-px mx-auto flex w-full max-w-[1400px] flex-col items-center pt-[clamp(2rem,4.5cqi,4rem)] text-center">
+          <h1
+            id="guides-title"
+            className="cv-h1 fp-rise text-[clamp(1.375rem,7.2cqi,2.5rem)]! sm:text-[clamp(2.25rem,4.3cqi,4rem)]!"
           >
-            How to monitor Claude Code usage and cost with OpenTelemetry
-          </Link>{' '}
-          (Codex, Cursor, and OpenCode too)
-        </li>
-        <li>
-          <Link
-            href="/glossary/opentelemetry-genai-semantic-conventions"
-            className="font-medium hover:text-brandPrimary"
+            <span className="block text-balance">{t.h1}</span>{' '}
+            <span
+              className={`${locale === 'en' ? pixelFont.className : 'font-bold'} pixel-shadow mt-[0.35em] block whitespace-nowrap text-[0.92em] uppercase leading-none tracking-normal [word-spacing:-0.4em]`}
+            >
+              {t.pixel}
+            </span>
+          </h1>
+          <p
+            className="fp-rise mt-5 max-w-[40rem] text-pretty text-[15px] leading-relaxed text-fp-ink2 sm:text-[17px]"
+            style={{ animationDelay: '60ms' }}
           >
-            OpenTelemetry GenAI semantic conventions explained
-          </Link>
-        </li>
-        <li>
-          <Link
-            href="/blogs/monitor-ollama-with-opentelemetry"
-            className="font-medium hover:text-brandPrimary"
-          >
-            How to monitor Ollama with OpenTelemetry
-          </Link>{' '}
-          (tokens, latency, and GPU metrics)
-        </li>
-        <li>
-          <Link href="/blogs/openlit-openwebui" className="font-medium hover:text-brandPrimary">
-            Open WebUI monitoring: token usage, cost, and telemetry
-          </Link>
-        </li>
-        <li>
-          <Link
-            href="/blogs/protect-prompt-injection"
-            className="font-medium hover:text-brandPrimary"
-          >
-            Protect LLM apps from prompt injection
-          </Link>
-        </li>
-      </ul>
+            {t.sub}
+          </p>
+        </div>
+      </section>
+
+      <Frame>
+        <div id="guide-list">
+          <ListSearchStatus scope="guide-list" />
+          <div data-search-group>
+            <Block className="pt-[clamp(3rem,6cqi,5rem)]" labelledBy="all-guides">
+              <SectionHead id="all-guides" title={t.allGuides} />
+              <TileGrid as="div" className="mt-10 sm:grid-cols-2 lg:grid-cols-3">
+                {guides.map((guide) => (
+                  <GuideCard key={guide.slug} guide={guide} locale={locale} />
+                ))}
+                {Array.from({ length: (3 - (guides.length % 3)) % 3 }, (_, i) => (
+                  <div
+                    key={i}
+                    aria-hidden="true"
+                    data-search-filler
+                    className="hidden bg-fp-bg lg:block"
+                  />
+                ))}
+              </TileGrid>
+            </Block>
+          </div>
+          <div data-search-group>
+            <Block closed className="pt-[clamp(3rem,6cqi,5rem)]" labelledBy="how-to">
+              <SectionHead id="how-to" title={t.howTo} />
+              <TileGrid as="div" className="mt-10 sm:grid-cols-2">
+                {t.howToLinks.map((item) => (
+                  <CardLink
+                    key={item.href}
+                    href={item.href}
+                    search={`${item.text} ${item.note}`}
+                    category="howto"
+                    className="group flex flex-col bg-fp-bg p-6 transition-colors hover:bg-fp-surface sm:p-8"
+                  >
+                    <span className="text-[16px] font-medium text-fp-ink">{item.text}</span>
+                    {item.note ? (
+                      <span className="mt-1 text-[14px] text-fp-ink3">{item.note.trim()}</span>
+                    ) : null}
+                  </CardLink>
+                ))}
+              </TileGrid>
+            </Block>
+          </div>
+        </div>
+      </Frame>
     </div>
   )
 }
 
-export function GuideContent({ guide }: { guide: BestGuide }) {
+export function GuideContent({ guide, locale = 'en' }: { guide: BestGuide; locale?: Locale }) {
+  const t = copy(locale).guide
+  const g = copy(locale)
   const related = guide.relatedSlugs
-    .map((slug) => getBestGuide(slug))
+    .map((slug) => getBestGuide(slug, locale))
     .filter(Boolean) as BestGuide[]
+  const formatDate = (value: string) => formatDateIn(locale, value)
 
   return (
-    <div className={PAGE_SHELL}>
-      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brandPrimary">
-        Buyer&apos;s guide
-      </p>
-      <h1 className="mt-3 text-balance text-3xl font-bold tracking-tight text-stone-950 dark:text-stone-50 md:text-4xl">
-        {guide.title}
-      </h1>
-      <p className="mt-3 text-sm text-stone-500 dark:text-stone-400">
-        Last updated <time dateTime={guide.updated}>{formatDate(guide.updated)}</time> · By the
-        OpenLIT team
-      </p>
-
-      <section
-        aria-label="Short answer"
-        className="mt-8 rounded-xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900"
+    <div className="cv bg-fp-bg text-fp-ink">
+      <ArticleBar
+        back={{ href: localePath(locale, '/guides'), label: t.back }}
+        icon={<ListOrderedIcon aria-hidden />}
+        section={g.header.title}
       >
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
-          Short answer
-        </h2>
-        <p className="mt-2 text-base leading-relaxed text-stone-900 dark:text-stone-100">
-          {guide.shortAnswer}
+        <span className="font-medium text-shell-fg">{t.by}</span>
+        <BarDot />
+        <span>
+          {t.updated} <time dateTime={guide.updated}>{formatDate(guide.updated)}</time>
+        </span>
+      </ArticleBar>
+
+      <article className="mx-auto w-full max-w-3xl px-5 pb-16 pt-10 md:pt-14">
+        <p
+          className={`${pixelFont.className} text-(--px-orange) text-[10px] uppercase leading-none`}
+        >
+          {t.eyebrow}
         </p>
-      </section>
+        <h1 className="mt-4 text-balance text-3xl font-medium tracking-tight text-fp-ink md:text-[2.75rem] md:leading-[1.1]">
+          {guide.title}
+        </h1>
 
-      <div className="mt-8 space-y-4">
-        {guide.intro.map((paragraph) => (
-          <p key={paragraph.slice(0, 40)} className={BODY}>
-            {paragraph}
-          </p>
-        ))}
-      </div>
+        <section
+          aria-label={t.shortAnswer}
+          className="mt-8 border border-fp-line2 border-l-[#fa7904] bg-fp-surface p-5"
+        >
+          <h2 className="text-[13px] font-medium uppercase tracking-wide text-fp-ink3">
+            {t.shortAnswer}
+          </h2>
+          <p className="mt-2 text-[16px] leading-relaxed text-fp-ink">{guide.shortAnswer}</p>
+        </section>
 
-      <section className="mt-12">
-        <h2 className={H2}>The list at a glance</h2>
-        <ol className="mt-4 list-decimal space-y-2 pl-6 text-stone-700 dark:text-stone-200">
-          {guide.tools.map((tool) => (
-            <li key={tool.name}>
-              <a href={`#${toolAnchor(tool.name)}`} className="font-medium hover:text-brandPrimary">
-                {tool.name}
-              </a>
-              : {tool.bestFor}
-            </li>
+        <div className="mt-8 space-y-4">
+          {guide.intro.map((paragraph) => (
+            <p key={paragraph.slice(0, 40)} className={BODY}>
+              {paragraph}
+            </p>
           ))}
-        </ol>
-      </section>
+        </div>
 
-      <section className="mt-12">
-        <h2 className={H2}>Comparison table</h2>
-        <div className="mt-4 overflow-x-auto rounded-xl border border-stone-200 dark:border-stone-800">
-          <table className="w-full min-w-[640px] text-left text-sm">
-            <thead className="bg-stone-100 text-stone-700 dark:bg-stone-900 dark:text-stone-200">
-              <tr>
-                <th className="px-4 py-3 font-semibold">Tool</th>
-                <th className="px-4 py-3 font-semibold">License</th>
-                <th className="px-4 py-3 font-semibold">Self-host</th>
-                <th className="px-4 py-3 font-semibold">OpenTelemetry</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-stone-200 text-stone-600 dark:divide-stone-800 dark:text-stone-300">
+        <section className="mt-12">
+          <h2 className={H2}>{t.glance}</h2>
+          <ol className="mt-4 list-decimal space-y-2 pl-6 text-fp-ink2 marker:text-fp-ink3">
+            {guide.tools.map((tool) => (
+              <li key={tool.name}>
+                <a
+                  href={`#${toolAnchor(tool.name)}`}
+                  className="hover:text-(--px-orange) font-medium text-fp-ink"
+                >
+                  {tool.name}
+                </a>
+                : {tool.bestFor}
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="mt-12">
+          <h2 className={H2}>{t.table}</h2>
+          <Table caption={t.table} boxed className="mt-4" tableClassName="min-w-[640px]">
+            <TableHeadRow
+              columns={[t.cols.tool, t.cols.license, t.cols.selfHost, t.cols.pricing]}
+            />
+            <TableBody>
               {guide.tools.map((tool) => (
                 <tr key={tool.name}>
-                  <td className="px-4 py-3 font-medium text-stone-900 dark:text-stone-50">
+                  <th scope="row" className={`${cell} text-left font-medium text-fp-ink`}>
                     {tool.name}
-                  </td>
-                  <td className="px-4 py-3">{tool.license}</td>
-                  <td className="px-4 py-3">{tool.selfHost}</td>
-                  <td className="px-4 py-3">{tool.otel}</td>
+                  </th>
+                  <td className={cell}>{tool.license}</td>
+                  <td className={cell}>{tool.selfHost}</td>
+                  <td className={cell}>{tool.pricing}</td>
                 </tr>
               ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+            </TableBody>
+          </Table>
+        </section>
 
-      <section className="mt-12 space-y-10">
-        {guide.tools.map((tool, index) => (
-          <article key={tool.name} id={toolAnchor(tool.name)} className="scroll-mt-24">
-            <h2 className={H2}>
-              {index + 1}. {tool.name}
-            </h2>
-            <p className="mt-1 text-sm font-medium text-brandPrimary">Best for: {tool.bestFor}</p>
-            <p className={`mt-3 ${BODY}`}>{tool.summary}</p>
-            <div className="mt-4 grid gap-4 md:grid-cols-2">
-              <div>
-                <h3 className="text-sm font-semibold text-stone-900 dark:text-stone-50">
-                  Strengths
-                </h3>
-                <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-stone-600 dark:text-stone-300">
-                  {tool.strengths.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
+        <section className="mt-12 space-y-12">
+          {guide.tools.map((tool, index) => (
+            <article
+              key={tool.name}
+              id={toolAnchor(tool.name)}
+              className="scroll-mt-16 border-t border-fp-line pt-8"
+            >
+              <h2 className={H2}>
+                <span className={`${pixelFont.className} text-(--px-orange) mr-3 text-[11px]`}>
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                {tool.name}
+              </h2>
+              <p className="text-(--px-orange) mt-2 text-[14px] font-medium">
+                {t.bestFor} {tool.bestFor}
+              </p>
+              <p className={`mt-3 ${BODY}`}>{tool.summary}</p>
+              <div className="mt-5 grid gap-px border border-fp-line bg-fp-line md:grid-cols-2">
+                <div className="bg-fp-bg p-5">
+                  <h3 className="text-[14px] font-medium text-fp-ink">{t.strengths}</h3>
+                  <ul className="mt-2 list-disc space-y-1 pl-5 text-[14px] text-fp-ink2">
+                    {tool.strengths.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="bg-fp-bg p-5">
+                  <h3 className="text-[14px] font-medium text-fp-ink">{t.limitations}</h3>
+                  <ul className="mt-2 list-disc space-y-1 pl-5 text-[14px] text-fp-ink2">
+                    {tool.limitations.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
               </div>
-              <div>
-                <h3 className="text-sm font-semibold text-stone-900 dark:text-stone-50">
-                  Limitations
-                </h3>
-                <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-stone-600 dark:text-stone-300">
-                  {tool.limitations.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-            <p className="mt-3 text-sm text-stone-500 dark:text-stone-400">
-              License: {tool.license} · Self-host: {tool.selfHost} ·{' '}
-              <a href={tool.url} rel="noopener" className="underline hover:text-brandPrimary">
-                Website
-              </a>
-              {tool.compareSlug ? (
-                <>
-                  {' '}
-                  ·{' '}
-                  <Link
-                    href={`/compare/${tool.compareSlug}`}
-                    className="underline hover:text-brandPrimary"
-                  >
-                    OpenLIT vs {tool.name}
-                  </Link>
-                </>
-              ) : null}
-            </p>
-          </article>
-        ))}
-      </section>
+              <p className="mt-4 text-[14px] text-fp-ink3">
+                {t.license} {tool.license} · {t.selfHost} {tool.selfHost} ·{' '}
+                <a href={tool.url} rel="noopener" className={LINK}>
+                  {t.website}
+                </a>
+                {tool.compareSlug ? (
+                  <>
+                    {' '}
+                    ·{' '}
+                    <Link
+                      href={localePath(locale, `/compare/${tool.compareSlug}`)}
+                      className={LINK}
+                    >
+                      {t.vs(tool.name)}
+                    </Link>
+                  </>
+                ) : null}
+              </p>
+            </article>
+          ))}
+        </section>
 
-      <section className="mt-12">
-        <h2 className={H2}>How to choose</h2>
-        <div className="mt-4 overflow-x-auto rounded-xl border border-stone-200 dark:border-stone-800">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-stone-100 text-stone-700 dark:bg-stone-900 dark:text-stone-200">
-              <tr>
-                <th className="px-4 py-3 font-semibold">If you need</th>
-                <th className="px-4 py-3 font-semibold">Pick</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-stone-200 text-stone-600 dark:divide-stone-800 dark:text-stone-300">
+        <section className="mt-14">
+          <h2 className={H2}>{t.howToChoose}</h2>
+          <Table caption={t.howToChoose} boxed className="mt-4">
+            <TableHeadRow columns={[t.need, t.pick]} />
+            <TableBody>
               {guide.howToChoose.map((row) => (
                 <tr key={row.need}>
-                  <td className="px-4 py-3">{row.need}</td>
-                  <td className="px-4 py-3 font-medium text-stone-900 dark:text-stone-50">
-                    {row.pick}
-                  </td>
+                  <td className={cell}>{row.need}</td>
+                  <td className={`${cell} font-medium text-fp-ink`}>{row.pick}</td>
                 </tr>
               ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+            </TableBody>
+          </Table>
+        </section>
 
-      <section className="mt-12">
-        <h2 className={H2}>Evaluation criteria</h2>
-        <dl className="mt-4 space-y-4">
-          {guide.criteria.map((item) => (
-            <div key={item.name}>
-              <dt className="font-medium text-stone-900 dark:text-stone-50">{item.name}</dt>
-              <dd className="mt-1 text-sm leading-relaxed text-stone-600 dark:text-stone-300">
-                {item.detail}
-              </dd>
-            </div>
-          ))}
-        </dl>
-        <p className="mt-6 text-sm text-stone-500 dark:text-stone-400">
-          Methodology: we compared public documentation, licenses, and repositories for each tool as
-          of {formatDate(guide.updated)}. OpenLIT is our product. Pricing changes often, so we do
-          not list prices; check each vendor&apos;s site. Spot an error? Email contact@openlit.io.
-        </p>
-      </section>
+        <section className="mt-14">
+          <h2 className={H2}>{t.criteria}</h2>
+          <dl className="mt-4 space-y-4">
+            {guide.criteria.map((item) => (
+              <div key={item.name}>
+                <dt className="font-medium text-fp-ink">{item.name}</dt>
+                <dd className="mt-1 text-[15px] leading-relaxed text-fp-ink2">{item.detail}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-6 text-[14px] text-fp-ink3">
+            {t.methodology(formatDate(guide.updated))}
+          </p>
+        </section>
 
-      <section className="mt-12">
-        <h2 className={H2}>FAQ</h2>
-        <div className="mt-4 divide-y divide-stone-200 border-t border-stone-200 dark:divide-stone-800 dark:border-stone-800">
-          {guide.faq.map((item) => (
-            <div key={item.question} className="py-4">
-              <h3 className="text-base font-medium text-stone-900 dark:text-stone-50">
-                {item.question}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-stone-600 dark:text-stone-300">
-                {item.answer}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
+        <section className="mt-14">
+          <h2 className={H2}>{t.faq}</h2>
+          <div className="mt-4 divide-y divide-fp-line border-y border-fp-line">
+            {guide.faq.map((item) => (
+              <div key={item.question} className="py-5">
+                <h3 className="text-[16px] font-medium text-fp-ink">{item.question}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-fp-ink2">{item.answer}</p>
+              </div>
+            ))}
+          </div>
+        </section>
 
-      <section className="mt-12">
-        <h2 className="mb-4 text-lg font-semibold text-stone-950 dark:text-stone-50">
-          Related guides
-        </h2>
-        <div className="flex flex-wrap gap-3">
-          {related.map((item) => (
-            <Link
-              key={item.slug}
-              href={`/guides/${item.slug}`}
-              className="rounded-lg border border-stone-200 px-4 py-2 text-sm transition-colors hover:border-brandPrimary/40 hover:text-brandPrimary dark:border-stone-800"
-            >
-              {item.name}
-            </Link>
-          ))}
-          <Link
-            href="/compare"
-            className="rounded-lg border border-stone-200 px-4 py-2 text-sm transition-colors hover:border-brandPrimary/40 hover:text-brandPrimary dark:border-stone-800"
-          >
-            All comparisons
-          </Link>
-          <Link
-            href="/glossary/agent-observability"
-            className="rounded-lg border border-stone-200 px-4 py-2 text-sm transition-colors hover:border-brandPrimary/40 hover:text-brandPrimary dark:border-stone-800"
-          >
-            What is agent observability?
-          </Link>
-        </div>
-      </section>
+        <section className="mt-14">
+          <h2 className="mb-4 text-lg font-medium text-fp-ink">{t.related}</h2>
+          <div className="flex flex-wrap gap-2">
+            {[
+              ...related.map((item) => ({
+                href: localePath(locale, `/guides/${item.slug}`),
+                text: item.name,
+              })),
+              { href: localePath(locale, '/compare'), text: t.allComparisons },
+            ].map((l) => (
+              <Link
+                key={l.href}
+                href={l.href}
+                className="border border-fp-line2 bg-fp-surface px-3 py-2 text-[14px] text-fp-ink2 transition-colors hover:border-[#fa7904]/60 hover:text-fp-ink"
+              >
+                {l.text}
+              </Link>
+            ))}
+          </div>
+        </section>
+      </article>
 
-      <div className="mt-16">
-        <ReadyToGetStarted className="px-0" />
-      </div>
+      <Frame>
+        <Block closed label={ui(locale).waitlistBlock}>
+          <CfCta locale={locale} />
+        </Block>
+      </Frame>
     </div>
   )
 }

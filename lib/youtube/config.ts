@@ -1,9 +1,9 @@
 import siteMetadata from 'data/siteMetadata'
 
 /** OpenLIT YouTube channel (`@openlit`). */
-export const DEFAULT_YOUTUBE_CHANNEL_ID = 'UCu2sVCs3BHaQiyWoWwlJ3rg'
+const DEFAULT_YOUTUBE_CHANNEL_ID = 'UCu2sVCs3BHaQiyWoWwlJ3rg'
 
-export const YOUTUBE_CHANNEL_HANDLE = '@openlit'
+const YOUTUBE_CHANNEL_HANDLE = '@openlit'
 
 export function getYoutubeChannelId() {
   return (

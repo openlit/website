@@ -1,0 +1,393 @@
+/**
+ * The words of /pricing: the hero, the Cloud and Self-hosted plans, the
+ * comparison table, the FAQ and SEO. Chinese: data/pricing.zh.ts (same shapes).
+ *
+ * What's in which edition follows openlit-platform: plugins/<id> ship in the
+ * free self-hosted edition; plugins/cloud/<id> and each plugin's cloud/
+ * overlay are commercial (Cloud, and Enterprise: self-hosted with a license,
+ * docs/RULES.md rule 7). The platform defines no differences between Cloud
+ * Free, Pro and Max yet, so those plans differ only in usage limits (set per
+ * plan at launch, internal/quota) and support.
+ */
+
+/** A cell of the comparison table: included, not included, or a few words. */
+export type Cell = boolean | string
+
+/** The table's columns, in order. */
+export const PLAN_COLUMNS = ['self', 'free', 'pro', 'max', 'enterprise'] as const
+export type PlanColumn = (typeof PLAN_COLUMNS)[number]
+
+/** Where a plan's button goes. */
+export type PlanLink = 'waitlist' | 'contact' | 'github' | 'docs'
+
+export type Plan = {
+  id: 'free' | 'pro' | 'max' | 'enterprise' | 'self' | 'self-enterprise'
+  name: string
+  /** A short pixel tag on the card: its level. */
+  tag: string
+  /** One line under the name. */
+  line: string
+  /** A number is a price in dollars (formatted per language); a string is said as is. */
+  price: number | string
+  priceNote: string
+  cta: { label: string; to: PlanLink }
+  second?: { label: string; to: PlanLink }
+  /** The line before the list: "Everything in Free, plus:". */
+  intro: string
+  points: string[]
+  recommended?: boolean
+}
+
+type CompareRow = {
+  name: string
+  /** The feature page it links to (data/features.ts slug). */
+  feature?: string
+  /** One cell per column of PLAN_COLUMNS. */
+  cells: [Cell, Cell, Cell, Cell, Cell]
+}
+
+export type CompareGroup = { group: string; rows: CompareRow[] }
+
+export type PricingFaqItem = { q: string; a: string }
+
+/** The plans' words in the page's JSON-LD (Offers, catalog and Services). */
+export const PRICING_SCHEMA = {
+  categories: {
+    self: 'Self-hosted software',
+    selfEnterprise: 'Licensed self-hosted software',
+    cloud: 'Hosted software',
+  },
+  catalog: 'OpenLIT pricing',
+  freeOffer:
+    'The free self-hosted edition of OpenLIT, the AI cost and ROI platform, on your own servers.',
+  selfService: {
+    name: 'OpenLIT Self-hosted',
+    type: 'Self-hosted AI cost and ROI platform',
+    description: 'Run OpenLIT free on your own servers, or license Enterprise for them.',
+  },
+  cloudService: {
+    name: 'OpenLIT Cloud',
+    type: 'Hosted AI cost and ROI platform',
+    description: 'OpenLIT hosted by OpenLIT: Free, Pro, Max and Enterprise. Coming soon.',
+  },
+}
+
+export const PRICING_SEO: { title: string; description: string; keywords: string[] } = {
+  title: 'Pricing: Free Self-Hosted, Cloud and Enterprise',
+  description:
+    'Run OpenLIT free on your own servers, or join the OpenLIT Cloud waitlist: Free at $0, Pro and Max priced at launch, and Enterprise priced with you.',
+  keywords: [
+    'OpenLIT pricing',
+    'OpenLIT Cloud',
+    'OpenLIT Enterprise',
+    'AI cost platform pricing',
+    'AI ROI platform pricing',
+    'self-hosted AI cost monitoring',
+    'free self-hosted AI observability',
+    'AI gateway pricing',
+    'LLM cost tracking pricing',
+  ],
+}
+
+const T = true
+const F = false
+
+export const PRICING = {
+  crumbs: { home: 'Home', page: 'Pricing' },
+  title: 'Pricing',
+  hero: {
+    line: 'Start free. Grow when AI pays off.',
+    pixel: 'Level up',
+    sub: 'Run OpenLIT free on your own servers, or join the waitlist for OpenLIT Cloud: Free, Pro and Max plans, and Enterprise for the whole company.',
+    play: 'Climb the plans',
+  },
+  switch: {
+    label: 'How you run OpenLIT',
+    cloud: { name: 'Cloud', note: 'We host it' },
+    self: { name: 'Self-hosted', note: 'Your servers' },
+  },
+  plansTitle: 'Pick your plan',
+  cloudNote:
+    'OpenLIT Cloud is not open yet. Join the waitlist and we’ll tell you the day it opens.',
+  selfNote: 'The free self-hosted edition is yours today. Enterprise adds what a company needs.',
+  recommended: 'Recommended',
+  links: {},
+  cloudPlans: [
+    {
+      id: 'free',
+      name: 'Free',
+      tag: 'LV 1',
+      line: 'Hosted for you, to start measuring.',
+      price: 0,
+      priceNote: 'Usage limits announced at launch.',
+      cta: { label: 'Join the waitlist', to: 'waitlist' },
+      intro: 'Hosted by OpenLIT, with:',
+      points: [
+        'Every feature of the self-hosted edition',
+        'AI Assistant, Topics, Improvements and Alerts',
+        'The assistant on OpenLIT’s own model, nothing to set up',
+        'Community support',
+      ],
+    },
+    {
+      id: 'pro',
+      name: 'Pro',
+      tag: 'LV 2',
+      line: 'For teams with agents in production.',
+      price: 'At launch',
+      priceNote: 'Price announced when Cloud opens.',
+      cta: { label: 'Join the waitlist', to: 'waitlist' },
+      intro: 'Everything in Free, plus:',
+      points: ['Higher usage limits, set at launch', 'Email support'],
+      recommended: true,
+    },
+    {
+      id: 'max',
+      name: 'Max',
+      tag: 'LV 3',
+      line: 'For companies running many agents.',
+      price: 'At launch',
+      priceNote: 'Price announced when Cloud opens.',
+      cta: { label: 'Join the waitlist', to: 'waitlist' },
+      intro: 'Everything in Pro, plus:',
+      points: ['The highest usage limits, set at launch', 'Priority support'],
+    },
+    {
+      id: 'enterprise',
+      name: 'Enterprise',
+      tag: 'BOSS',
+      line: 'For the whole company, hosted or on your servers.',
+      price: 'Contact us',
+      priceNote: 'Priced with you.',
+      cta: { label: 'Contact sales', to: 'contact' },
+      intro: 'Everything in Max, plus:',
+      points: [
+        'Hosted by OpenLIT, or on your own servers with a license key',
+        'Usage and terms agreed with you',
+        'Dedicated support',
+        'Help rolling out single sign-on, SCIM and roles',
+      ],
+    },
+  ] satisfies Plan[] as Plan[],
+  selfPlans: [
+    {
+      id: 'self',
+      name: 'Self-hosted',
+      tag: 'HOME',
+      line: 'The free self-hosted edition, on your own servers.',
+      price: 0,
+      priceNote: 'Free on your servers. You set the limits.',
+      cta: { label: 'Deploy from GitHub', to: 'github' },
+      second: { label: 'Read the docs', to: 'docs' },
+      intro: 'Everything one team needs:',
+      points: [
+        'Gateway, ROI, Explore and Dashboards',
+        'Evaluations, Experiments, Datasets and Toolkit',
+        'Single sign-on (OIDC and SAML), SCIM, roles and an audit log',
+        'Your telemetry stays in your own stores',
+        'Community support on GitHub',
+      ],
+    },
+    {
+      id: 'self-enterprise',
+      name: 'Enterprise',
+      tag: 'BOSS',
+      line: 'The Cloud features, on your own servers.',
+      price: 'Contact us',
+      priceNote: 'Licensed per organization.',
+      cta: { label: 'Contact sales', to: 'contact' },
+      intro: 'Everything in Self-hosted, plus:',
+      points: [
+        'AI Assistant on your own AI provider, in Slack and Microsoft Teams',
+        'Topics, Improvements and Alerts',
+        'ROI proof from Salesforce, HubSpot, Zendesk, Snowflake and more',
+        'An org-wide score library, redaction and release reviews',
+        'Dedicated support',
+      ],
+    },
+  ] satisfies Plan[] as Plan[],
+  compare: {
+    title: 'Compare plans',
+    feature: 'Feature',
+    columns: {
+      self: 'Self-hosted',
+      free: 'Free',
+      pro: 'Pro',
+      max: 'Max',
+      enterprise: 'Enterprise',
+    } satisfies Record<PlanColumn, string>,
+    yes: 'Included',
+    no: 'Not included',
+    note: 'Cloud usage limits and Pro and Max prices are announced when Cloud opens.',
+    scroll: 'Scroll for more plans',
+  },
+  faqTitle: 'Questions',
+  questions: 'Questions? Email',
+}
+
+export const PRICING_COMPARE: CompareGroup[] = [
+  {
+    group: 'Cost and value',
+    rows: [
+      {
+        name: 'Gateway: one endpoint, fallbacks, budgets, caching, guardrails',
+        feature: 'gateway',
+        cells: [T, T, T, T, T],
+      },
+      { name: 'Semantic cache and automatic routing', cells: [F, T, T, T, T] },
+      {
+        name: 'ROI per agent: cost, results that held up, value',
+        feature: 'roi',
+        cells: [T, T, T, T, T],
+      },
+      { name: 'ROI across every project', cells: [F, T, T, T, T] },
+      {
+        name: 'Proof from business systems (Salesforce, HubSpot, Zendesk, warehouses)',
+        cells: [F, T, T, T, T],
+      },
+      {
+        name: 'Improvements: savings ranked, tested and verified',
+        feature: 'improvements',
+        cells: [F, T, T, T, T],
+      },
+      {
+        name: 'Topics: what people ask and what each costs',
+        feature: 'topics',
+        cells: [F, T, T, T, T],
+      },
+    ],
+  },
+  {
+    group: 'See and explore',
+    rows: [
+      {
+        name: 'Explore: sessions, traces, logs and metrics',
+        feature: 'explore',
+        cells: [T, T, T, T, T],
+      },
+      { name: 'Dashboards', feature: 'dashboards', cells: [T, T, T, T, T] },
+      {
+        name: 'Alerts to Slack, Microsoft Teams, PagerDuty, email and more',
+        feature: 'alerts',
+        cells: [F, T, T, T, T],
+      },
+      {
+        name: 'Built-in store, ClickHouse, Prometheus, Loki and Tempo',
+        feature: 'data-sources',
+        cells: [T, T, T, T, T],
+      },
+      { name: 'SigNoz, GreptimeDB and PostHog as stores', cells: [F, T, T, T, T] },
+    ],
+  },
+  {
+    group: 'Quality',
+    rows: [
+      {
+        name: 'Evaluations: checks, LLM judges, people’s scores',
+        feature: 'evaluations',
+        cells: [T, T, T, T, T],
+      },
+      { name: 'Org score library, policies and protected scores', cells: [F, T, T, T, T] },
+      {
+        name: 'Experiments with CI gates',
+        feature: 'experiments',
+        cells: [T, T, T, T, T],
+      },
+      { name: 'Protected baselines', cells: [F, T, T, T, T] },
+      { name: 'Datasets', feature: 'datasets', cells: [T, T, T, T, T] },
+      { name: 'Redaction of personal data, protected datasets', cells: [F, T, T, T, T] },
+      {
+        name: 'Toolkit: skills, prompts, rules and MCP servers',
+        feature: 'toolkit',
+        cells: [T, T, T, T, T],
+      },
+      { name: 'Release reviews for prompts', cells: [F, T, T, T, T] },
+      { name: 'Autopilot for datasets, evaluations and experiments', cells: [F, T, T, T, T] },
+    ],
+  },
+  {
+    group: 'AI Assistant',
+    rows: [
+      {
+        name: 'AI Assistant: answers from your data, changes only when you approve',
+        feature: 'ai-assistant',
+        cells: [F, T, T, T, T],
+      },
+      { name: 'On OpenLIT’s own model, nothing to set up', cells: [F, T, T, T, 'In Cloud'] },
+      { name: 'In Slack and Microsoft Teams', cells: [F, T, T, T, T] },
+      {
+        name: 'GitHub: bring in skills and datasets, open fix pull requests',
+        cells: [F, T, T, T, T],
+      },
+    ],
+  },
+  {
+    group: 'Security and admin',
+    rows: [
+      { name: 'Roles, teams and custom roles', cells: [T, T, T, T, T] },
+      { name: 'Single sign-on (OIDC and SAML) and SCIM', cells: [T, T, T, T, T] },
+      { name: 'Two-factor sign-in and passkeys', cells: [T, T, T, T, T] },
+      { name: 'Audit log', cells: [T, T, T, T, T] },
+      { name: 'Org exports', cells: [T, T, T, T, T] },
+    ],
+  },
+  {
+    group: 'Plan',
+    rows: [
+      {
+        name: 'Where it runs',
+        cells: [
+          'Your servers',
+          'OpenLIT Cloud',
+          'OpenLIT Cloud',
+          'OpenLIT Cloud',
+          'Cloud or yours',
+        ],
+      },
+      {
+        name: 'Usage limits',
+        cells: ['You set them', 'At launch', 'Higher', 'Highest', 'Agreed with you'],
+      },
+      { name: 'Support', cells: ['Community', 'Community', 'Email', 'Priority', 'Dedicated'] },
+    ],
+  },
+]
+
+export const PRICING_FAQ: PricingFaqItem[] = [
+  {
+    q: 'What does OpenLIT cost?',
+    a: 'The self-hosted edition is free on your own servers. OpenLIT Cloud has a Free plan at $0, and Pro and Max plans whose prices are announced when Cloud opens. Enterprise is priced with you, hosted by OpenLIT or on your own servers.',
+  },
+  {
+    q: 'What’s the difference between Cloud and Self-hosted?',
+    a: 'Self-hosted runs on your servers and you operate it. Cloud is run by OpenLIT, and adds the features an organization needs: the AI Assistant, Topics, Improvements, Alerts and more. Enterprise brings those features to your own servers with a license key.',
+  },
+  {
+    q: 'Is the free self-hosted edition limited?',
+    a: 'It isn’t a trial. It includes Gateway, ROI, Explore, Dashboards, Evaluations, Experiments, Datasets and Toolkit, plus single sign-on, SCIM, roles and an audit log. You set its usage limits yourself.',
+  },
+  {
+    q: 'Which features need Cloud or Enterprise?',
+    a: 'The AI Assistant, Topics, Improvements, Alerts, the GitHub app, SigNoz, GreptimeDB and PostHog stores, ROI proof from business systems, and organization controls such as the org score library, redaction, protected baselines and release reviews.',
+  },
+  {
+    q: 'How do Free, Pro and Max differ?',
+    a: 'They share the same features. They differ in usage limits and support: Pro has higher limits and email support, Max the highest limits and priority support. Limits and prices are announced when Cloud opens.',
+  },
+  {
+    q: 'When does OpenLIT Cloud open?',
+    a: 'Soon. Join the waitlist and we’ll tell you the day it opens, with the prices of Pro and Max.',
+  },
+  {
+    q: 'Do I need my own AI provider for the assistant?',
+    a: 'Not in Cloud: the assistant runs on OpenLIT’s own model with nothing to set up. On your own servers, Enterprise runs it on the AI provider you connect.',
+  },
+  {
+    q: 'Where does my data stay?',
+    a: 'OpenLIT reads your telemetry where you keep it, through its data sources, and doesn’t copy it out. Self-hosted, everything stays on your servers.',
+  },
+  {
+    q: 'Is single sign-on extra?',
+    a: 'No. Single sign-on (OIDC and SAML), SCIM, roles, two-factor sign-in and the audit log are in every plan, the free self-hosted edition included.',
+  },
+]

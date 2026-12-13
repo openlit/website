@@ -1,7 +1,5 @@
 import { buildOpenApiDocument } from 'lib/agent/openapi-document'
 
-export const runtime = 'edge'
-
 export function GET() {
   return Response.json(buildOpenApiDocument(), {
     headers: {
