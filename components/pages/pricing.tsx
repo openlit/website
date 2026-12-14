@@ -34,8 +34,8 @@ export function pricingMetadata(locale: Locale) {
 }
 
 /**
- * The plans as Offers. Only plans with a set price carry one: Pro and Max
- * are priced at launch and Enterprise with each customer, so theirs is left out.
+ * The plans as Offers. Only plans with a set price carry one: Enterprise is
+ * priced with each customer, so its price is left out.
  */
 function offers(page: typeof PRICING, words: typeof PRICING_SCHEMA): PricingOffer[] {
   const one = (p: Plan, id: string, prefix: string, category: string, preorder: boolean) => ({

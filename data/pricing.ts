@@ -5,9 +5,8 @@
  * What's in which edition follows openlit-platform: plugins/<id> ship in the
  * free self-hosted edition; plugins/cloud/<id> and each plugin's cloud/
  * overlay are commercial (Cloud, and Enterprise: self-hosted with a license,
- * docs/RULES.md rule 7). The platform defines no differences between Cloud
- * Free, Pro and Max yet, so those plans differ only in usage limits (set per
- * plan at launch, internal/quota) and support.
+ * docs/RULES.md rule 7). Cloud Free, Pro and Max differ in features and
+ * limits as openlit-platform's docs/research/pricing.md sets them.
  */
 
 /** A cell of the comparison table: included, not included, or a few words. */
@@ -68,14 +67,14 @@ export const PRICING_SCHEMA = {
   cloudService: {
     name: 'OpenLIT Cloud',
     type: 'Hosted AI cost and ROI platform',
-    description: 'OpenLIT hosted by OpenLIT: Free, Pro, Max and Enterprise. Coming soon.',
+    description: 'OpenLIT hosted by OpenLIT: Free, Pro at $49 a month, Max at $399 a month, and Enterprise. Coming soon.',
   },
 }
 
 export const PRICING_SEO: { title: string; description: string; keywords: string[] } = {
   title: 'Pricing: Free Self-Hosted, Cloud and Enterprise',
   description:
-    'Run OpenLIT free on your own servers, or join the OpenLIT Cloud waitlist: Free at $0, Pro and Max priced at launch, and Enterprise priced with you.',
+    'Run OpenLIT free on your own servers, or join the OpenLIT Cloud waitlist: Free at $0, Pro at $49 a month, Max at $399 a month, and Enterprise priced with you.',
   keywords: [
     'OpenLIT pricing',
     'OpenLIT Cloud',
@@ -117,15 +116,16 @@ export const PRICING = {
       id: 'free',
       name: 'Free',
       tag: 'LV 1',
-      line: 'Hosted for you, to start measuring.',
+      line: 'Hosted for you, for one engineer to start measuring.',
       price: 0,
-      priceNote: 'Usage limits announced at launch.',
+      priceNote: 'One seat, free for good.',
       cta: { label: 'Join the waitlist', to: 'waitlist' },
       intro: 'Hosted by OpenLIT, with:',
       points: [
-        'Every feature of the self-hosted edition',
-        'AI Assistant, Topics, Improvements and Alerts',
-        'The assistant on OpenLIT’s own model, nothing to set up',
+        'Gateway, Explore, Dashboards, Evaluations, Experiments, Datasets and Toolkit',
+        'ROI for up to 5 KPIs',
+        'AI Assistant (1M tokens a month) and Improvements findings',
+        '1 GB of data a month, kept 7 days',
         'Community support',
       ],
     },
@@ -134,11 +134,18 @@ export const PRICING = {
       name: 'Pro',
       tag: 'LV 2',
       line: 'For teams with agents in production.',
-      price: 'At launch',
-      priceNote: 'Price announced when Cloud opens.',
+      price: 49,
+      priceNote: 'Per organization a month, or $490 a year.',
       cta: { label: 'Join the waitlist', to: 'waitlist' },
       intro: 'Everything in Free, plus:',
-      points: ['Higher usage limits, set at launch', 'Email support'],
+      points: [
+        '10 seats and 10 projects',
+        '25 GB of data a month, kept 30 days, then $2 a GB',
+        'Autopilot, Topics and unlimited ROI KPIs',
+        'Single sign-on (OIDC and SAML)',
+        'Slack, Microsoft Teams, alert channels and the GitHub app',
+        'Email support',
+      ],
       recommended: true,
     },
     {
@@ -146,11 +153,17 @@ export const PRICING = {
       name: 'Max',
       tag: 'LV 3',
       line: 'For companies running many agents.',
-      price: 'At launch',
-      priceNote: 'Price announced when Cloud opens.',
+      price: 399,
+      priceNote: 'Per organization a month, or $3,990 a year.',
       cta: { label: 'Join the waitlist', to: 'waitlist' },
       intro: 'Everything in Pro, plus:',
-      points: ['The highest usage limits, set at launch', 'Priority support'],
+      points: [
+        'Unlimited seats and projects',
+        '250 GB of data a month, kept 90 days, then $1.50 a GB',
+        'SCIM, custom roles and a year of audit log',
+        'Org score library, protected baselines and release reviews',
+        'Priority support',
+      ],
     },
     {
       id: 'enterprise',
@@ -162,10 +175,10 @@ export const PRICING = {
       cta: { label: 'Contact sales', to: 'contact' },
       intro: 'Everything in Max, plus:',
       points: [
-        'Hosted by OpenLIT, or on your own servers with a license key',
-        'Usage and terms agreed with you',
-        'Dedicated support',
-        'Help rolling out single sign-on, SCIM and roles',
+        'A dedicated deployment, or your own servers with a license key',
+        'Seats, data and retention agreed with you',
+        'Your own encryption key (KMS) and a HIPAA BAA',
+        'Dedicated support with an SLA',
       ],
     },
   ] satisfies Plan[] as Plan[],
@@ -176,12 +189,12 @@ export const PRICING = {
       tag: 'HOME',
       line: 'The free self-hosted edition, on your own servers.',
       price: 0,
-      priceNote: 'Free on your servers. You set the limits.',
+      priceNote: 'Free on your servers, with no usage limits.',
       cta: { label: 'Deploy from GitHub', to: 'github' },
       second: { label: 'Read the docs', to: 'docs' },
       intro: 'Everything one team needs:',
       points: [
-        'Gateway, ROI, Explore and Dashboards',
+        'Gateway, Explore and Dashboards',
         'Evaluations, Experiments, Datasets and Toolkit',
         'Single sign-on (OIDC and SAML), SCIM, roles and an audit log',
         'Your telemetry stays in your own stores',
@@ -194,15 +207,15 @@ export const PRICING = {
       tag: 'BOSS',
       line: 'The Cloud features, on your own servers.',
       price: 'Contact us',
-      priceNote: 'Licensed per organization.',
+      priceNote: 'Licensed per contract.',
       cta: { label: 'Contact sales', to: 'contact' },
       intro: 'Everything in Self-hosted, plus:',
       points: [
+        'ROI, with proof from Salesforce, HubSpot, Zendesk, Snowflake and more',
         'AI Assistant on your own AI provider, in Slack and Microsoft Teams',
-        'Topics, Improvements and Alerts',
-        'ROI proof from Salesforce, HubSpot, Zendesk, Snowflake and more',
+        'Topics, Improvements, autopilot and Alerts',
         'An org-wide score library, redaction and release reviews',
-        'Dedicated support',
+        'Dedicated support with an SLA',
       ],
     },
   ] satisfies Plan[] as Plan[],
@@ -218,7 +231,7 @@ export const PRICING = {
     } satisfies Record<PlanColumn, string>,
     yes: 'Included',
     no: 'Not included',
-    note: 'Cloud usage limits and Pro and Max prices are announced when Cloud opens.',
+    note: 'Cloud prices are per organization. 1 GB is about a million spans without prompts and responses. Pro and Max bill data over the included amount under a spend cap you set; other limits stop at the plan’s number.',
     scroll: 'Scroll for more plans',
   },
   faqTitle: 'Questions',
@@ -234,16 +247,16 @@ export const PRICING_COMPARE: CompareGroup[] = [
         feature: 'gateway',
         cells: [T, T, T, T, T],
       },
-      { name: 'Semantic cache and automatic routing', cells: [F, T, T, T, T] },
+      { name: 'Semantic cache and automatic routing', cells: [F, F, T, T, T] },
       {
         name: 'ROI per agent: cost, results that held up, value',
         feature: 'roi',
-        cells: [T, T, T, T, T],
+        cells: [F, '5 KPIs', 'Unlimited', 'Unlimited', 'Unlimited'],
       },
-      { name: 'ROI across every project', cells: [F, T, T, T, T] },
+      { name: 'ROI across every project', cells: [F, F, T, T, T] },
       {
         name: 'Proof from business systems (Salesforce, HubSpot, Zendesk, warehouses)',
-        cells: [F, T, T, T, T],
+        cells: [F, F, T, T, T],
       },
       {
         name: 'Improvements: savings ranked, tested and verified',
@@ -251,9 +264,13 @@ export const PRICING_COMPARE: CompareGroup[] = [
         cells: [F, T, T, T, T],
       },
       {
+        name: 'Improvements investigations a month',
+        cells: [F, '5', '100', 'Unlimited', 'Unlimited'],
+      },
+      {
         name: 'Topics: what people ask and what each costs',
         feature: 'topics',
-        cells: [F, T, T, T, T],
+        cells: [F, F, T, T, T],
       },
     ],
   },
@@ -265,18 +282,26 @@ export const PRICING_COMPARE: CompareGroup[] = [
         feature: 'explore',
         cells: [T, T, T, T, T],
       },
-      { name: 'Dashboards', feature: 'dashboards', cells: [T, T, T, T, T] },
       {
-        name: 'Alerts to Slack, Microsoft Teams, PagerDuty, email and more',
+        name: 'Dashboards',
+        feature: 'dashboards',
+        cells: ['Unlimited', '5', 'Unlimited', 'Unlimited', 'Unlimited'],
+      },
+      {
+        name: 'Alerts on cost, errors and quality',
         feature: 'alerts',
-        cells: [F, T, T, T, T],
+        cells: [F, 'Email only', T, T, T],
+      },
+      {
+        name: 'Alerts to Slack, Microsoft Teams, PagerDuty, webhooks and more',
+        cells: [F, F, T, T, T],
       },
       {
         name: 'Built-in store, ClickHouse, Prometheus, Loki and Tempo',
         feature: 'data-sources',
         cells: [T, T, T, T, T],
       },
-      { name: 'SigNoz, GreptimeDB and PostHog as stores', cells: [F, T, T, T, T] },
+      { name: 'SigNoz, GreptimeDB and PostHog as stores', cells: [F, F, T, T, T] },
     ],
   },
   {
@@ -287,22 +312,39 @@ export const PRICING_COMPARE: CompareGroup[] = [
         feature: 'evaluations',
         cells: [T, T, T, T, T],
       },
-      { name: 'Org score library, policies and protected scores', cells: [F, T, T, T, T] },
+      {
+        name: 'Live scores on production traffic',
+        cells: ['Unlimited', '5', '20', 'Unlimited', 'Unlimited'],
+      },
+      {
+        name: 'Results judged a month',
+        cells: ['Unlimited', '10k', '500k', '5M', 'Unlimited'],
+      },
+      { name: 'Org score library, policies and protected scores', cells: [F, F, F, T, T] },
       {
         name: 'Experiments with CI gates',
         feature: 'experiments',
         cells: [T, T, T, T, T],
       },
-      { name: 'Protected baselines', cells: [F, T, T, T, T] },
-      { name: 'Datasets', feature: 'datasets', cells: [T, T, T, T, T] },
-      { name: 'Redaction of personal data, protected datasets', cells: [F, T, T, T, T] },
+      {
+        name: 'Experiment runs a month',
+        cells: ['Unlimited', '15', '500', 'Unlimited', 'Unlimited'],
+      },
+      { name: 'Sandboxes for coding-agent experiments (E2B, Vercel)', cells: [F, F, T, T, T] },
+      { name: 'Protected baselines', cells: [F, F, F, T, T] },
+      {
+        name: 'Datasets',
+        feature: 'datasets',
+        cells: ['Unlimited', '5', '100', 'Unlimited', 'Unlimited'],
+      },
+      { name: 'Redaction of personal data, protected datasets', cells: [F, F, T, T, T] },
       {
         name: 'Toolkit: skills, prompts, rules and MCP servers',
         feature: 'toolkit',
-        cells: [T, T, T, T, T],
+        cells: ['Unlimited', '25', 'Unlimited', 'Unlimited', 'Unlimited'],
       },
-      { name: 'Release reviews for prompts', cells: [F, T, T, T, T] },
-      { name: 'Autopilot for datasets, evaluations and experiments', cells: [F, T, T, T, T] },
+      { name: 'Release reviews for prompts', cells: [F, F, F, T, T] },
+      { name: 'Autopilot for datasets, evaluations and experiments', cells: [F, F, T, T, T] },
     ],
   },
   {
@@ -311,24 +353,27 @@ export const PRICING_COMPARE: CompareGroup[] = [
       {
         name: 'AI Assistant: answers from your data, changes only when you approve',
         feature: 'ai-assistant',
-        cells: [F, T, T, T, T],
+        cells: [F, '1M tokens a month', '20M tokens a month', 'Unlimited', 'Unlimited'],
       },
       { name: 'On OpenLIT’s own model, nothing to set up', cells: [F, T, T, T, 'In Cloud'] },
-      { name: 'In Slack and Microsoft Teams', cells: [F, T, T, T, T] },
+      { name: 'In Slack and Microsoft Teams', cells: [F, F, T, T, T] },
       {
         name: 'GitHub: bring in skills and datasets, open fix pull requests',
-        cells: [F, T, T, T, T],
+        cells: [F, F, T, T, T],
       },
     ],
   },
   {
     group: 'Security and admin',
     rows: [
-      { name: 'Roles, teams and custom roles', cells: [T, T, T, T, T] },
-      { name: 'Single sign-on (OIDC and SAML) and SCIM', cells: [T, T, T, T, T] },
+      { name: 'Roles and teams', cells: [T, T, T, T, T] },
+      { name: 'Custom roles', cells: [T, F, F, T, T] },
+      { name: 'Single sign-on (OIDC and SAML)', cells: [T, F, T, T, T] },
+      { name: 'SCIM', cells: [T, F, F, T, T] },
       { name: 'Two-factor sign-in and passkeys', cells: [T, T, T, T, T] },
-      { name: 'Audit log', cells: [T, T, T, T, T] },
+      { name: 'Audit log', cells: [T, F, F, '1 year', T] },
       { name: 'Org exports', cells: [T, T, T, T, T] },
+      { name: 'Your own encryption key (KMS)', cells: [F, F, F, F, T] },
     ],
   },
   {
@@ -338,17 +383,33 @@ export const PRICING_COMPARE: CompareGroup[] = [
         name: 'Where it runs',
         cells: [
           'Your servers',
-          'OpenLIT Cloud',
-          'OpenLIT Cloud',
-          'OpenLIT Cloud',
+          'OpenLIT Cloud (US)',
+          'OpenLIT Cloud (US)',
+          'OpenLIT Cloud (US)',
           'Cloud or yours',
         ],
       },
+      { name: 'Seats', cells: ['Unlimited', '1', '10', 'Unlimited', 'Agreed with you'] },
+      { name: 'Projects', cells: ['Unlimited', '2', '10', 'Unlimited', 'Unlimited'] },
+      { name: 'Data sources', cells: ['Unlimited', '2', '10', 'Unlimited', 'Unlimited'] },
       {
-        name: 'Usage limits',
-        cells: ['You set them', 'At launch', 'Higher', 'Highest', 'Agreed with you'],
+        name: 'Data sent to OpenLIT’s store a month',
+        cells: [
+          'Your own stores',
+          '1 GB',
+          '25 GB, then $2 a GB',
+          '250 GB, then $1.50 a GB',
+          'Agreed with you',
+        ],
       },
-      { name: 'Support', cells: ['Community', 'Community', 'Email', 'Priority', 'Dedicated'] },
+      {
+        name: 'Data kept',
+        cells: ['You choose', '7 days', '30 days', '90 days', 'Agreed with you'],
+      },
+      {
+        name: 'Support',
+        cells: ['Community', 'Community', 'Email', 'Priority', 'Dedicated, with an SLA'],
+      },
     ],
   },
 ]
@@ -356,27 +417,39 @@ export const PRICING_COMPARE: CompareGroup[] = [
 export const PRICING_FAQ: PricingFaqItem[] = [
   {
     q: 'What does OpenLIT cost?',
-    a: 'The self-hosted edition is free on your own servers. OpenLIT Cloud has a Free plan at $0, and Pro and Max plans whose prices are announced when Cloud opens. Enterprise is priced with you, hosted by OpenLIT or on your own servers.',
+    a: 'The self-hosted edition is free on your own servers. OpenLIT Cloud is $0 on Free, $49 a month on Pro and $399 a month on Max, per organization, or ten months’ price for a year. Enterprise is priced with you, hosted by OpenLIT or on your own servers.',
   },
   {
     q: 'What’s the difference between Cloud and Self-hosted?',
-    a: 'Self-hosted runs on your servers and you operate it. Cloud is run by OpenLIT, and adds the features an organization needs: the AI Assistant, Topics, Improvements, Alerts and more. Enterprise brings those features to your own servers with a license key.',
+    a: 'Self-hosted runs on your servers and you operate it. Cloud is run by OpenLIT, and adds ROI, the AI Assistant, Topics, Improvements, Alerts and more. Enterprise brings those features to your own servers with a license key.',
   },
   {
     q: 'Is the free self-hosted edition limited?',
-    a: 'It isn’t a trial. It includes Gateway, ROI, Explore, Dashboards, Evaluations, Experiments, Datasets and Toolkit, plus single sign-on, SCIM, roles and an audit log. You set its usage limits yourself.',
+    a: 'It isn’t a trial, and it has no usage limits. It includes Gateway, Explore, Dashboards, Evaluations, Experiments, Datasets and Toolkit, plus single sign-on, SCIM, roles and an audit log.',
   },
   {
     q: 'Which features need Cloud or Enterprise?',
-    a: 'The AI Assistant, Topics, Improvements, Alerts, the GitHub app, SigNoz, GreptimeDB and PostHog stores, ROI proof from business systems, and organization controls such as the org score library, redaction, protected baselines and release reviews.',
+    a: 'ROI, the AI Assistant, Topics, Improvements, Alerts, the GitHub app, SigNoz, GreptimeDB and PostHog stores, and organization controls such as the org score library, redaction, protected baselines and release reviews.',
   },
   {
     q: 'How do Free, Pro and Max differ?',
-    a: 'They share the same features. They differ in usage limits and support: Pro has higher limits and email support, Max the highest limits and priority support. Limits and prices are announced when Cloud opens.',
+    a: 'Free is for one engineer: one seat, 1 GB of data a month kept 7 days, and small limits. Pro adds 10 seats, 25 GB kept 30 days, autopilot, Topics, single sign-on, and Slack, Microsoft Teams and the GitHub app. Max has unlimited seats, 250 GB kept 90 days, SCIM, custom roles, the audit log and the org controls. The table has every limit.',
+  },
+  {
+    q: 'How much is 1 GB of data?',
+    a: 'About a million spans without prompts and responses, or about 200,000 with them. That’s more than one engineer’s coding agent sends in a month, used three hours a day. Data you keep in your own stores doesn’t count.',
+  },
+  {
+    q: 'What happens when I reach a limit?',
+    a: 'On Free, OpenLIT stops taking new data and new items until next month or an upgrade. On Pro and Max, data over the included amount is billed per GB, under a spend cap you set; other limits stop at the plan’s number. Changing plans deletes nothing.',
+  },
+  {
+    q: 'How is the AI Assistant counted?',
+    a: 'In tokens, so a long question counts for what it costs: 1M tokens a month on Free, 20M on Pro, and no limit on Max.',
   },
   {
     q: 'When does OpenLIT Cloud open?',
-    a: 'Soon. Join the waitlist and we’ll tell you the day it opens, with the prices of Pro and Max.',
+    a: 'Soon. Join the waitlist and we’ll tell you the day it opens.',
   },
   {
     q: 'Do I need my own AI provider for the assistant?',
@@ -384,10 +457,10 @@ export const PRICING_FAQ: PricingFaqItem[] = [
   },
   {
     q: 'Where does my data stay?',
-    a: 'OpenLIT reads your telemetry where you keep it, through its data sources, and doesn’t copy it out. Self-hosted, everything stays on your servers.',
+    a: 'OpenLIT reads your telemetry where you keep it, through its data sources, and doesn’t copy it out. OpenLIT Cloud runs in the US for now. Self-hosted, everything stays on your servers.',
   },
   {
     q: 'Is single sign-on extra?',
-    a: 'No. Single sign-on (OIDC and SAML), SCIM, roles, two-factor sign-in and the audit log are in every plan, the free self-hosted edition included.',
+    a: 'In Cloud, single sign-on (OIDC and SAML) comes with Pro, and SCIM, custom roles and the audit log with Max. The free self-hosted edition includes them all.',
   },
 ]
