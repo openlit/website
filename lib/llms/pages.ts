@@ -111,7 +111,7 @@ function planMarkdown(p: Plan) {
 
 ${p.line}
 
-- Price: ${price}. ${p.priceNote}
+- Price: ${price}${p.per ?? ''}.${p.priceNote ? ` ${p.priceNote}` : ''}
 - ${p.cta.label}${p.second ? `; ${p.second.label}` : ''}
 
 ${p.intro}

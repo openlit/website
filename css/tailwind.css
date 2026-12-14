@@ -524,9 +524,6 @@
 html:not(.dark) .rv-night {
   display: none;
 }
-.rv-daywash {
-  background: linear-gradient(to bottom, oklch(0.95 0.03 230), oklch(1 0 0 / 0) 70%);
-}
 .rv-kite {
   transform-origin: 50% 0;
   animation: rv-kite 3.2s steps(6, jump-none) infinite alternate;

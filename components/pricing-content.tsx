@@ -97,19 +97,45 @@ function PlanButton({
   )
 }
 
-function PlanCard({ plan: p, locale, i }: { plan: Plan; locale: Locale; i: number }) {
+/** A plan's card; a wide one (Enterprise under the Cloud plans) is a row: name, list, button. */
+function PlanCard({
+  plan: p,
+  locale,
+  i,
+  wide,
+}: {
+  plan: Plan
+  locale: Locale
+  i: number
+  wide?: boolean
+}) {
   const { t } = DATA[locale]
   const n = numbers(locale)
   const latin = locale === 'en'
   const price = typeof p.price === 'number' ? n.usd(p.price) : p.price
   const tone = TONE[p.id]
+  const buttons = (
+    <div className={cn('flex flex-col gap-2', !wide && 'mt-6')}>
+      <PlanButton
+        to={p.cta.to}
+        label={p.cta.label}
+        primary={!!p.recommended || p.id === 'self' || !!wide}
+        locale={locale}
+      />
+      {p.second && (
+        <PlanButton to={p.second.to} label={p.second.label} primary={false} locale={locale} />
+      )}
+    </div>
+  )
   return (
     <Tile
       as="article"
       aria-labelledby={`plan-${p.id}`}
       className={cn(
-        'relative flex flex-col px-6 pb-9 pt-8 sm:px-7',
-        p.recommended ? 'bg-fp-surface' : 'bg-fp-bg'
+        'relative flex flex-col px-6 sm:px-7',
+        wide ? 'py-8' : 'pb-9 pt-8',
+        p.recommended ? 'bg-fp-surface' : 'bg-fp-bg',
+        wide && 'md:col-span-3'
       )}
     >
       {/* The plan's colour along the top; the recommended one's is thicker. */}
@@ -118,75 +144,105 @@ function PlanCard({ plan: p, locale, i }: { plan: Plan; locale: Locale; i: numbe
         className={cn('absolute inset-x-0 top-0', p.recommended ? 'h-1.5' : 'h-[3px]')}
         style={{ background: tone }}
       />
-      <div className="flex flex-col" {...reveal(i)}>
-        <div className="flex items-start justify-between gap-3">
-          <Emblem id={p.id} className="size-11" />
-          <span className="flex flex-col items-end gap-2">
-            <span
-              aria-hidden="true"
-              className={`${pixelFont.className} text-[9px] leading-none`}
-              style={{ color: `color-mix(in oklab, ${tone}, black var(--px-deepen))` }}
-            >
-              {p.tag}
-            </span>
-            {p.recommended && (
-              <span
-                className={cn(
-                  'bg-[#fa7904] px-2 py-1 leading-none text-[#120c08] shadow-[2px_2px_0_#7a3a02]',
-                  latin ? `${pixelFont.className} text-[8px] uppercase` : 'text-[12px] font-bold'
-                )}
-              >
-                {t.recommended}
-              </span>
-            )}
-          </span>
-        </div>
-        <h3 id={`plan-${p.id}`} className="mt-5 text-[22px] font-medium leading-tight">
-          {p.name}
-        </h3>
-        <p className="mt-1.5 text-[15px] leading-snug text-fp-ink2 lg:min-h-[2lh]">{p.line}</p>
-        <p
-          className={cn(
-            'pixel-shadow mt-6 flex h-14 items-end leading-none text-fp-ink',
-            latin || typeof p.price === 'number'
-              ? `${pixelFont.className} uppercase`
-              : 'font-sans font-bold',
-            typeof p.price === 'number'
-              ? 'text-[clamp(2.25rem,3.4cqi,3rem)]'
-              : latin
-                ? 'text-[clamp(1.25rem,1.9cqi,1.6rem)]'
-                : 'text-[clamp(1.6rem,2.4cqi,2rem)]'
-          )}
-        >
-          {price}
-        </p>
-        <p className="mt-3 text-[13px] leading-snug text-fp-ink3">{p.priceNote}</p>
-        <div className="mt-6 flex flex-col gap-2">
-          <PlanButton
-            to={p.cta.to}
-            label={p.cta.label}
-            primary={!!p.recommended || p.id === 'self'}
-            locale={locale}
-          />
-          {p.second && (
-            <PlanButton to={p.second.to} label={p.second.label} primary={false} locale={locale} />
-          )}
-        </div>
-        <p className="mt-8 border-t border-dashed border-fp-line2 pt-5 text-[13px] text-fp-ink3">
-          {p.intro}
-        </p>
-        <ul className="mt-3 flex flex-col gap-2.5">
-          {p.points.map((pt) => (
-            <li key={pt} className="flex items-start gap-3 text-[15px] leading-snug text-fp-ink2">
+      <div
+        className={cn(
+          'flex flex-col',
+          wide &&
+            'md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,13rem)] md:items-center md:gap-x-8'
+        )}
+        {...reveal(i)}
+      >
+        <div className="flex flex-col">
+          <div className="flex items-start justify-between gap-3">
+            <Emblem id={p.id} className="size-11" />
+            <span className="flex flex-col items-end gap-2">
               <span
                 aria-hidden="true"
-                className="mt-[0.4em] size-2 shrink-0"
-                style={{ background: tone, boxShadow: '2px 2px 0 rgba(0,0,0,0.35)' }}
-              />
-              {pt}
-            </li>
-          ))}
-        </ul>
+                className={`${pixelFont.className} text-[9px] leading-none`}
+                style={{ color: `color-mix(in oklab, ${tone}, black var(--px-deepen))` }}
+              >
+                {p.tag}
+              </span>
+              {p.recommended && (
+                <span
+                  className={cn(
+                    'bg-[#fa7904] px-2 py-1 leading-none text-[#120c08] shadow-[2px_2px_0_#7a3a02]',
+                    latin ? `${pixelFont.className} text-[8px] uppercase` : 'text-[12px] font-bold'
+                  )}
+                >
+                  {t.recommended}
+                </span>
+              )}
+            </span>
+          </div>
+          <h3 id={`plan-${p.id}`} className="mt-5 text-[22px] font-medium leading-tight">
+            {p.name}
+          </h3>
+          <p
+            className={cn(
+              'mt-1.5 text-[15px] leading-snug text-fp-ink2',
+              !wide && 'lg:min-h-[2lh]'
+            )}
+          >
+            {p.line}
+          </p>
+          {!wide && (
+            <>
+              <p
+                className={cn(
+                  'pixel-shadow mt-6 flex h-14 items-end leading-none text-fp-ink',
+                  latin || typeof p.price === 'number'
+                    ? `${pixelFont.className} uppercase`
+                    : 'font-sans font-bold',
+                  typeof p.price === 'number'
+                    ? 'text-[clamp(2.25rem,3.4cqi,3rem)]'
+                    : latin
+                      ? 'text-[clamp(1.25rem,1.9cqi,1.6rem)]'
+                      : 'text-[clamp(1.6rem,2.4cqi,2rem)]'
+                )}
+              >
+                {price}
+                {p.per && (
+                  <span className="ms-1.5 font-sans text-[18px] normal-case text-fp-ink2">
+                    {p.per}
+                  </span>
+                )}
+              </p>
+              {p.priceNote && (
+                <p className="mt-3 text-[13px] leading-snug text-fp-ink3">{p.priceNote}</p>
+              )}
+              {buttons}
+            </>
+          )}
+        </div>
+        <div className="flex flex-col">
+          <p
+            className={cn(
+              'mt-8 border-t border-dashed border-fp-line2 pt-5 text-[13px] text-fp-ink3',
+              wide && 'md:mt-0 md:border-t-0 md:pt-0'
+            )}
+          >
+            {p.intro}
+          </p>
+          <ul
+            className={cn(
+              'mt-3 flex flex-col gap-2.5',
+              wide && 'lg:grid lg:grid-cols-2 lg:gap-x-8'
+            )}
+          >
+            {p.points.map((pt) => (
+              <li key={pt} className="flex items-start gap-3 text-[15px] leading-snug text-fp-ink2">
+                <span
+                  aria-hidden="true"
+                  className="mt-[0.4em] size-2 shrink-0"
+                  style={{ background: tone, boxShadow: '2px 2px 0 rgba(0,0,0,0.35)' }}
+                />
+                {pt}
+              </li>
+            ))}
+          </ul>
+        </div>
+        {wide && <div className="mt-8 md:mt-0">{buttons}</div>}
       </div>
     </Tile>
   )
@@ -365,9 +421,15 @@ export default function PricingContent({ locale = 'en' }: { locale?: Locale }) {
                   <p className="mx-auto mt-8 max-w-xl px-5 text-center text-[15px] leading-relaxed text-fp-ink2">
                     {t.cloudNote}
                   </p>
-                  <TileGrid as="div" className="mt-10 sm:grid-cols-2 xl:grid-cols-4">
+                  <TileGrid as="div" className="mt-10 md:grid-cols-3">
                     {t.cloudPlans.map((p, i) => (
-                      <PlanCard key={p.id} plan={p} locale={locale} i={i} />
+                      <PlanCard
+                        key={p.id}
+                        plan={p}
+                        locale={locale}
+                        i={i}
+                        wide={p.id === 'enterprise'}
+                      />
                     ))}
                   </TileGrid>
                 </>

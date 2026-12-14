@@ -1033,22 +1033,20 @@ function Kite({ body, light }: { body: string; light: string }) {
   )
 }
 
-/** A pixel cloud: rows of white with a soft grey underside. */
+/** A pixel cloud: the page's white, outlined in sky blue. */
 function Cloud({ w }: { w: number }) {
+  const d = `M0 24V16H${w * 0.15}V8H${w * 0.3}V0H${w * 0.6}V8H${w * 0.75}V16H${w}V24Z`
   return (
-    <svg viewBox={`0 0 ${w} 28`} width={w} height={28} shapeRendering="crispEdges">
-      <rect x={w * 0.3} y={0} width={w * 0.3} height={8} fill="#ffffff" />
-      <rect x={w * 0.15} y={8} width={w * 0.6} height={8} fill="#ffffff" />
-      <rect x={0} y={16} width={w} height={8} fill="#ffffff" />
-      <rect x={4} y={24} width={w - 8} height={4} fill="#dbe6ef" />
+    <svg viewBox={`-1 -1 ${w + 2} 26`} width={w + 2} height={26} shapeRendering="crispEdges">
+      <path d={d} fill="var(--fp-bg)" stroke="#8cc4e6" strokeWidth={2} />
     </svg>
   )
 }
 
 /**
  * The hero's sky, from the onboarding pill down. At night: stars in a tiled
- * pattern (so they stay square) and a few that twinkle. By day: a faint
- * blue wash, drifting clouds and two kites. Each set shows in its theme.
+ * pattern (so they stay square) and a few that twinkle. By day: white, with
+ * drifting clouds outlined in sky blue and a kite. Each set shows in its theme.
  */
 export function NightSky() {
   const stars = Array.from({ length: 14 }, (_, i) => ({
@@ -1093,21 +1091,17 @@ export function NightSky() {
         ))}
       </div>
       <div className="rv-day absolute inset-0 overflow-hidden">
-        <div className="rv-daywash absolute inset-0" />
-        <span className="rv-cloud absolute left-[6%] top-[14%]" style={{ animationDelay: '-8s' }}>
+        <span
+          className="rv-cloud absolute left-[6%] top-[14%] hidden sm:block"
+          style={{ animationDelay: '-8s' }}
+        >
           <Cloud w={96} />
-        </span>
-        <span className="rv-cloud absolute left-[62%] top-[8%]" style={{ animationDelay: '-30s' }}>
-          <Cloud w={72} />
         </span>
         <span className="rv-cloud absolute left-[80%] top-[30%] hidden sm:block">
           <Cloud w={120} />
         </span>
         <span className="rv-kite absolute left-[12%] top-[38%] hidden sm:block">
           <Kite body="#fa7904" light="#ffb15c" />
-        </span>
-        <span className="rv-kite absolute left-[84%] top-[46%]" style={{ animationDelay: '-1.6s' }}>
-          <Kite body="#3d8bbd" light="#8cc4e6" />
         </span>
       </div>
     </div>

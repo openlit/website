@@ -19,9 +19,11 @@ data files don't already make.
   assistant, agent run explorer, cost dashboards, topics, ranked cost savings,
   budget alerts, evaluations, experiments, datasets, shared prompts and MCP
   servers. Full list: `HOME_FEATURE_LIST` in `data/home.ts`.
-- **Pricing:** Self-hosted is free with no seat or usage limits. Enterprise
-  adds RBAC and audit logs. OpenLIT Cloud is on a waitlist: Free at $0, Pro and
-  Max priced at launch (`data/pricing.ts`).
+- **Pricing:** Self-hosted is free with no seat or usage limits. OpenLIT Cloud
+  is on a waitlist: Free at $0 (one seat, up to 50M tokens
+  tracked a month), Pro at $49 a month and Max at $199 a month. Enterprise is priced
+  with each customer, hosted or self-hosted with a license key
+  (`data/pricing.ts`).
 
 ## Target Audience
 

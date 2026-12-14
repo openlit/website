@@ -110,7 +110,7 @@ function pricingBody() {
         name: p.name,
         price: price(p),
         currency: price(p) === null ? null : 'USD',
-        price_note: p.priceNote,
+        price_note: p.priceNote ?? null,
         summary: p.line,
       })),
       url: 'https://openlit.io/pricing',

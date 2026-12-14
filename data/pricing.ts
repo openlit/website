@@ -28,7 +28,9 @@ export type Plan = {
   line: string
   /** A number is a price in dollars (formatted per language); a string is said as is. */
   price: number | string
-  priceNote: string
+  /** After a number price, small: "/mo". */
+  per?: string
+  priceNote?: string
   cta: { label: string; to: PlanLink }
   second?: { label: string; to: PlanLink }
   /** The line before the list: "Everything in Free, plus:". */
@@ -67,14 +69,14 @@ export const PRICING_SCHEMA = {
   cloudService: {
     name: 'OpenLIT Cloud',
     type: 'Hosted AI cost and ROI platform',
-    description: 'OpenLIT hosted by OpenLIT: Free, Pro at $49 a month, Max at $399 a month, and Enterprise. Coming soon.',
+    description: 'OpenLIT hosted by OpenLIT: Free, Pro at $49 a month, Max at $199 a month, and Enterprise. Coming soon.',
   },
 }
 
 export const PRICING_SEO: { title: string; description: string; keywords: string[] } = {
   title: 'Pricing: Free Self-Hosted, Cloud and Enterprise',
   description:
-    'Run OpenLIT free on your own servers, or join the OpenLIT Cloud waitlist: Free at $0, Pro at $49 a month, Max at $399 a month, and Enterprise priced with you.',
+    'Run OpenLIT free on your own servers, or join the OpenLIT Cloud waitlist: Free at $0, Pro at $49 a month, Max at $199 a month, and Enterprise priced with you.',
   keywords: [
     'OpenLIT pricing',
     'OpenLIT Cloud',
@@ -107,7 +109,7 @@ export const PRICING = {
   },
   plansTitle: 'Pick your plan',
   cloudNote:
-    'OpenLIT Cloud is not open yet. Join the waitlist and we’ll tell you the day it opens.',
+    'OpenLIT Cloud is not open yet. Join the waitlist and we’ll tell you the day it opens. Change or cancel your plan anytime; nothing is deleted.',
   selfNote: 'The free self-hosted edition is yours today. Enterprise adds what a company needs.',
   recommended: 'Recommended',
   links: {},
@@ -118,14 +120,14 @@ export const PRICING = {
       tag: 'LV 1',
       line: 'Hosted for you, for one engineer to start measuring.',
       price: 0,
-      priceNote: 'One seat, free for good.',
       cta: { label: 'Join the waitlist', to: 'waitlist' },
       intro: 'Hosted by OpenLIT, with:',
       points: [
         'Gateway, Explore, Dashboards, Evaluations, Experiments, Datasets and Toolkit',
         'ROI for up to 5 KPIs',
         'AI Assistant (1M tokens a month) and Improvements findings',
-        '1 GB of data a month, kept 7 days',
+        'Tracks up to 50M tokens a month',
+        'Data kept 7 days',
         'Community support',
       ],
     },
@@ -135,12 +137,13 @@ export const PRICING = {
       tag: 'LV 2',
       line: 'For teams with agents in production.',
       price: 49,
-      priceNote: 'Per organization a month, or $490 a year.',
+      per: '/mo',
       cta: { label: 'Join the waitlist', to: 'waitlist' },
       intro: 'Everything in Free, plus:',
       points: [
-        '10 seats and 10 projects',
-        '25 GB of data a month, kept 30 days, then $2 a GB',
+        '5 seats and 10 projects',
+        'Tracks up to 200M tokens a month, then $0.30 per 1M',
+        'Data kept 30 days',
         'Autopilot, Topics and unlimited ROI KPIs',
         'Single sign-on (OIDC and SAML)',
         'Slack, Microsoft Teams, alert channels and the GitHub app',
@@ -153,13 +156,14 @@ export const PRICING = {
       name: 'Max',
       tag: 'LV 3',
       line: 'For companies running many agents.',
-      price: 399,
-      priceNote: 'Per organization a month, or $3,990 a year.',
+      price: 199,
+      per: '/mo',
       cta: { label: 'Join the waitlist', to: 'waitlist' },
       intro: 'Everything in Pro, plus:',
       points: [
         'Unlimited seats and projects',
-        '250 GB of data a month, kept 90 days, then $1.50 a GB',
+        'Tracks up to 1B tokens a month, then $0.20 per 1M',
+        'Data kept 90 days',
         'SCIM, custom roles and a year of audit log',
         'Org score library, protected baselines and release reviews',
         'Priority support',
@@ -171,7 +175,6 @@ export const PRICING = {
       tag: 'BOSS',
       line: 'For the whole company, hosted or on your servers.',
       price: 'Contact us',
-      priceNote: 'Priced with you.',
       cta: { label: 'Contact sales', to: 'contact' },
       intro: 'Everything in Max, plus:',
       points: [
@@ -231,7 +234,7 @@ export const PRICING = {
     } satisfies Record<PlanColumn, string>,
     yes: 'Included',
     no: 'Not included',
-    note: 'Cloud prices are per organization. 1 GB is about a million spans without prompts and responses. Pro and Max bill data over the included amount under a spend cap you set; other limits stop at the plan’s number.',
+    note: 'Tokens are the input, output and cache-write tokens of your AI calls, counted from your traces in any data source; cached reads don’t count. 50M is about one engineer’s coding agent, three hours a day. Free pauses past its limit after a month’s warning; Pro and Max pay for tokens over theirs, up to a monthly cap you set. Other limits need an upgrade.',
     scroll: 'Scroll for more plans',
   },
   faqTitle: 'Questions',
@@ -355,7 +358,7 @@ export const PRICING_COMPARE: CompareGroup[] = [
         feature: 'ai-assistant',
         cells: [F, '1M tokens a month', '20M tokens a month', 'Unlimited', 'Unlimited'],
       },
-      { name: 'On OpenLIT’s own model, nothing to set up', cells: [F, T, T, T, 'In Cloud'] },
+      { name: 'Runs on your own AI provider (OpenAI, Anthropic and more)', cells: [F, T, T, T, T] },
       { name: 'In Slack and Microsoft Teams', cells: [F, F, T, T, T] },
       {
         name: 'GitHub: bring in skills and datasets, open fix pull requests',
@@ -389,16 +392,16 @@ export const PRICING_COMPARE: CompareGroup[] = [
           'Cloud or yours',
         ],
       },
-      { name: 'Seats', cells: ['Unlimited', '1', '10', 'Unlimited', 'Agreed with you'] },
+      { name: 'Seats', cells: ['Unlimited', '1', '5', 'Unlimited', 'Agreed with you'] },
       { name: 'Projects', cells: ['Unlimited', '2', '10', 'Unlimited', 'Unlimited'] },
       { name: 'Data sources', cells: ['Unlimited', '2', '10', 'Unlimited', 'Unlimited'] },
       {
-        name: 'Data sent to OpenLIT’s store a month',
+        name: 'Tokens tracked a month',
         cells: [
-          'Your own stores',
-          '1 GB',
-          '25 GB, then $2 a GB',
-          '250 GB, then $1.50 a GB',
+          'Unlimited',
+          'Up to 50M',
+          'Up to 200M, then $0.30 per 1M',
+          'Up to 1B, then $0.20 per 1M',
           'Agreed with you',
         ],
       },
@@ -417,7 +420,7 @@ export const PRICING_COMPARE: CompareGroup[] = [
 export const PRICING_FAQ: PricingFaqItem[] = [
   {
     q: 'What does OpenLIT cost?',
-    a: 'The self-hosted edition is free on your own servers. OpenLIT Cloud is $0 on Free, $49 a month on Pro and $399 a month on Max, per organization, or ten months’ price for a year. Enterprise is priced with you, hosted by OpenLIT or on your own servers.',
+    a: 'The self-hosted edition is free on your own servers. OpenLIT Cloud is $0 on Free, $49 a month on Pro and $199 a month on Max. Enterprise is priced with you, hosted by OpenLIT or on your own servers.',
   },
   {
     q: 'What’s the difference between Cloud and Self-hosted?',
@@ -433,15 +436,15 @@ export const PRICING_FAQ: PricingFaqItem[] = [
   },
   {
     q: 'How do Free, Pro and Max differ?',
-    a: 'Free is for one engineer: one seat, 1 GB of data a month kept 7 days, and small limits. Pro adds 10 seats, 25 GB kept 30 days, autopilot, Topics, single sign-on, and Slack, Microsoft Teams and the GitHub app. Max has unlimited seats, 250 GB kept 90 days, SCIM, custom roles, the audit log and the org controls. The table has every limit.',
+    a: 'Free is for one engineer: one seat, up to 50M tokens tracked a month, data kept 7 days, and small limits. Pro adds 5 seats, up to 200M tokens, data kept 30 days, autopilot, Topics, single sign-on, and Slack, Microsoft Teams and the GitHub app. Max has unlimited seats, up to 1B tokens, data kept 90 days, SCIM, custom roles, the audit log and the org controls. The table has every limit.',
   },
   {
-    q: 'How much is 1 GB of data?',
-    a: 'About a million spans without prompts and responses, or about 200,000 with them. That’s more than one engineer’s coding agent sends in a month, used three hours a day. Data you keep in your own stores doesn’t count.',
+    q: 'Which tokens count?',
+    a: 'The input, output and cache-write tokens of every AI call in your traces, from any data source, whether they’re in OpenLIT’s store or your own. Cached reads don’t count. 50M tokens a month covers one engineer’s coding agent used three hours a day.',
   },
   {
     q: 'What happens when I reach a limit?',
-    a: 'On Free, OpenLIT stops taking new data and new items until next month or an upgrade. On Pro and Max, data over the included amount is billed per GB, under a spend cap you set; other limits stop at the plan’s number. Changing plans deletes nothing.',
+    a: 'On Free, after a month’s warning, OpenLIT pauses processing past 50M tokens until next month or an upgrade; what’s collected stays readable. On Pro and Max, tokens over the plan’s amount are billed at $0.30 or $0.20 per 1M, up to a monthly cap you set: $150 on Pro by default, where Max costs the same and we offer it, and twice the plan price on Max. Other limits, like seats and projects, need an upgrade. Changing plans deletes nothing.',
   },
   {
     q: 'How is the AI Assistant counted?',
@@ -453,7 +456,7 @@ export const PRICING_FAQ: PricingFaqItem[] = [
   },
   {
     q: 'Do I need my own AI provider for the assistant?',
-    a: 'Not in Cloud: the assistant runs on OpenLIT’s own model with nothing to set up. On your own servers, Enterprise runs it on the AI provider you connect.',
+    a: 'Yes. In Cloud and on your own servers, the assistant runs on the AI provider you connect, so its model calls are billed to your own account. You can also use OpenLIT from the AI tools you already use, through its MCP server.',
   },
   {
     q: 'Where does my data stay?',

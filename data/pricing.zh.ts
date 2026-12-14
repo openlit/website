@@ -26,14 +26,14 @@ export const PRICING_SCHEMA_ZH: typeof PRICING_SCHEMA = {
   cloudService: {
     name: 'OpenLIT Cloud',
     type: '托管的 AI 成本与 ROI 平台',
-    description: '由 OpenLIT 托管的 OpenLIT：Free、每月 $49 的 Pro、每月 $399 的 Max 与企业版，即将推出。',
+    description: '由 OpenLIT 托管的 OpenLIT：Free、每月 $49 的 Pro、每月 $199 的 Max 与企业版，即将推出。',
   },
 }
 
 export const PRICING_SEO_ZH: typeof PRICING_SEO = {
   title: '价格：免费自托管、Cloud 与企业版',
   description:
-    '在自己的服务器上免费运行 OpenLIT，或加入 OpenLIT Cloud 候补名单。Cloud Free 为 $0，Pro 每月 $49，Max 每月 $399，企业版与你商定。看看每个方案为 AI 成本与 ROI 提供了什么。',
+    '在自己的服务器上免费运行 OpenLIT，或加入 OpenLIT Cloud 候补名单。Cloud Free 为 $0，Pro 每月 $49，Max 每月 $199，企业版与你商定。看看每个方案为 AI 成本与 ROI 提供了什么。',
   keywords: [
     'OpenLIT 价格',
     'OpenLIT 定价',
@@ -64,7 +64,7 @@ export const PRICING_ZH: typeof PRICING = {
     self: { name: '自托管', note: '你的服务器' },
   },
   plansTitle: '选择你的方案',
-  cloudNote: 'OpenLIT Cloud 尚未开放。加入候补名单，开放当天我们会通知你。',
+  cloudNote: 'OpenLIT Cloud 尚未开放。加入候补名单，开放当天我们会通知你。方案可随时更改或取消，不会删除任何内容。',
   selfNote: '免费自托管版今天就能用。企业版补上公司所需的能力。',
   recommended: '推荐',
   links: {},
@@ -75,14 +75,14 @@ export const PRICING_ZH: typeof PRICING = {
       tag: 'LV 1',
       line: '我们替你托管，一位工程师马上开始衡量。',
       price: 0,
-      priceNote: '1 个席位，永久免费。',
       cta: { label: '加入候补名单', to: 'waitlist' },
       intro: '由 OpenLIT 托管，包含：',
       points: [
         'Gateway、Explore、仪表盘、评估、实验、数据集与 Toolkit',
         '最多 5 个 KPI 的 ROI',
         'AI 助手（每月 100 万 token）与 Improvements 发现',
-        '每月 1 GB 数据，保留 7 天',
+        '每月追踪最多 5000 万 token',
+        '数据保留 7 天',
         '社区支持',
       ],
     },
@@ -92,12 +92,13 @@ export const PRICING_ZH: typeof PRICING = {
       tag: 'LV 2',
       line: '适合智能体已上生产的团队。',
       price: 49,
-      priceNote: '每个组织每月，按年付 $490。',
+      per: '/月',
       cta: { label: '加入候补名单', to: 'waitlist' },
       intro: '包含 Free 的全部，另加：',
       points: [
-        '10 个席位与 10 个项目',
-        '每月 25 GB 数据，保留 30 天，超出每 GB $2',
+        '5 个席位与 10 个项目',
+        '每月追踪最多 2 亿 token，超出部分每 100 万收 $0.30',
+        '数据保留 30 天',
         '自动驾驶、Topics 与不限数量的 ROI KPI',
         '单点登录（OIDC 与 SAML）',
         'Slack、Microsoft Teams、告警渠道与 GitHub 应用',
@@ -110,13 +111,14 @@ export const PRICING_ZH: typeof PRICING = {
       name: 'Max',
       tag: 'LV 3',
       line: '适合运行大量智能体的公司。',
-      price: 399,
-      priceNote: '每个组织每月，按年付 $3,990。',
+      price: 199,
+      per: '/月',
       cta: { label: '加入候补名单', to: 'waitlist' },
       intro: '包含 Pro 的全部，另加：',
       points: [
         '不限席位与项目',
-        '每月 250 GB 数据，保留 90 天，超出每 GB $1.50',
+        '每月追踪最多 10 亿 token，超出部分每 100 万收 $0.20',
+        '数据保留 90 天',
         'SCIM、自定义角色与一年的审计日志',
         '组织评分库、受保护的基线与发布评审',
         '优先支持',
@@ -128,7 +130,6 @@ export const PRICING_ZH: typeof PRICING = {
       tag: 'BOSS',
       line: '面向整个公司，托管或部署在你的服务器上。',
       price: '联系我们',
-      priceNote: '价格与你商定。',
       cta: { label: '联系销售', to: 'contact' },
       intro: '包含 Max 的全部，另加：',
       points: [
@@ -188,7 +189,7 @@ export const PRICING_ZH: typeof PRICING = {
     } satisfies Record<PlanColumn, string>,
     yes: '包含',
     no: '不包含',
-    note: 'Cloud 按组织计费。1 GB 约为不含提示词和回复的一百万个 span。Pro 和 Max 超出包含量的数据在你设定的支出上限内计费；其他上限到达方案数值即停止。',
+    note: 'token 指你的 AI 调用的输入、输出与缓存写入 token，从任何数据源的追踪数据中计算；缓存读取不计入。5000 万约为一位工程师每天使用编码智能体三小时的用量。Free 超出上限并提前一个月提醒后暂停处理；Pro 和 Max 超出部分按量计费，以你设定的每月上限为准。其他上限需要升级。',
     scroll: '滑动查看更多方案',
   },
   faqTitle: '常见问题',
@@ -266,7 +267,7 @@ export const PRICING_COMPARE_ZH: CompareGroup[] = [
         feature: 'ai-assistant',
         cells: [F, '每月 100 万 token', '每月 2000 万 token', '不限', '不限'],
       },
-      { name: '使用 OpenLIT 自己的模型，无需配置', cells: [F, T, T, T, '限 Cloud'] },
+      { name: '使用你自己的 AI 服务商（OpenAI、Anthropic 等）', cells: [F, T, T, T, T] },
       { name: '在 Slack 和 Microsoft Teams 中使用', cells: [F, F, T, T, T] },
       { name: 'GitHub：导入技能与数据集，提交修复 PR', cells: [F, F, T, T, T] },
     ],
@@ -297,12 +298,18 @@ export const PRICING_COMPARE_ZH: CompareGroup[] = [
           'Cloud 或你的服务器',
         ],
       },
-      { name: '席位', cells: ['不限', '1', '10', '不限', '与你商定'] },
+      { name: '席位', cells: ['不限', '1', '5', '不限', '与你商定'] },
       { name: '项目', cells: ['不限', '2', '10', '不限', '不限'] },
       { name: '数据源', cells: ['不限', '2', '10', '不限', '不限'] },
       {
-        name: '每月发送到 OpenLIT 存储的数据',
-        cells: ['你自己的存储', '1 GB', '25 GB，超出每 GB $2', '250 GB，超出每 GB $1.50', '与你商定'],
+        name: '每月追踪的 token',
+        cells: [
+          '不限',
+          '最多 5000 万',
+          '最多 2 亿，超出每 100 万收 $0.30',
+          '最多 10 亿，超出每 100 万收 $0.20',
+          '与你商定',
+        ],
       },
       { name: '数据保留', cells: ['由你决定', '7 天', '30 天', '90 天', '与你商定'] },
       { name: '支持', cells: ['社区', '社区', '邮件', '优先', '专属，含 SLA'] },
@@ -313,7 +320,7 @@ export const PRICING_COMPARE_ZH: CompareGroup[] = [
 export const PRICING_FAQ_ZH: PricingFaqItem[] = [
   {
     q: 'OpenLIT 怎么收费？',
-    a: '自托管版在你自己的服务器上免费使用。OpenLIT Cloud 按组织计费：Free 为 $0，Pro 每月 $49，Max 每月 $399，按年付只需十个月的价格。企业版价格与你商定，可由 OpenLIT 托管，也可部署在你自己的服务器上。',
+    a: '自托管版在你自己的服务器上免费使用。OpenLIT Cloud 的 Free 为 $0，Pro 每月 $49，Max 每月 $199。企业版价格与你商定，可由 OpenLIT 托管，也可部署在你自己的服务器上。',
   },
   {
     q: 'Cloud 和自托管有什么区别？',
@@ -329,15 +336,15 @@ export const PRICING_FAQ_ZH: PricingFaqItem[] = [
   },
   {
     q: 'Free、Pro 和 Max 有什么不同？',
-    a: 'Free 适合一位工程师：1 个席位，每月 1 GB 数据、保留 7 天，以及较小的上限。Pro 提供 10 个席位、25 GB 数据保留 30 天、自动驾驶、Topics、单点登录，以及 Slack、Microsoft Teams 和 GitHub 应用。Max 席位不限，250 GB 数据保留 90 天，并提供 SCIM、自定义角色、审计日志和组织级管控。所有上限见上方表格。',
+    a: 'Free 适合一位工程师：1 个席位，每月追踪最多 5000 万 token，数据保留 7 天，以及较小的上限。Pro 提供 5 个席位、最多 2 亿 token、数据保留 30 天、自动驾驶、Topics、单点登录，以及 Slack、Microsoft Teams 和 GitHub 应用。Max 席位不限，最多 10 亿 token，数据保留 90 天，并提供 SCIM、自定义角色、审计日志和组织级管控。所有上限见上方表格。',
   },
   {
-    q: '1 GB 数据有多少？',
-    a: '不含提示词和回复时约一百万个 span，含提示词和回复时约二十万个。这比一位工程师每天用三小时编码智能体、一个月发送的数据还多。保存在你自己存储里的数据不计入。',
+    q: '哪些 token 计入？',
+    a: '你的追踪数据中每次 AI 调用的输入、输出与缓存写入 token，任何数据源都适用，无论数据在 OpenLIT 的存储还是你自己的存储中。缓存读取不计入。每月 5000 万 token 足够一位工程师每天使用编码智能体三小时。',
   },
   {
     q: '达到上限会怎样？',
-    a: 'Free 方案会停止接收新数据和新建条目，直到下个月或升级。Pro 和 Max 超出包含量的数据按 GB 计费，并受你设定的支出上限约束；其他上限到达方案数值即停止。更换方案不会删除任何内容。',
+    a: 'Free 方案在提前一个月提醒后，超过 5000 万 token 即暂停处理，直到下个月或升级；已收集的数据仍可查看。Pro 和 Max 超出方案额度的 token 按每 100 万收 $0.30 或 $0.20 计费，以你设定的每月上限为准：Pro 默认 $150，此时与 Max 价格相同，我们会建议升级；Max 默认为方案价格的两倍。席位、项目等其他上限需要升级。更换方案不会删除任何内容。',
   },
   {
     q: 'AI 助手怎么计量？',
@@ -349,7 +356,7 @@ export const PRICING_FAQ_ZH: PricingFaqItem[] = [
   },
   {
     q: '助手需要我自己的 AI 服务商吗？',
-    a: '在 Cloud 中不需要：助手使用 OpenLIT 自己的模型，无需任何配置。部署在你自己的服务器上时，企业版使用你接入的 AI 服务商。',
+    a: '需要。无论在 Cloud 还是你自己的服务器上，助手都使用你接入的 AI 服务商，模型调用计入你自己的账户。你也可以通过 OpenLIT 的 MCP 服务器，在你已经在用的 AI 工具中使用 OpenLIT。',
   },
   {
     q: '我的数据存放在哪里？',

@@ -41,7 +41,7 @@ function offers(page: typeof PRICING, words: typeof PRICING_SCHEMA): PricingOffe
   const one = (p: Plan, id: string, prefix: string, category: string, preorder: boolean) => ({
     id,
     name: `${prefix} ${p.name}`.trim(),
-    description: `${p.line} ${p.priceNote}`,
+    description: [p.line, p.priceNote].filter(Boolean).join(' '),
     ...(typeof p.price === 'number' ? { price: String(p.price) } : {}),
     availability: preorder ? ('PreOrder' as const) : ('InStock' as const),
     category,
