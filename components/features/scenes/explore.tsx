@@ -221,8 +221,8 @@ export default function ExploreScene({ locale, label }: SceneProps) {
       <rect x={1280} y={GROUND - 70} width={6} height={70} fill="#4a3424" />
       <rect x={1250} y={GROUND - 70} width={60} height={18} fill="#6b4a1e" />
 
-      <Panel x={BOX.x} y={BOX.y} w={BOX.w} h={BOX.h} edge="#3a3a46">
-        <rect x={BOX.x + 6} y={BOX.y + 6} width={BOX.w - 12} height={26} fill="#1d1d26" />
+      <Panel x={BOX.x} y={BOX.y} w={BOX.w} h={BOX.h} edge="var(--sc-edge)">
+        <rect x={BOX.x + 6} y={BOX.y + 6} width={BOX.w - 12} height={26} fill="var(--sc-body)" />
         <T x={BOX.x + 16} y={BOX.y + 24} size={12} fill="#7c8cff">
           {m.title}
         </T>
@@ -234,7 +234,7 @@ export default function ExploreScene({ locale, label }: SceneProps) {
             y={ROW0 - 4}
             width={1}
             height={SPANS.length * ROW + 2}
-            fill="#1d1d26"
+            fill="var(--sc-body)"
           />
         ))}
         <g key={run}>
@@ -255,7 +255,7 @@ export default function ExploreScene({ locale, label }: SceneProps) {
                   y={y}
                   width={BOX.w - 12}
                   height={ROW - 2}
-                  fill={on ? '#1d1d26' : '#0b0b10'}
+                  fill={on ? 'var(--sc-body)' : 'var(--sc-deep)'}
                 />
                 <rect
                   x={BOX.x + 14 + s.depth * 14}

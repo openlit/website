@@ -11,7 +11,6 @@ import {
 } from '@/data/pricing'
 import { PRICING_COMPARE_ZH, PRICING_FAQ_ZH, PRICING_ZH } from '@/data/pricing.zh'
 import siteMetadata from '@/data/siteMetadata'
-import { GET_STARTED_URL } from '@/components/shell/links'
 import { WaitlistButton } from '@/components/shell/waitlist'
 import { Block, Frame, SectionHead } from '@/components/ui/section'
 import { Button } from '@/components/ui/button'
@@ -62,7 +61,6 @@ function href(to: Exclude<PlanLink, 'waitlist'>, locale: Locale) {
   return {
     contact: localePath(locale, '/contact'),
     github: siteMetadata.siteRepo,
-    docs: GET_STARTED_URL,
   }[to]
 }
 
@@ -86,7 +84,7 @@ function PlanButton({
   return (
     <Button
       href={href(to, locale)}
-      external={to === 'github' || to === 'docs'}
+      external={to === 'github'}
       variant={primary ? 'default' : 'outline'}
       size="lg"
       className={cn('w-full', !primary && 'text-fp-ink')}
@@ -115,16 +113,13 @@ function PlanCard({
   const price = typeof p.price === 'number' ? n.usd(p.price) : p.price
   const tone = TONE[p.id]
   const buttons = (
-    <div className={cn('flex flex-col gap-2', !wide && 'mt-6')}>
+    <div className={cn(!wide && 'mt-6')}>
       <PlanButton
         to={p.cta.to}
         label={p.cta.label}
         primary={!!p.recommended || p.id === 'self' || !!wide}
         locale={locale}
       />
-      {p.second && (
-        <PlanButton to={p.second.to} label={p.second.label} primary={false} locale={locale} />
-      )}
     </div>
   )
   return (
@@ -277,20 +272,27 @@ function CellMark({ v, yes, no, pro }: { v: Cell; yes: string; no: string; pro?:
   return <span className="text-[13px] leading-snug text-fp-ink">{v}</span>
 }
 
-function CompareTable({ locale }: { locale: Locale }) {
+/** The table for one side of the switch, with only that side's columns. */
+function CompareTable({ locale, side }: { locale: Locale; side: 'cloud' | 'self' }) {
   const { t, compare } = DATA[locale]
+  const cols = PLAN_COLUMNS.flatMap((col, i) =>
+    (side === 'self') === (col === 'self') || col === 'enterprise' ? [{ col, i }] : []
+  )
   const c = t.compare
   const latin = locale === 'en'
   const sticky = 'sticky left-0 z-10 bg-fp-bg'
   return (
-    <>
+    <div data-compare={side}>
       <p className="px-5 pt-8 text-center text-[13px] text-fp-ink3 sm:hidden" aria-hidden="true">
         {c.scroll} →
       </p>
       <Table
         caption={c.title}
         className="mt-6 border-t border-fp-line sm:mt-12"
-        tableClassName="min-w-[46rem] border-collapse text-start"
+        tableClassName={cn(
+          'border-collapse text-start',
+          side === 'self' ? 'min-w-[30rem]' : 'min-w-[46rem]'
+        )}
         {...reveal(2)}
       >
         <thead>
@@ -304,7 +306,7 @@ function CompareTable({ locale }: { locale: Locale }) {
             >
               {c.feature}
             </th>
-            {PLAN_COLUMNS.map((col) => (
+            {cols.map(({ col }) => (
               <th
                 key={col}
                 scope="col"
@@ -335,7 +337,7 @@ function CompareTable({ locale }: { locale: Locale }) {
             <tr>
               <th
                 scope="colgroup"
-                colSpan={PLAN_COLUMNS.length + 1}
+                colSpan={cols.length + 1}
                 className="border-b border-fp-line bg-fp-surface px-5 pb-3 pt-7 text-start sm:px-8"
               >
                 <span
@@ -370,15 +372,15 @@ function CompareTable({ locale }: { locale: Locale }) {
                     r.name
                   )}
                 </th>
-                {r.cells.map((v, i) => (
+                {cols.map(({ col, i }) => (
                   <td
-                    key={PLAN_COLUMNS[i]}
+                    key={col}
                     className={cn(
                       'px-3 py-3.5 text-center',
-                      PLAN_COLUMNS[i] === 'pro' && 'bg-[#fa7904]/[0.07]'
+                      col === 'pro' && 'bg-[#fa7904]/[0.07]'
                     )}
                   >
-                    <CellMark v={v} yes={c.yes} no={c.no} pro={PLAN_COLUMNS[i] === 'pro'} />
+                    <CellMark v={r.cells[i]} yes={c.yes} no={c.no} pro={col === 'pro'} />
                   </td>
                 ))}
               </tr>
@@ -386,8 +388,7 @@ function CompareTable({ locale }: { locale: Locale }) {
           </tbody>
         ))}
       </Table>
-      <p className="px-5 py-6 text-center text-[13px] text-fp-ink3">{c.note}</p>
-    </>
+    </div>
   )
 }
 
@@ -452,7 +453,8 @@ export default function PricingContent({ locale = 'en' }: { locale?: Locale }) {
 
         <Block className={GAP} id="compare" labelledBy="compare-title">
           <SectionHead id="compare-title" title={t.compare.title} />
-          <CompareTable locale={locale} />
+          <CompareTable locale={locale} side="cloud" />
+          <CompareTable locale={locale} side="self" />
         </Block>
 
         <Block className={GAP} id="faq" labelledBy="faq-title">

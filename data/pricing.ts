@@ -17,7 +17,7 @@ export const PLAN_COLUMNS = ['self', 'free', 'pro', 'max', 'enterprise'] as cons
 export type PlanColumn = (typeof PLAN_COLUMNS)[number]
 
 /** Where a plan's button goes. */
-export type PlanLink = 'waitlist' | 'contact' | 'github' | 'docs'
+export type PlanLink = 'waitlist' | 'contact' | 'github'
 
 export type Plan = {
   id: 'free' | 'pro' | 'max' | 'enterprise' | 'self' | 'self-enterprise'
@@ -32,7 +32,6 @@ export type Plan = {
   per?: string
   priceNote?: string
   cta: { label: string; to: PlanLink }
-  second?: { label: string; to: PlanLink }
   /** The line before the list: "Everything in Free, plus:". */
   intro: string
   points: string[]
@@ -69,7 +68,8 @@ export const PRICING_SCHEMA = {
   cloudService: {
     name: 'OpenLIT Cloud',
     type: 'Hosted AI cost and ROI platform',
-    description: 'OpenLIT hosted by OpenLIT: Free, Pro at $49 a month, Max at $199 a month, and Enterprise. Coming soon.',
+    description:
+      'OpenLIT hosted by OpenLIT: Free, Pro at $49 a month, Max at $199 a month, and Enterprise. Coming soon.',
   },
 }
 
@@ -194,7 +194,6 @@ export const PRICING = {
       price: 0,
       priceNote: 'Free on your servers, with no usage limits.',
       cta: { label: 'Deploy from GitHub', to: 'github' },
-      second: { label: 'Read the docs', to: 'docs' },
       intro: 'Everything one team needs:',
       points: [
         'Gateway, Explore and Dashboards',
@@ -234,7 +233,6 @@ export const PRICING = {
     } satisfies Record<PlanColumn, string>,
     yes: 'Included',
     no: 'Not included',
-    note: 'Tokens are the input, output and cache-write tokens of your AI calls, counted from your traces in any data source; cached reads don’t count. 50M is about one engineer’s coding agent, three hours a day. Free pauses past its limit after a month’s warning; Pro and Max pay for tokens over theirs, up to a monthly cap you set. Other limits need an upgrade.',
     scroll: 'Scroll for more plans',
   },
   faqTitle: 'Questions',

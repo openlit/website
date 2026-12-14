@@ -75,7 +75,7 @@ function Readout({ spend, saved, m, n }: { spend: number; saved: number; m: Copy
   const share = Math.min(1, spend / BUDGET)
   return (
     <g transform={`translate(470 26) scale(${k}) translate(-470 -26)`}>
-      <Panel x={470} y={26} w={210} h={74} edge="#3a3a46">
+      <Panel x={470} y={26} w={210} h={74} edge="var(--sc-edge)">
         <T x={486} y={50} size={13} fill="#b0aaa0">
           {m.spend}
         </T>
@@ -120,8 +120,8 @@ function CartBody({ kind }: { kind: Cart['kind'] }) {
       <rect x={-18} y={-22} width={36} height={16} fill="#120c08" />
       <rect x={-16} y={-20} width={32} height={12} fill={body} />
       <rect x={-12} y={-17} width={10} height={3} fill="#120c08" opacity={0.5} />
-      <rect x={-14} y={-6} width={8} height={6} fill="#2a2a33" />
-      <rect x={6} y={-6} width={8} height={6} fill="#2a2a33" />
+      <rect x={-14} y={-6} width={8} height={6} fill="var(--sc-face)" />
+      <rect x={6} y={-6} width={8} height={6} fill="var(--sc-face)" />
     </g>
   )
 }
@@ -134,8 +134,8 @@ function Station({ p, up }: { p: (typeof PROVIDERS)[number]; up: boolean }) {
         [STATION_X - 150, STATION_X - 60, STATION_X + 40].map((x) => (
           <rect key={x} x={x} y={p.y + 8} width={6} height={GROUND - p.y - 8} fill="#2a2230" />
         ))}
-      <rect x={STATION_X} y={top} width={92} height={44} fill="#1d1d26" />
-      <rect x={STATION_X - 4} y={top - 6} width={100} height={8} fill="#3a3a46" />
+      <rect x={STATION_X} y={top} width={92} height={44} fill="var(--sc-body)" />
+      <rect x={STATION_X - 4} y={top - 6} width={100} height={8} fill="var(--sc-edge)" />
       <rect
         x={STATION_X + 8}
         y={top + 12}
@@ -303,7 +303,7 @@ export default function GatewayScene({ locale, label }: SceneProps) {
           y={BOX.top}
           width={BOX.x1 - BOX.x0}
           height={GROUND - BOX.top}
-          fill="#1d1d26"
+          fill="var(--sc-body)"
         />
         <rect
           x={BOX.x0 - 8}
@@ -312,7 +312,7 @@ export default function GatewayScene({ locale, label }: SceneProps) {
           height={12}
           fill="#fa7904"
         />
-        <rect x={BOX.x0 + 14} y={BOX.top + 22} width={100} height={22} fill="#0b0b10" />
+        <rect x={BOX.x0 + 14} y={BOX.top + 22} width={100} height={22} fill="var(--sc-deep)" />
         <T x={760} y={BOX.top + 38} size={12} fill="#fa7904" anchor="middle">
           OPENLIT
         </T>
@@ -337,7 +337,7 @@ export default function GatewayScene({ locale, label }: SceneProps) {
           y={BOX.top + 82}
           width={40}
           height={GROUND - BOX.top - 82}
-          fill="#0b0b10"
+          fill="var(--sc-deep)"
         />
         <rect x={BOX.x0 - 52} y={GROUND - 30} width={40} height={30} fill="#6b4a1e" />
         <rect x={BOX.x0 - 52} y={GROUND - 30} width={40} height={4} fill="#ffd166" />

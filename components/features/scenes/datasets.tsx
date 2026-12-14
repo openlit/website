@@ -136,7 +136,13 @@ function Crate({
       <rect x={-w / 2 + 3} y={-h + 3 + ((h - 6) * 2) / 3} width={w - 6} height={3} fill="#6b4a1e" />
       <rect x={-w / 2 + 3} y={-h + 3} width={6} height={h - 6} fill="#5f3519" />
       <rect x={w / 2 - 9} y={-h + 3} width={6} height={h - 6} fill="#5f3519" />
-      <rect x={-w / 2 + 14} y={-h / 2 - 10} width={w - 28} height={sub ? 22 : 18} fill="#0b0b10" />
+      <rect
+        x={-w / 2 + 14}
+        y={-h / 2 - 10}
+        width={w - 28}
+        height={sub ? 22 : 18}
+        fill="var(--sc-deep)"
+      />
       <T
         x={sub ? -w / 2 + 18 : 0}
         y={-h / 2 + 4}
@@ -310,8 +316,8 @@ export default function DatasetsScene({ locale, label }: SceneProps) {
 
       {/* The door production traffic comes through. */}
       <rect x={462} y={196} width={60} height={GROUND - 196} fill="#fa7904" />
-      <rect x={468} y={202} width={48} height={GROUND - 202} fill="#0b0b10" />
-      <rect x={476} y={214} width={32} height={4} fill="#3a3a46" />
+      <rect x={468} y={202} width={48} height={GROUND - 202} fill="var(--sc-deep)" />
+      <rect x={476} y={214} width={32} height={4} fill="var(--sc-edge)" />
       <T x={492} y={188} size={12} fill="#fa7904" anchor="middle">
         {m.prod}
       </T>

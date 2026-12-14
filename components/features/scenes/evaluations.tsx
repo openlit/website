@@ -111,7 +111,7 @@ function CardBody({ text, card, m, n }: { text: string; card: Card; m: Copy; n: 
   const s = SCORES[card.a]
   const tone = card.ok ? '#c6f24e' : '#ff5a4c'
   return (
-    <Panel x={-CARD_W / 2} y={-CARD_H} w={CARD_W} h={CARD_H} edge="#3a3a46" fill="#f6f2ea">
+    <Panel x={-CARD_W / 2} y={-CARD_H} w={CARD_W} h={CARD_H} edge="var(--sc-edge)" fill="#f6f2ea">
       <T x={-CARD_W / 2 + 14} y={-CARD_H + 26} size={11} fill="#120c08">
         {text}
       </T>
@@ -122,7 +122,7 @@ function CardBody({ text, card, m, n }: { text: string; card: Card; m: Copy; n: 
             {n.dec(s, 2)}
           </T>
           <rect x={MARK - 38} y={-38} width={76} height={28} fill={tone} />
-          <rect x={MARK - 35} y={-35} width={70} height={22} fill="#0b0b10" />
+          <rect x={MARK - 35} y={-35} width={70} height={22} fill="var(--sc-deep)" />
           <T x={MARK} y={-19} size={13} fill={tone} anchor="middle">
             {card.ok ? m.pass : m.fail}
           </T>
@@ -292,16 +292,16 @@ export default function EvaluationsScene({ locale, label }: SceneProps) {
       <SpriteG name="lantern" x={1330} y={GROUND} px={4} flip />
 
       {/* The bench's legs, behind everything. */}
-      <rect x={700} y={170} width={14} height={BELT - 170} fill="#1d1d26" />
-      <rect x={886} y={170} width={14} height={BELT - 170} fill="#1d1d26" />
+      <rect x={700} y={170} width={14} height={BELT - 170} fill="var(--sc-body)" />
+      <rect x={886} y={170} width={14} height={BELT - 170} fill="var(--sc-body)" />
 
       {/* The conveyor. */}
-      <rect x={340} y={BELT} width={920} height={8} fill="#3a3a46" />
+      <rect x={340} y={BELT} width={920} height={8} fill="var(--sc-edge)" />
       <rect x={340} y={BELT} width={920} height={3} fill="#8a8f9c" />
       {Array.from({ length: 24 }, (_, i) => (
-        <rect key={i} x={356 + i * 38} y={BELT + 10} width={12} height={12} fill="#1d1d26" />
+        <rect key={i} x={356 + i * 38} y={BELT + 10} width={12} height={12} fill="var(--sc-body)" />
       ))}
-      <rect x={340} y={BELT + 8} width={920} height={2} fill="#0b0b10" />
+      <rect x={340} y={BELT + 8} width={920} height={2} fill="var(--sc-deep)" />
 
       {cards.map((c) => (
         <Mover
@@ -341,14 +341,14 @@ export default function EvaluationsScene({ locale, label }: SceneProps) {
       >
         <rect x={STOP + MARK - 5} y={130} width={10} height={60} fill="#8a8f9c" />
         <rect x={STOP + MARK - 20} y={176} width={40} height={10} fill="#fa7904" />
-        <rect x={STOP + MARK - 38} y={186} width={76} height={14} fill="#3a3a46" />
+        <rect x={STOP + MARK - 38} y={186} width={76} height={14} fill="var(--sc-edge)" />
         <rect x={STOP + MARK - 38} y={196} width={76} height={4} fill="#fa7904" />
       </g>
 
       {/* The judge's bench, with the judge on top. */}
-      <rect x={684} y={146} width={232} height={30} fill="#3a3a46" />
+      <rect x={684} y={146} width={232} height={30} fill="var(--sc-edge)" />
       <rect x={684} y={146} width={232} height={4} fill="#fa7904" />
-      <rect x={STOP + MARK - 12} y={176} width={24} height={8} fill="#1d1d26" />
+      <rect x={STOP + MARK - 12} y={176} width={24} height={8} fill="var(--sc-body)" />
       <T x={740} y={167} size={11} fill="#f6f2ea" anchor="middle">
         {`v${version}`}
       </T>

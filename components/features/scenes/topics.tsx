@@ -113,16 +113,16 @@ function Hopper({ m }: { m: Copy }) {
         y={36 + i * 16}
         width={half * 2}
         height={16}
-        fill="#1d1d26"
+        fill="var(--sc-body)"
       />
     )
   })
   return (
     <g>
       {rows}
-      <rect x={MOUTH.x - 18} y={100} width={36} height={18} fill="#1d1d26" />
+      <rect x={MOUTH.x - 18} y={100} width={36} height={18} fill="var(--sc-body)" />
       <rect x={MOUTH.x - 74} y={30} width={148} height={8} fill="#fa7904" />
-      <rect x={MOUTH.x - 10} y={112} width={20} height={6} fill="#0b0b10" />
+      <rect x={MOUTH.x - 10} y={112} width={20} height={6} fill="var(--sc-deep)" />
       <T x={MOUTH.x} y={62} size={12} fill="#fa7904" anchor="middle">
         {m.sorter}
       </T>
@@ -219,9 +219,9 @@ export default function TopicsScene({ locale, label }: SceneProps) {
       {[605, 800, 995].map((x) => (
         <rect key={x} x={x - 3} y={BELT + 8} width={6} height={GROUND - BELT - 8} fill="#2a2230" />
       ))}
-      <rect x={470} y={BELT} width={660} height={8} fill="#3a3a46" />
+      <rect x={470} y={BELT} width={660} height={8} fill="var(--sc-edge)" />
       {Array.from({ length: 28 }, (_, i) => (
-        <rect key={i} x={476 + i * 24} y={BELT + 2} width={8} height={4} fill="#1d1d26" />
+        <rect key={i} x={476 + i * 24} y={BELT + 2} width={8} height={4} fill="var(--sc-body)" />
       ))}
 
       {letters.map((l) => {
@@ -253,12 +253,24 @@ export default function TopicsScene({ locale, label }: SceneProps) {
         const level = Math.min(1, (counts[i] / Math.max(1, total)) * 1.8)
         return (
           <g key={i} onClick={() => show(i, true)} style={{ cursor: 'pointer' }}>
-            <rect x={x0} y={BIN_TOP} width={BIN_W} height={GROUND - BIN_TOP} fill="#1d1d26" />
+            <rect
+              x={x0}
+              y={BIN_TOP}
+              width={BIN_W}
+              height={GROUND - BIN_TOP}
+              fill="var(--sc-body)"
+            />
             <rect x={x0 - 4} y={BIN_TOP - 4} width={BIN_W + 8} height={6} fill={t.color} />
             <T x={t.x} y={BIN_TOP + 20} size={13} anchor="middle">
               {n.int(counts[i])}
             </T>
-            <rect x={x0 + 12} y={BIN_TOP + 28} width={BIN_W - 24} height={64} fill="#0b0b10" />
+            <rect
+              x={x0 + 12}
+              y={BIN_TOP + 28}
+              width={BIN_W - 24}
+              height={64}
+              fill="var(--sc-deep)"
+            />
             <rect
               className="sc-grow"
               x={x0 + 12}

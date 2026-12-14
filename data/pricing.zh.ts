@@ -26,7 +26,8 @@ export const PRICING_SCHEMA_ZH: typeof PRICING_SCHEMA = {
   cloudService: {
     name: 'OpenLIT Cloud',
     type: '托管的 AI 成本与 ROI 平台',
-    description: '由 OpenLIT 托管的 OpenLIT：Free、每月 $49 的 Pro、每月 $199 的 Max 与企业版，即将推出。',
+    description:
+      '由 OpenLIT 托管的 OpenLIT：Free、每月 $49 的 Pro、每月 $199 的 Max 与企业版，即将推出。',
   },
 }
 
@@ -64,7 +65,8 @@ export const PRICING_ZH: typeof PRICING = {
     self: { name: '自托管', note: '你的服务器' },
   },
   plansTitle: '选择你的方案',
-  cloudNote: 'OpenLIT Cloud 尚未开放。加入候补名单，开放当天我们会通知你。方案可随时更改或取消，不会删除任何内容。',
+  cloudNote:
+    'OpenLIT Cloud 尚未开放。加入候补名单，开放当天我们会通知你。方案可随时更改或取消，不会删除任何内容。',
   selfNote: '免费自托管版今天就能用。企业版补上公司所需的能力。',
   recommended: '推荐',
   links: {},
@@ -149,7 +151,6 @@ export const PRICING_ZH: typeof PRICING = {
       price: 0,
       priceNote: '在你的服务器上免费使用，没有用量上限。',
       cta: { label: '从 GitHub 部署', to: 'github' },
-      second: { label: '阅读文档', to: 'docs' },
       intro: '一个团队需要的都在这里：',
       points: [
         'Gateway、Explore 与仪表盘',
@@ -189,7 +190,6 @@ export const PRICING_ZH: typeof PRICING = {
     } satisfies Record<PlanColumn, string>,
     yes: '包含',
     no: '不包含',
-    note: 'token 指你的 AI 调用的输入、输出与缓存写入 token，从任何数据源的追踪数据中计算；缓存读取不计入。5000 万约为一位工程师每天使用编码智能体三小时的用量。Free 超出上限并提前一个月提醒后暂停处理；Pro 和 Max 超出部分按量计费，以你设定的每月上限为准。其他上限需要升级。',
     scroll: '滑动查看更多方案',
   },
   faqTitle: '常见问题',

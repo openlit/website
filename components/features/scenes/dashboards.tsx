@@ -148,7 +148,7 @@ function AgentChart({
             </g>
           )
         })}
-        <rect x={x + 14} y={base} width={MON.w - 28} height={2} fill="#3a3a46" />
+        <rect x={x + 14} y={base} width={MON.w - 28} height={2} fill="var(--sc-edge)" />
       </g>
     )
   }
@@ -176,7 +176,7 @@ function AgentChart({
                 }}
               />
             ) : (
-              <rect x={x + 110} y={ry + 12} width={MON.w - 130} height={1} fill="#3a3a46" />
+              <rect x={x + 110} y={ry + 12} width={MON.w - 130} height={1} fill="var(--sc-edge)" />
             )}
             <T
               x={x + MON.w - 16}
@@ -285,7 +285,7 @@ function Screens({
         <T x={s4.x + 14} y={s4.y + 22} size={11 * f} fill="#b0aaa0">
           {m.byModel}
         </T>
-        <rect x={s4.x + 14} y={s4.y + 30} width={MON.w - 28} height={18} fill="#1d1d26" />
+        <rect x={s4.x + 14} y={s4.y + 30} width={MON.w - 28} height={18} fill="var(--sc-body)" />
         {segs.map((sg) => (
           <rect
             key={sg.name}
@@ -370,10 +370,10 @@ export default function DashboardsScene({ locale, label }: SceneProps) {
       }
     >
       {/* A server rack on the left, a plant on the right. */}
-      <rect x={330} y={150} width={80} height={GROUND - 150} fill="#1d1d26" />
+      <rect x={330} y={150} width={80} height={GROUND - 150} fill="var(--sc-body)" />
       {[0, 1, 2, 3, 4].map((i) => (
         <g key={i}>
-          <rect x={338} y={160 + i * 27} width={64} height={18} fill="#0b0b10" />
+          <rect x={338} y={160 + i * 27} width={64} height={18} fill="var(--sc-deep)" />
           <rect
             x={344}
             y={166 + i * 27}
@@ -391,7 +391,7 @@ export default function DashboardsScene({ locale, label }: SceneProps) {
 
       {/* The wall. */}
       <rect x={460} y={2} width={680} height={232} fill="#14141b" />
-      <rect x={460} y={232} width={680} height={4} fill="#3a3a46" />
+      <rect x={460} y={232} width={680} height={4} fill="var(--sc-edge)" />
       <rect x={796} y={236} width={8} height={GROUND - 236} fill="#2a2230" />
 
       <Screens m={m} n={n} d={d} mode={mode} onCycle={() => user(cycle)} />

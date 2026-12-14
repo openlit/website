@@ -119,7 +119,7 @@ const SOURCES_LEFT: Src[] = [
 const SOURCES_RIGHT: Src[] = [
   { name: 'OpenAI', logo: `${I}/openai.svg` },
   { name: 'Claude', logo: '/static/images/agents/claude.svg' },
-  { name: 'Gemini', logo: `${I}/gemini.svg` },
+  { name: 'Gemini', logo: `${I}/googleaistudio.svg` },
   { name: 'Mistral', logo: `${I}/mistral.svg` },
 ]
 // Or set it up fresh.
@@ -427,7 +427,7 @@ const SPEND = [
   },
   {
     name: 'Gemini',
-    logo: `${I}/gemini.svg`,
+    logo: `${I}/googleaistudio.svg`,
     keep: false,
     model: 'gemini-2.5-flash',
     cost: 2160,

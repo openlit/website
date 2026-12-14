@@ -167,13 +167,20 @@ function Tank({ s, open }: { s: Store; open: boolean }) {
   return (
     <g>
       <rect x={x0} y={s.top} width={w} height={h} fill="#120c08" />
-      <rect x={x0 + 3} y={s.top + 3} width={w - 6} height={h - 3} fill="#1d1d26" />
+      <rect x={x0 + 3} y={s.top + 3} width={w - 6} height={h - 3} fill="var(--sc-body)" />
       <rect x={x0 + 3} y={s.top + 3} width={w - 6} height={8} fill={s.color} />
       {[0.4, 0.75].map((f) => (
-        <rect key={f} x={x0} y={s.top + Math.round(h * f)} width={w} height={4} fill="#3a3a46" />
+        <rect
+          key={f}
+          x={x0}
+          y={s.top + Math.round(h * f)}
+          width={w}
+          height={4}
+          fill="var(--sc-edge)"
+        />
       ))}
       {/* The gauge: full, and it stays full. */}
-      <rect x={x0 + 10} y={s.top + 18} width={8} height={h - 26} fill="#0b0b10" />
+      <rect x={x0 + 10} y={s.top + 18} width={8} height={h - 26} fill="var(--sc-deep)" />
       <rect
         x={x0 + 10}
         y={s.top + 26}
@@ -194,7 +201,7 @@ function Valve({ s, open, onClick }: { s: Store; open: boolean; onClick: () => v
   const c = open ? '#3fbf8f' : '#ff5a4c'
   return (
     <g onClick={onClick} style={{ cursor: 'pointer' }} pointerEvents="all">
-      <rect x={x - 6} y={y - 8} width={12} height={16} fill="#3a3a46" />
+      <rect x={x - 6} y={y - 8} width={12} height={16} fill="var(--sc-edge)" />
       <rect x={x - 2} y={y - 18} width={4} height={10} fill="#8a8f9c" />
       {/* Handle along the pipe: open. Across it: shut. */}
       {open ? (
@@ -279,7 +286,13 @@ export default function DataSourcesScene({ locale, label }: SceneProps) {
             fill="none"
             strokeLinejoin="miter"
           />
-          <path d={d(s.pipe)} stroke="#3a3a46" strokeWidth={8} fill="none" strokeLinejoin="miter" />
+          <path
+            d={d(s.pipe)}
+            stroke="var(--sc-edge)"
+            strokeWidth={8}
+            fill="none"
+            strokeLinejoin="miter"
+          />
           {open[i] && (
             <path
               d={d(s.pipe)}
@@ -304,7 +317,7 @@ export default function DataSourcesScene({ locale, label }: SceneProps) {
         y={TOWER.top}
         width={TOWER.x1 - TOWER.x0}
         height={GROUND - TOWER.top}
-        fill="#1d1d26"
+        fill="var(--sc-body)"
       />
       <rect
         x={TOWER.x0 - 8}
@@ -313,13 +326,13 @@ export default function DataSourcesScene({ locale, label }: SceneProps) {
         height={12}
         fill="#fa7904"
       />
-      <rect x={TOWER.x0 + 10} y={TOWER.top + 12} width={100} height={22} fill="#0b0b10" />
+      <rect x={TOWER.x0 + 10} y={TOWER.top + 12} width={100} height={22} fill="var(--sc-deep)" />
       <T x={800} y={TOWER.top + 28} size={12} fill="#fa7904" anchor="middle">
         OPENLIT
       </T>
       {PANELS.map((y, i) => (
         <g key={y}>
-          <rect x={TOWER.x0 + 10} y={y} width={100} height={28} fill="#0b0b10" />
+          <rect x={TOWER.x0 + 10} y={y} width={100} height={28} fill="var(--sc-deep)" />
           <rect
             x={TOWER.x0 + 10}
             y={y}
@@ -334,7 +347,7 @@ export default function DataSourcesScene({ locale, label }: SceneProps) {
           </T>
         </g>
       ))}
-      <rect x={TOWER.x0 + 44} y={264} width={32} height={GROUND - 264} fill="#0b0b10" />
+      <rect x={TOWER.x0 + 44} y={264} width={32} height={GROUND - 264} fill="var(--sc-deep)" />
 
       {STORES.map((s, i) => (
         <Valve key={s.name} s={s} open={open[i]} onClick={() => user(i)} />

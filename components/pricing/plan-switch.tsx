@@ -94,6 +94,14 @@ export default function PlanSwitch({
     return () => window.removeEventListener('hashchange', read)
   }, [])
 
+  // The compare table below shows the same side's columns (data-compare in tailwind.css).
+  useEffect(() => {
+    document.documentElement.dataset.planSide = side
+    return () => {
+      delete document.documentElement.dataset.planSide
+    }
+  }, [side])
+
   const choose = (s: Side) => {
     setSide(s)
     const url = `${window.location.pathname}${window.location.search}${s === 'self' ? HASH : ''}`

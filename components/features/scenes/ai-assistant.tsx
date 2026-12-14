@@ -122,7 +122,7 @@ function Icon({ kind, x, y }: { kind: Kind; x: number; y: number }) {
   if (kind === 'panel')
     return (
       <g>
-        <rect x={x} y={y} width={16} height={16} fill="#3a3a46" />
+        <rect x={x} y={y} width={16} height={16} fill="var(--sc-edge)" />
         <rect x={x + 3} y={y + 8} width={3} height={6} fill="#c6f24e" />
         <rect x={x + 7} y={y + 4} width={3} height={10} fill="#c6f24e" />
         <rect x={x + 11} y={y + 10} width={3} height={4} fill="#c6f24e" />
@@ -240,7 +240,7 @@ export default function AiAssistantScene({ locale, label }: SceneProps) {
     >
       {/* A lamp on the left, the desk, the monitor's stand. */}
       <rect x={380} y={150} width={6} height={GROUND - 150} fill="#2a2230" />
-      <rect x={366} y={136} width={34} height={16} fill="#3a3a46" />
+      <rect x={366} y={136} width={34} height={16} fill="var(--sc-edge)" />
       <rect x={370} y={152} width={26} height={6} fill="#ffd166" className="sc-beam" />
       <rect x={540} y={266} width={520} height={8} fill="#6b4a1e" />
       <rect x={540} y={266} width={520} height={3} fill="#8a6a3a" />
@@ -250,9 +250,9 @@ export default function AiAssistantScene({ locale, label }: SceneProps) {
       <rect x={1054} y={255} width={4} height={7} fill="#d9d4cb" />
 
       <Zoom cx={cx} cy={cy}>
-        <rect x={cx - 14} y={MON.y + MON.h} width={28} height={16} fill="#3a3a46" />
-        <Panel x={MON.x} y={MON.y} w={MON.w} h={MON.h} edge="#3a3a46" fill="#0b0b10">
-          <rect x={MON.x + 6} y={MON.y + 6} width={MON.w - 12} height={22} fill="#1d1d26" />
+        <rect x={cx - 14} y={MON.y + MON.h} width={28} height={16} fill="var(--sc-edge)" />
+        <Panel x={MON.x} y={MON.y} w={MON.w} h={MON.h} edge="var(--sc-edge)" fill="var(--sc-deep)">
+          <rect x={MON.x + 6} y={MON.y + 6} width={MON.w - 12} height={22} fill="var(--sc-body)" />
           <T x={MON.x + 18} y={MON.y + 22} size={12} fill="#fa7904">
             {m.title}
           </T>
@@ -274,7 +274,7 @@ export default function AiAssistantScene({ locale, label }: SceneProps) {
           )}
           {q >= 0 && (
             <g key={`q${q}`} className="rv-pop">
-              <rect x={1016 - qw} y={MON.y + 36} width={qw} height={22} fill="#3a3a46" />
+              <rect x={1016 - qw} y={MON.y + 36} width={qw} height={22} fill="var(--sc-edge)" />
               <T x={1016 - qw + 11} y={MON.y + 52} size={13}>
                 {qs[q].ask}
               </T>
@@ -329,7 +329,7 @@ export default function AiAssistantScene({ locale, label }: SceneProps) {
                 y={CHART.base}
                 width={CHART.x1 - CHART.x0}
                 height={2}
-                fill="#3a3a46"
+                fill="var(--sc-edge)"
               />
               <T x={MON.x + 18} y={MON.y + 190} size={13}>
                 {qs[q].answer}
@@ -363,7 +363,7 @@ export default function AiAssistantScene({ locale, label }: SceneProps) {
                 y={MON.y + 86}
                 width={160}
                 height={36}
-                fill="#0b0b10"
+                fill="var(--sc-deep)"
                 opacity={0.92}
               />
               <T x={cx} y={MON.y + 111} size={20} weight={700} fill="#c6f24e" anchor="middle">

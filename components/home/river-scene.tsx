@@ -361,11 +361,11 @@ function Gate() {
   const w = 140
   return (
     <g shapeRendering="crispEdges" pointerEvents="none">
-      <rect x={x0} y={206} width={w} height={H - 206} fill="#1b1d24" />
-      <rect x={x0} y={206} width={6} height={H - 206} fill="#2b2e38" />
-      <rect x={x0 + w - 6} y={206} width={6} height={H - 206} fill="#121318" />
+      <rect x={x0} y={206} width={w} height={H - 206} fill="var(--sc-body)" />
+      <rect x={x0} y={206} width={6} height={H - 206} fill="var(--sc-face)" />
+      <rect x={x0 + w - 6} y={206} width={6} height={H - 206} fill="var(--sc-edge)" />
       {/* The way through: dark, with an orange glow where calls get cheaper. */}
-      <rect x={x0 + 18} y={WATER - 6} width={w - 36} height={H - WATER + 6} fill="#0a0b0e" />
+      <rect x={x0 + 18} y={WATER - 6} width={w - 36} height={H - WATER + 6} fill="var(--sc-deep)" />
       <rect x={x0 + 18} y={WATER - 6} width={w - 36} height={4} fill="#fa7904" opacity={0.55} />
       {[0, 1, 2, 3, 4, 5].map((i) => (
         <rect
@@ -379,9 +379,9 @@ function Gate() {
         />
       ))}
       {/* Roof and sign. */}
-      <rect x={x0 - 12} y={192} width={w + 24} height={16} fill="#2b2e38" />
-      <rect x={x0 - 12} y={192} width={w + 24} height={4} fill="#3a3e4a" />
-      <rect x={x0 + 22} y={226} width={w - 44} height={22} fill="#0f0f13" />
+      <rect x={x0 - 12} y={192} width={w + 24} height={16} fill="var(--sc-face)" />
+      <rect x={x0 - 12} y={192} width={w + 24} height={4} fill="var(--sc-edge)" />
+      <rect x={x0 + 22} y={226} width={w - 44} height={22} fill="var(--sc-deep)" />
       <text
         x={GX}
         y={241}
@@ -412,12 +412,12 @@ function Inflows({ locale }: { locale: Locale }) {
     <g shapeRendering="crispEdges" pointerEvents="none">
       {LANES.map((l) => (
         <g key={l.via}>
-          <rect x={276} y={l.y - 4} width={40} height={20} fill="#2b2e38" />
-          <rect x={276} y={l.y - 4} width={40} height={4} fill="#3a3e4a" />
-          <rect x={312} y={l.y - 6} width={8} height={24} fill="#3a3e4a" />
+          <rect x={276} y={l.y - 4} width={40} height={20} fill="var(--sc-face)" />
+          <rect x={276} y={l.y - 4} width={40} height={4} fill="var(--sc-edge)" />
+          <rect x={312} y={l.y - 6} width={8} height={24} fill="var(--sc-edge)" />
           {/* A plate on the bank: the logos, then what the pipe is. */}
-          <rect x={98} y={l.y - 10} width={172} height={32} fill="#0f0f13" />
-          <rect x={98} y={l.y - 10} width={172} height={2} fill="#2b2e38" />
+          <rect x={98} y={l.y - 10} width={172} height={32} fill="var(--sc-deep)" />
+          <rect x={98} y={l.y - 10} width={172} height={2} fill="var(--sc-face)" />
           {l.logos.map((href, i) => (
             <image key={href} href={href} x={104 + i * 26} y={l.y - 5} width={22} height={22} />
           ))}
@@ -518,10 +518,10 @@ function Bubble({
   const done = shown >= line.length
   return (
     <g transform={k === 1 ? undefined : `translate(${x} ${y}) scale(${k}) translate(${-x} ${-y})`}>
-      <g className="rv-pop" shapeRendering="crispEdges" pointerEvents="none">
+      <g className="rv-pop sc-screen" shapeRendering="crispEdges" pointerEvents="none">
         {/* Shadow, then the box with its corners cut. */}
         <rect x={left + 5} y={top + 5} width={w} height={h} fill="#000" opacity={0.55} />
-        <rect x={left + 3} y={top + 3} width={w - 6} height={h - 6} fill="#0b0b10" />
+        <rect x={left + 3} y={top + 3} width={w - 6} height={h - 6} fill="var(--sc-deep)" />
         <rect x={left + 4} y={top} width={w - 8} height={3} fill={LOGO.top} />
         <rect x={left + 4} y={top + h - 3} width={w - 8} height={3} fill={LOGO.low} />
         <rect x={left} y={top + 4} width={3} height={h / 2 - 4} fill={LOGO.top} />
@@ -533,10 +533,10 @@ function Bubble({
         <rect x={left + 2} y={top + h - 5} width={3} height={3} fill={LOGO.low} />
         <rect x={left + w - 5} y={top + h - 5} width={3} height={3} fill={LOGO.low} />
         {/* Stepped tail down to the speaker. */}
-        <rect x={tx - 6} y={top + h - 3} width={12} height={3} fill="#0b0b10" />
+        <rect x={tx - 6} y={top + h - 3} width={12} height={3} fill="var(--sc-deep)" />
         <rect x={tx - 6} y={top + h} width={3} height={4} fill={LOGO.low} />
         <rect x={tx + 3} y={top + h} width={3} height={4} fill={LOGO.low} />
-        <rect x={tx - 3} y={top + h} width={6} height={4} fill="#0b0b10" />
+        <rect x={tx - 3} y={top + h} width={6} height={4} fill="var(--sc-deep)" />
         <rect x={tx - 3} y={top + h + 4} width={6} height={4} fill={LOGO.low} />
         <text
           x={left + 16}
@@ -1038,7 +1038,7 @@ function Cloud({ w }: { w: number }) {
   const d = `M0 24V16H${w * 0.15}V8H${w * 0.3}V0H${w * 0.6}V8H${w * 0.75}V16H${w}V24Z`
   return (
     <svg viewBox={`-1 -1 ${w + 2} 26`} width={w + 2} height={26} shapeRendering="crispEdges">
-      <path d={d} fill="var(--fp-bg)" stroke="#8cc4e6" strokeWidth={2} />
+      <path d={d} fill="var(--fp-bg)" stroke="var(--rv-water)" strokeWidth={2} />
     </svg>
   )
 }

@@ -112,7 +112,7 @@ function planMarkdown(p: Plan) {
 ${p.line}
 
 - Price: ${price}${p.per ?? ''}.${p.priceNote ? ` ${p.priceNote}` : ''}
-- ${p.cta.label}${p.second ? `; ${p.second.label}` : ''}
+- ${p.cta.label}
 
 ${p.intro}
 
@@ -150,8 +150,6 @@ ${PRICING.selfNote}
 ${PRICING.selfPlans.map(planMarkdown).join('\n\n')}
 
 ## ${PRICING.compare.title}
-
-${PRICING.compare.note}
 
 ${table}
 

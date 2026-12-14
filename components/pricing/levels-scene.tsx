@@ -94,10 +94,10 @@ function Step({ i, flag }: { i: number; flag: boolean }) {
   const rows = Math.ceil(h / 20)
   return (
     <g>
-      <rect x={left} y={y} width={W_STEP} height={h} fill="#2a2a33" />
+      <rect x={left} y={y} width={W_STEP} height={h} fill="var(--sc-face)" />
       {Array.from({ length: rows }, (_, r) => (
         <g key={r}>
-          <rect x={left} y={y + 6 + r * 20} width={W_STEP} height={2} fill="#1d1d26" />
+          <rect x={left} y={y + 6 + r * 20} width={W_STEP} height={2} fill="var(--sc-body)" />
           {[0, 1, 2, 3].map((c) => (
             <rect
               key={c}
@@ -105,7 +105,7 @@ function Step({ i, flag }: { i: number; flag: boolean }) {
               y={y + 8 + r * 20}
               width={2}
               height={18}
-              fill="#1d1d26"
+              fill="var(--sc-body)"
             />
           ))}
         </g>
@@ -133,11 +133,11 @@ function Castle() {
   const { x, y, tone } = LEVELS[4]
   const tower = (tx: number) => (
     <g key={tx}>
-      <rect x={tx} y={y - 44} width={22} height={44} fill="#2a2a33" />
+      <rect x={tx} y={y - 44} width={22} height={44} fill="var(--sc-face)" />
       {[0, 1].map((c) => (
-        <rect key={c} x={tx + c * 14} y={y - 52} width={8} height={8} fill="#2a2a33" />
+        <rect key={c} x={tx + c * 14} y={y - 52} width={8} height={8} fill="var(--sc-face)" />
       ))}
-      <rect x={tx + 8} y={y - 30} width={6} height={10} fill="#0b0b10" />
+      <rect x={tx + 8} y={y - 30} width={6} height={10} fill="var(--sc-deep)" />
       <rect x={tx} y={y - 44} width={22} height={3} fill={tone} opacity={0.6} />
     </g>
   )
@@ -214,11 +214,11 @@ function Rack() {
   const y = GROUND - 72
   return (
     <g>
-      <rect x={x} y={y} width={40} height={72} fill="#1d1d26" />
+      <rect x={x} y={y} width={40} height={72} fill="var(--sc-body)" />
       <rect x={x} y={y} width={40} height={3} fill="#8a8f9c" />
       {[0, 1, 2, 3].map((r) => (
         <g key={r}>
-          <rect x={x + 4} y={y + 8 + r * 16} width={32} height={12} fill="#2a2a33" />
+          <rect x={x + 4} y={y + 8 + r * 16} width={32} height={12} fill="var(--sc-face)" />
           <rect
             x={x + 8}
             y={y + 12 + r * 16}
@@ -227,7 +227,7 @@ function Rack() {
             fill={r % 2 ? '#c6f24e' : '#fa7904'}
             className={r % 2 ? 'sc-blink' : undefined}
           />
-          <rect x={x + 16} y={y + 13 + r * 16} width={14} height={2} fill="#3a3a46" />
+          <rect x={x + 16} y={y + 13 + r * 16} width={14} height={2} fill="var(--sc-edge)" />
         </g>
       ))}
     </g>

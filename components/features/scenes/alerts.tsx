@@ -108,11 +108,17 @@ function Card({ a, m, n }: { a: Alert; m: Copy; n: Numbers }) {
         <Panel x={470} y={14} w={384} h={80}>
           <rect x={476} y={20} width={4} height={68} fill={edge} />
           <rect x={488} y={24} width={28} height={28} fill="#fa7904" />
-          <rect x={496} y={32} width={12} height={12} fill="#0b0b10" />
+          <rect x={496} y={32} width={12} height={12} fill="var(--sc-deep)" />
           <T x={tx} y={38} size={13} weight={700}>
             OpenLIT
           </T>
-          <rect x={tx + 66} y={27} width={textWidth(m.app, 9) + 10} height={14} fill="#3a3a46" />
+          <rect
+            x={tx + 66}
+            y={27}
+            width={textWidth(m.app, 9) + 10}
+            height={14}
+            fill="var(--sc-edge)"
+          />
           <T x={tx + 71} y={38} size={9} fill="#b0aaa0">
             {m.app}
           </T>
@@ -143,15 +149,15 @@ function Lighthouse({ lit }: { lit: boolean }) {
   const x = LH.x
   return (
     <g>
-      <rect x={x - 82} y={GROUND - 24} width={164} height={28} fill="#2a2a33" />
-      <rect x={x - 66} y={GROUND - 34} width={132} height={12} fill="#3a3a46" />
+      <rect x={x - 82} y={GROUND - 24} width={164} height={28} fill="var(--sc-face)" />
+      <rect x={x - 66} y={GROUND - 34} width={132} height={12} fill="var(--sc-edge)" />
       <rect x={x - 22} y={140} width={44} height={GROUND - 34 - 140} fill="#f6f2ea" />
       <rect x={x - 22} y={172} width={44} height={14} fill="#ff5a4c" />
       <rect x={x - 22} y={214} width={44} height={14} fill="#ff5a4c" />
-      <rect x={x - 7} y={GROUND - 56} width={14} height={22} fill="#1d1d26" />
-      <rect x={x - 30} y={132} width={60} height={8} fill="#1d1d26" />
-      <rect x={x - 16} y={104} width={32} height={28} fill="#1d1d26" />
-      <rect x={x - 12} y={108} width={24} height={20} fill={lit ? '#ffd166' : '#3a3a46'} />
+      <rect x={x - 7} y={GROUND - 56} width={14} height={22} fill="var(--sc-body)" />
+      <rect x={x - 30} y={132} width={60} height={8} fill="var(--sc-body)" />
+      <rect x={x - 16} y={104} width={32} height={28} fill="var(--sc-body)" />
+      <rect x={x - 12} y={108} width={24} height={20} fill={lit ? '#ffd166' : 'var(--sc-edge)'} />
       <rect x={x - 22} y={92} width={44} height={12} fill="#ff5a4c" />
       <rect x={x - 6} y={84} width={12} height={8} fill="#ff5a4c" />
     </g>
@@ -271,10 +277,10 @@ export default function AlertsScene({ locale, label }: SceneProps) {
         y={100}
         width={N * STEP + 16}
         height={BASE_Y - 92}
-        fill="#0b0b10"
+        fill="var(--sc-deep)"
         opacity={0.55}
       />
-      <rect x={X0 - 8} y={BASE_Y + 4} width={N * STEP + 16} height={3} fill="#3a3a46" />
+      <rect x={X0 - 8} y={BASE_Y + 4} width={N * STEP + 16} height={3} fill="var(--sc-edge)" />
       {pts.map((v, i) => {
         const x = X0 + i * STEP
         const fill = v > line ? '#ff5a4c' : '#fa7904'

@@ -109,10 +109,10 @@ function Kart({ color }: { color: string }) {
       <rect x={-22} y={-14} width={44} height={10} fill={color} />
       <rect x={-22} y={-14} width={44} height={3} fill="#f6f2ea" opacity={0.35} />
       <rect x={-6} y={-24} width={12} height={10} fill="#f6f2ea" />
-      <rect x={-2} y={-22} width={8} height={4} fill="#0b0b10" />
+      <rect x={-2} y={-22} width={8} height={4} fill="var(--sc-deep)" />
       <rect x={18} y={-12} width={6} height={4} fill="#ffd166" />
-      <rect x={-18} y={-6} width={10} height={6} fill="#0b0b10" />
-      <rect x={8} y={-6} width={10} height={6} fill="#0b0b10" />
+      <rect x={-18} y={-6} width={10} height={6} fill="var(--sc-deep)" />
+      <rect x={8} y={-6} width={10} height={6} fill="var(--sc-deep)" />
     </g>
   )
 }
@@ -154,7 +154,7 @@ function Readout({ v, ci, m, n }: { v: 1 | 2; ci: boolean | null; m: Copy; n: Nu
           {m.ci}
         </T>
         <rect x={604} y={72} width={90} height={24} fill={tone} />
-        <rect x={607} y={75} width={84} height={18} fill="#0b0b10" />
+        <rect x={607} y={75} width={84} height={18} fill="var(--sc-deep)" />
         <T x={649} y={89} size={13} fill={tone} anchor="middle">
           {ci === null ? m.wait : ci ? m.pass : m.fail}
         </T>
@@ -259,9 +259,9 @@ export default function ExperimentsScene({ locale, label }: SceneProps) {
       {/* Lanes, start line and the finish gantry. */}
       {LANES.map((y) => (
         <g key={y}>
-          <rect x={600} y={y} width={520} height={4} fill="#3a3a46" />
+          <rect x={600} y={y} width={520} height={4} fill="var(--sc-edge)" />
           {Array.from({ length: 12 }, (_, j) => (
-            <rect key={j} x={612 + j * 40} y={y - 18} width={16} height={2} fill="#1d1d26" />
+            <rect key={j} x={612 + j * 40} y={y - 18} width={16} height={2} fill="var(--sc-body)" />
           ))}
         </g>
       ))}
@@ -269,7 +269,7 @@ export default function ExperimentsScene({ locale, label }: SceneProps) {
       {Array.from({ length: 17 }, (_, j) => (
         <rect key={j} x={LINE + (j % 2) * 6} y={164 + j * 8} width={6} height={8} fill="#f6f2ea" />
       ))}
-      <rect x={LINE - 40} y={142} width={92} height={22} fill="#3a3a46" />
+      <rect x={LINE - 40} y={142} width={92} height={22} fill="var(--sc-edge)" />
       <rect x={LINE - 40} y={142} width={92} height={3} fill="#fa7904" />
       <T x={LINE + 6} y={158} size={11} fill="#f6f2ea" anchor="middle">
         {m.finish}

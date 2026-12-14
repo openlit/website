@@ -106,9 +106,9 @@ function Pan({ label, tone }: { label: string; tone: string }) {
     <>
       <path d="M-62 0 L0 -60 L62 0" stroke="#8a8f9c" strokeWidth={3} fill="none" />
       <rect x={-4} y={-64} width={8} height={8} fill="#8a8f9c" />
-      <rect x={-72} y={0} width={144} height={10} fill="#3a3a46" />
+      <rect x={-72} y={0} width={144} height={10} fill="var(--sc-edge)" />
       <rect x={-72} y={0} width={144} height={3} fill={tone} />
-      <rect x={-60} y={10} width={120} height={4} fill="#1d1d26" />
+      <rect x={-60} y={10} width={120} height={4} fill="var(--sc-body)" />
       <T x={0} y={32} size={12} fill={tone} anchor="middle">
         {label}
       </T>
@@ -288,10 +288,10 @@ export default function RoiScene({ locale, label }: SceneProps) {
       <SpriteG name="lantern" x={1320} y={GROUND} px={4} flip />
 
       {/* The post. */}
-      <rect x={740} y={GROUND - 14} width={120} height={14} fill="#3a3a46" />
+      <rect x={740} y={GROUND - 14} width={120} height={14} fill="var(--sc-edge)" />
       <rect x={740} y={GROUND - 14} width={120} height={3} fill="#fa7904" />
-      <rect x={790} y={PIVOT.y} width={20} height={GROUND - 14 - PIVOT.y} fill="#1d1d26" />
-      <rect x={790} y={PIVOT.y} width={4} height={GROUND - 14 - PIVOT.y} fill="#3a3a46" />
+      <rect x={790} y={PIVOT.y} width={20} height={GROUND - 14 - PIVOT.y} fill="var(--sc-body)" />
+      <rect x={790} y={PIVOT.y} width={4} height={GROUND - 14 - PIVOT.y} fill="var(--sc-edge)" />
 
       {/* The beam, tipping about the pivot. */}
       <g
@@ -307,7 +307,7 @@ export default function RoiScene({ locale, label }: SceneProps) {
           y={PIVOT.y - 6}
           width={ARM * 2 + 12}
           height={12}
-          fill="#3a3a46"
+          fill="var(--sc-edge)"
         />
         <rect
           x={PIVOT.x - ARM - 6}
@@ -317,12 +317,19 @@ export default function RoiScene({ locale, label }: SceneProps) {
           fill="#8a8f9c"
         />
         {[-ARM, -ARM / 2, ARM / 2, ARM].map((d) => (
-          <rect key={d} x={PIVOT.x + d - 3} y={PIVOT.y - 2} width={6} height={6} fill="#0b0b10" />
+          <rect
+            key={d}
+            x={PIVOT.x + d - 3}
+            y={PIVOT.y - 2}
+            width={6}
+            height={6}
+            fill="var(--sc-deep)"
+          />
         ))}
         <rect x={PIVOT.x - 3} y={PIVOT.y - 40} width={6} height={34} fill="#fa7904" />
       </g>
       <rect x={PIVOT.x - 12} y={PIVOT.y - 12} width={24} height={24} fill="#fa7904" />
-      <rect x={PIVOT.x - 4} y={PIVOT.y - 4} width={8} height={8} fill="#0b0b10" />
+      <rect x={PIVOT.x - 4} y={PIVOT.y - 4} width={8} height={8} fill="var(--sc-deep)" />
 
       {/* The pans hang level and follow the beam's ends. */}
       <g style={{ transform: `translate(${left.x}px, ${left.y}px)`, transition: ease }}>

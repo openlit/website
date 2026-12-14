@@ -65,9 +65,9 @@ const BAND = ['#c6f24e', '#fa7904', '#7c8cff']
 function Floor({ k, lit }: { k: number; lit: boolean }) {
   return (
     <g>
-      <rect x={0} y={0} width={BW} height={FLOOR} fill="#2a2a33" />
+      <rect x={0} y={0} width={BW} height={FLOOR} fill="var(--sc-face)" />
       <rect x={0} y={0} width={BW} height={4} fill={BAND[k]} />
-      <rect x={0} y={FLOOR - 3} width={BW} height={3} fill="#1d1d26" />
+      <rect x={0} y={FLOOR - 3} width={BW} height={3} fill="var(--sc-body)" />
       {[0, 1, 2, 3, 4].map((w) => (
         <rect
           key={w}
@@ -75,7 +75,7 @@ function Floor({ k, lit }: { k: number; lit: boolean }) {
           y={15}
           width={20}
           height={24}
-          fill={lit ? ((w + k) % 3 === 0 ? '#fa7904' : '#ffd166') : '#14141a'}
+          fill={lit ? ((w + k) % 3 === 0 ? '#fa7904' : '#ffd166') : 'var(--sc-deep)'}
           className="sc-fade"
         />
       ))}
@@ -87,10 +87,10 @@ function Floor({ k, lit }: { k: number; lit: boolean }) {
 function Roof() {
   return (
     <g>
-      <rect x={-8} y={-10} width={BW + 16} height={10} fill="#3a3a46" />
+      <rect x={-8} y={-10} width={BW + 16} height={10} fill="var(--sc-edge)" />
       <rect x={-8} y={-10} width={BW + 16} height={3} fill={LOGO.top} />
-      <rect x={24} y={-22} width={BW - 48} height={12} fill="#3a3a46" />
-      <rect x={54} y={-32} width={BW - 108} height={10} fill="#3a3a46" />
+      <rect x={24} y={-22} width={BW - 48} height={12} fill="var(--sc-edge)" />
+      <rect x={54} y={-32} width={BW - 108} height={10} fill="var(--sc-edge)" />
       <rect x={BW / 2 - 2} y={-80} width={4} height={48} fill="#8a8f9c" />
       <rect x={BW / 2 + 2} y={-80} width={30} height={10} fill={LOGO.top} />
       <rect x={BW / 2 + 2} y={-70} width={30} height={10} fill={LOGO.low} />
@@ -111,7 +111,7 @@ function Crane() {
       <rect x={x} y={JIB_Y} width={24} height={GROUND - JIB_Y} fill="#3a2a10" />
       {Array.from({ length: 11 }, (_, i) => (
         <g key={i}>
-          <rect x={x + 4} y={JIB_Y + 8 + i * 21} width={16} height={13} fill="#0b0b10" />
+          <rect x={x + 4} y={JIB_Y + 8 + i * 21} width={16} height={13} fill="var(--sc-deep)" />
           <rect x={x + 4} y={JIB_Y + 8 + i * 21} width={16} height={3} fill="#ffd166" />
         </g>
       ))}
@@ -119,10 +119,10 @@ function Crane() {
       <rect x={x + 20} y={JIB_Y} width={4} height={GROUND - JIB_Y} fill="#ffd166" />
       {/* Cab and jib, a counterweight behind. */}
       <rect x={x - 6} y={JIB_Y - 30} width={36} height={22} fill="#ffd166" />
-      <rect x={x + 2} y={JIB_Y - 24} width={14} height={10} fill="#0b0b10" />
+      <rect x={x + 2} y={JIB_Y - 24} width={14} height={10} fill="var(--sc-deep)" />
       <rect x={x - 70} y={JIB_Y - 8} width={BX - x + 150} height={8} fill="#ffd166" />
       <rect x={x - 70} y={JIB_Y - 8} width={BX - x + 150} height={2} fill="#fff1c2" />
-      <rect x={x - 66} y={JIB_Y} width={34} height={22} fill="#3a3a46" />
+      <rect x={x - 66} y={JIB_Y} width={34} height={22} fill="var(--sc-edge)" />
       {/* Trolley and cable over the tower's spot. */}
       <rect x={BX - 12} y={JIB_Y} width={24} height={8} fill="#8a8f9c" />
       <rect x={BX - 1} y={JIB_Y + 8} width={2} height={HOOK_Y - JIB_Y - 18} fill="#b0aaa0" />
@@ -143,8 +143,14 @@ function Houses() {
     <g>
       {homes.map((h, i) => (
         <g key={i}>
-          <rect x={h.x} y={GROUND - h.h} width={h.w} height={h.h} fill="#161b26" />
-          <rect x={h.x - 6} y={GROUND - h.h - 8} width={h.w + 12} height={8} fill="#222a3a" />
+          <rect x={h.x} y={GROUND - h.h} width={h.w} height={h.h} fill="var(--sc-body)" />
+          <rect
+            x={h.x - 6}
+            y={GROUND - h.h - 8}
+            width={h.w + 12}
+            height={8}
+            fill="var(--sc-face)"
+          />
           {Array.from({ length: Math.floor(h.w / 26) }, (_, c) =>
             Array.from({ length: Math.floor((h.h - 16) / 26) }, (_, r) => (
               <rect
@@ -153,7 +159,7 @@ function Houses() {
                 y={GROUND - h.h + 10 + r * 26}
                 width={10}
                 height={12}
-                fill={(c + r + i) % 3 ? '#ffd166' : '#14141a'}
+                fill={(c + r + i) % 3 ? '#ffd166' : 'var(--sc-deep)'}
                 opacity={0.85}
               />
             ))
@@ -255,7 +261,7 @@ export default function TownScene({ locale, label }: { locale: Locale; label: st
       <Crane />
 
       {/* The lot. */}
-      <rect x={left - 20} y={GROUND - 4} width={BW + 40} height={4} fill="#3a3a46" />
+      <rect x={left - 20} y={GROUND - 4} width={BW + 40} height={4} fill="var(--sc-edge)" />
 
       {/* What's built so far. */}
       {Array.from({ length: Math.min(built, FLOORS) }, (_, k) => (

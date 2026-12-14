@@ -91,7 +91,7 @@ function Tool({ i }: { i: number }) {
       <rect key="a" x={-5} y={-15} width={3} height={9} fill="#ffd166" />,
       <rect key="b" x={2} y={-15} width={3} height={9} fill="#ffd166" />,
       <rect key="c" x={-9} y={-7} width={18} height={14} fill={c} />,
-      <rect key="d" x={-2} y={7} width={4} height={8} fill="#3a3a46" />,
+      <rect key="d" x={-2} y={7} width={4} height={8} fill="var(--sc-edge)" />,
     ],
   ]
   return <g>{shapes[i]}</g>
@@ -115,7 +115,7 @@ function Tag({
   return (
     <g transform={`translate(${x} ${by}) scale(${k}) translate(${-x} ${-by})`}>
       <g key={flash} className={flash ? 'rv-pop' : undefined}>
-        <Panel x={x - 40} y={y} w={80} h={44} edge={flash ? '#c6f24e' : '#3a3a46'}>
+        <Panel x={x - 40} y={y} w={80} h={44} edge={flash ? '#c6f24e' : 'var(--sc-edge)'}>
           <T x={x} y={y + 20} size={13} fill="#c6f24e" anchor="middle">
             v{v}
           </T>
@@ -126,7 +126,7 @@ function Tag({
               y={y + 27}
               width={10}
               height={8}
-              fill={h ? TOOL_INK[i] : '#1d1d26'}
+              fill={h ? TOOL_INK[i] : 'var(--sc-body)'}
             />
           ))}
         </Panel>

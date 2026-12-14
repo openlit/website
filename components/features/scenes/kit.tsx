@@ -216,8 +216,8 @@ export function Panel({
   y,
   w,
   h,
-  edge = '#3a3a46',
-  fill = '#0b0b10',
+  edge = 'var(--sc-edge)',
+  fill = 'var(--sc-deep)',
   logo = false,
   children,
 }: {
@@ -235,7 +235,7 @@ export function Panel({
   const mid = logo ? LOGO.mid : edge
   const low = logo ? LOGO.low : edge
   return (
-    <g shapeRendering="crispEdges">
+    <g className="sc-screen" shapeRendering="crispEdges">
       <rect x={x + 5} y={y + 5} width={w} height={h} fill="#000" opacity={0.5} />
       <rect x={x + 3} y={y + 3} width={w - 6} height={h - 6} fill={fill} />
       <rect x={x + 4} y={y} width={w - 8} height={3} fill={top} />
@@ -390,19 +390,19 @@ export function Bubble({
   const tx = Math.round(Math.max(left + 12, Math.min(left + w - 12, x)))
   return (
     <g transform={k === 1 ? undefined : `translate(${x} ${y}) scale(${k}) translate(${-x} ${-y})`}>
-      <g className="rv-pop" pointerEvents="none">
+      <g className="rv-pop sc-screen" pointerEvents="none">
         <Panel x={left} y={top} w={w} h={h} edge={edge} logo />
         <g shapeRendering="crispEdges">
           {below ? (
             <>
-              <rect x={tx - 3} y={top - 6} width={6} height={9} fill="#0b0b10" />
+              <rect x={tx - 3} y={top - 6} width={6} height={9} fill="var(--sc-deep)" />
               <rect x={tx - 6} y={top - 4} width={3} height={4} fill={LOGO.top} />
               <rect x={tx + 3} y={top - 4} width={3} height={4} fill={LOGO.top} />
               <rect x={tx - 3} y={top - 8} width={6} height={4} fill={LOGO.top} />
             </>
           ) : (
             <>
-              <rect x={tx - 3} y={top + h - 3} width={6} height={6} fill="#0b0b10" />
+              <rect x={tx - 3} y={top + h - 3} width={6} height={6} fill="var(--sc-deep)" />
               <rect x={tx - 6} y={top + h} width={3} height={4} fill={LOGO.low} />
               <rect x={tx + 3} y={top + h} width={3} height={4} fill={LOGO.low} />
               <rect x={tx - 3} y={top + h + 4} width={6} height={4} fill={LOGO.low} />
