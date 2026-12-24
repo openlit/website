@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { reveal } from '@/components/ui/reveal'
-import { Cube, D1, D2, D3, DitherDefs, DitherIcon as Icon, flow, INK } from '@/components/ui/dither'
+import { Cube, D1, D2, D3, DitherIcon as Icon, flow, INK } from '@/components/ui/dither'
 import { messages, type Locale } from 'lib/i18n/config'
 
 /*
@@ -314,7 +314,6 @@ export default function CfTeam({ locale = 'en' }: { locale?: Locale }) {
   const t = COPY[locale]
   return (
     <div className="relative" data-loop>
-      <DitherDefs />
       {/* Two birds crossing above it, like over the hero's hills. */}
       <div
         aria-hidden="true"

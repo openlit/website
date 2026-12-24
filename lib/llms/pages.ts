@@ -134,7 +134,7 @@ function pricingMarkdown() {
 
 - HTML: ${SITE}/pricing
 - Markdown: ${SITE}/pricing.md
-- Cloud waitlist: the "Join the waitlist" form on any page (name and email), or contact@openlit.io
+- Cloud waitlist: the "Join the waitlist" form on any page (name and email, company optional), or contact@openlit.io
 - Contact sales: ${SITE}/contact
 
 ## ${PRICING.switch.cloud.name}

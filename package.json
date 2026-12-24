@@ -10,7 +10,7 @@
     "analyze": "cross-env ANALYZE=true next build --webpack",
     "lint": "eslint --fix app components lib layouts scripts",
     "check:i18n": "node scripts/check-i18n.mjs",
-    "test": "node --experimental-strip-types --import ./lib/agent/test-register.mjs --test lib/agent/*.test.ts lib/blog-titles.test.ts lib/compare-wording.test.ts",
+    "test": "node --experimental-strip-types --import ./lib/agent/test-register.mjs --test lib/agent/*.test.ts lib/blog-titles.test.ts lib/compare-wording.test.ts lib/river-game.test.ts",
     "prepare": "husky",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",

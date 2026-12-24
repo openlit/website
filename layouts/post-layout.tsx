@@ -34,7 +34,8 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
                     src={displayImage}
                     alt={title}
                     fill
-                    priority
+                    preload
+                    fetchPriority="high"
                     sizes="100vw"
                     className="object-cover"
                   />

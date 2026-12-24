@@ -3,8 +3,9 @@ import type { ReactNode } from 'react'
 /*
  * Dithered pixel drawings, the site's icon style (the "For every team"
  * cells, the home page's pillars). Three dither shades share one set of
- * patterns: render <DitherDefs /> once per page section that draws, then
- * fill shapes with D1 (dense), D2 (half) or D3 (light).
+ * patterns: render <DitherDefs /> once per page, outside every Block (a Block off
+ * screen isn't rendered, and neither are patterns inside it), then fill shapes
+ * with D1 (dense), D2 (half) or D3 (light).
  */
 
 /** The drawings' ink: currentColor, set by .px-art to dark grey in light and bone in dark. */

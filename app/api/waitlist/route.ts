@@ -2,7 +2,7 @@ import { getCloudflareContext } from '@opennextjs/cloudflare'
 import { WAITLIST_INBOX } from 'lib/i18n/waitlist'
 
 /*
- * POST /api/waitlist {name, email, locale}: emails one sign-up to
+ * POST /api/waitlist {name, email, company?, locale}: emails one sign-up to
  * contact@openlit.io through the Worker's send_email binding (WAITLIST_EMAIL
  * in wrangler.jsonc). Cloudflare only delivers to verified addresses, so the
  * binding is locked to that one inbox. Nothing is stored here.
@@ -59,6 +59,7 @@ export async function POST(request: Request) {
 
   const name = clean(body.name, 100)
   const email = clean(body.email, 254).toLowerCase()
+  const company = clean(body.company, 120)
   const locale = body.locale === 'zh' ? 'zh' : 'en'
   if (!name) return reply(422, { error: 'name' })
   if (!EMAIL.test(email)) return reply(422, { error: 'email' })
@@ -77,6 +78,7 @@ export async function POST(request: Request) {
         '',
         `Name: ${name}`,
         `Email: ${email}`,
+        `Company: ${company || 'not given'}`,
         `Language: ${locale}`,
         `Page: ${clean(request.headers.get('referer'), 300) || 'unknown'}`,
         `Time: ${new Date().toISOString()}`,

@@ -59,9 +59,9 @@
   :is(&, .cta, .cta-quiet)::after {
     content: '';
     position: absolute;
-    inset: 2px;
+    inset: var(--mark-inset, 2px);
     border: 1px solid var(--mark);
-    border-radius: 3px;
+    border-radius: var(--mark-radius, 3px);
     pointer-events: none;
     mask:
       linear-gradient(#000 0 0) top left / var(--arm) var(--arm) no-repeat,
@@ -97,9 +97,9 @@
   :is(.nav-selected, &, .cta-quiet)::after {
     content: '';
     position: absolute;
-    inset: 2px;
+    inset: var(--mark-inset, 2px);
     border: 1px solid var(--mark);
-    border-radius: 3px;
+    border-radius: var(--mark-radius, 3px);
     pointer-events: none;
     mask:
       linear-gradient(#000 0 0) top left / var(--arm) var(--arm) no-repeat,
@@ -111,10 +111,18 @@
   --hatch: transparent;
   --fill: var(--shell-primary);
   color: var(--shell-primary-foreground);
-  /* On the white fill the corners are drawn in black. */
+  /* The corners are black: just outside the black button (light), where black
+     shows, and inside the white one (dark). */
   @media (hover: hover) and (pointer: fine) {
     &:hover {
-      --mark: var(--shell-primary-foreground);
+      --mark: var(--shell-foreground);
+      --mark-inset: -4px;
+      --mark-radius: 8px;
+    }
+    .dark &:hover {
+      --mark: var(--shell-background);
+      --mark-inset: 2px;
+      --mark-radius: 3px;
     }
   }
 }
@@ -127,9 +135,9 @@
   :is(.nav-selected, .cta, &)::after {
     content: '';
     position: absolute;
-    inset: 2px;
+    inset: var(--mark-inset, 2px);
     border: 1px solid var(--mark);
-    border-radius: 3px;
+    border-radius: var(--mark-radius, 3px);
     pointer-events: none;
     mask:
       linear-gradient(#000 0 0) top left / var(--arm) var(--arm) no-repeat,
@@ -145,6 +153,40 @@
     &:hover {
       --mark: color-mix(in oklch, var(--shell-foreground) 55%, transparent);
     }
+  }
+}
+
+/* A dropdown's row (menus, selects, the site search), as openlit-platform
+   draws it: grey corners under the pointer or the arrow keys; the current
+   choice is hatched, with orange corners, like the sidebar's selected row. */
+@utility menu-row {
+  position: relative;
+  &[data-highlighted],
+  &:focus-visible {
+    --mark: color-mix(in oklch, var(--shell-foreground) 55%, transparent);
+  }
+  &[data-selected],
+  &[aria-current='page'] {
+    --mark: var(--shell-brand);
+    background: repeating-linear-gradient(
+      -45deg,
+      color-mix(in oklch, var(--shell-foreground) 9%, transparent) 0 1px,
+      transparent 1px 5px
+    );
+  }
+  &::after {
+    --arm: 6px;
+    content: '';
+    position: absolute;
+    inset: 2px;
+    border: 1px solid var(--mark, transparent);
+    border-radius: 3px;
+    pointer-events: none;
+    mask:
+      linear-gradient(#000 0 0) top left / var(--arm) var(--arm) no-repeat,
+      linear-gradient(#000 0 0) top right / var(--arm) var(--arm) no-repeat,
+      linear-gradient(#000 0 0) bottom left / var(--arm) var(--arm) no-repeat,
+      linear-gradient(#000 0 0) bottom right / var(--arm) var(--arm) no-repeat;
   }
 }
 
@@ -378,7 +420,7 @@
     --fp-raised: oklch(0.269 0 0);
     --fp-ink: oklch(0.985 0 0);
     --fp-ink2: oklch(0.708 0 0);
-    --fp-ink3: oklch(0.556 0 0);
+    --fp-ink3: oklch(0.585 0 0);
     --fp-line: oklch(1 0 0 / 10%);
     --fp-line2: oklch(1 0 0 / 15%);
   }
@@ -519,6 +561,16 @@
       opacity: 0;
     }
   }
+  /* The waitlist's success screen (waitlist-success.tsx): confetti drops into place. */
+  .wl-confetti {
+    animation: wl-confetti 0.6s steps(6, jump-none) backwards;
+  }
+  @keyframes wl-confetti {
+    from {
+      transform: translateY(-60px);
+      opacity: 0;
+    }
+  }
   .rv-splash {
     animation: rv-splash 0.5s steps(3, jump-none) forwards;
   }
@@ -536,6 +588,7 @@
     .rv-sent,
     .rv-hop,
     .rv-pop,
+    .wl-confetti,
     .rv-splash {
       animation: none;
     }
@@ -917,6 +970,16 @@
     --ui-arm: 10px;
     position: relative;
     border-top: 1px solid var(--fp-line);
+    /* Off screen, a block is not laid out or painted until it's near. The margin
+       lets its brackets, which sit on the rails, still show. */
+    content-visibility: auto;
+    contain-intrinsic-size: auto 800px;
+    overflow-clip-margin: 24px;
+  }
+  /* The first one is on screen at load, or nearly: measured at once, so nothing
+     under it moves. */
+  .ui-block:first-child {
+    content-visibility: visible;
   }
   .ui-block::before,
   .ui-block::after {

@@ -144,6 +144,7 @@ export default function CvHome({ locale = 'en' }: { locale?: Locale }) {
 
       <TrustedRetro locale={locale} />
 
+      <DitherDefs />
       <Frame>
         {/* Cost per agent run: the definition, then a run priced on the monitor */}
         <Block className={GAP} labelledBy="cost-per-run">
@@ -155,7 +156,6 @@ export default function CvHome({ locale = 'en' }: { locale?: Locale }) {
 
         {/* Three ways in */}
         <Block label={C.pillars}>
-          <DitherDefs />
           <ul className="grid gap-px bg-fp-line md:grid-cols-3">
             {PILLARS.map((p, i) => {
               return (

@@ -115,7 +115,8 @@ export function FeaturedPost({ post }: { post: CoreContent<Blog> }) {
           alt=""
           width={1200}
           height={630}
-          priority
+          preload
+          fetchPriority="high"
           sizes="(min-width: 1280px) 700px, (min-width: 768px) 55vw, 100vw"
           className="aspect-40/21 ease-(--ease-out) h-auto w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
         />

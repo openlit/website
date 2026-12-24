@@ -142,6 +142,7 @@ export default function AboutUsContent({ locale = 'en' }: { locale?: Locale }) {
         scene={<TownScene locale={locale} label={t.hero.play} />}
       />
 
+      <DitherDefs />
       <Frame>
         <Block className={GAP} labelledBy="mission-title">
           <SectionHead id="mission-title" title={t.mission.title} />
@@ -158,7 +159,6 @@ export default function AboutUsContent({ locale = 'en' }: { locale?: Locale }) {
 
         <Block className={GAP} labelledBy="story-title">
           <SectionHead id="story-title" title={t.story.title} />
-          <DitherDefs />
           <TileGrid as="ol" className="mt-12 md:grid-cols-3">
             {t.story.chapters.map((c, i) => (
               <Tile key={c.title}>

@@ -15,11 +15,9 @@ import {
   Search as SearchIcon,
   ShieldCheck,
   Smartphone,
-  XIcon,
 } from 'lucide-react'
 import { useAllDests, type Dest } from './site-sidebar'
-import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog'
-import { Button } from '@/components/ui/button'
+import { FlowOverlay } from '@/components/ui/flow-overlay'
 import {
   Command,
   CommandEmpty,
@@ -30,7 +28,6 @@ import {
   CommandItemIcon,
   CommandList,
 } from '@ui-sdk/react/command'
-import { Logo } from './openlit-icons'
 import type { SearchItem } from 'lib/search-index'
 import { useLocale } from '@/components/i18n/locale'
 import { hrefIn, SHELL } from 'lib/i18n/shell'
@@ -113,83 +110,63 @@ export default function SearchDialog({
   )
 
   const inputRef = useRef<HTMLInputElement>(null)
-  const box = useRef<HTMLDivElement>(null)
 
   return (
-    <Dialog open={open} onOpenChange={(next) => onOpenChange(next)} closeOnOutsidePress={false}>
-      <DialogContent
-        initialFocus={() => inputRef.current}
-        // A click outside the box closes it.
-        onPointerDown={(event) => {
-          if (!box.current?.contains(event.target as Node)) onOpenChange(false)
-        }}
-        className="outline-hidden bg-shell-bg/60 fixed inset-0 z-50 flex h-dvh w-full flex-col overflow-hidden backdrop-blur-[2px]"
+    <FlowOverlay
+      open={open}
+      onOpenChange={onOpenChange}
+      title={m.search}
+      closeLabel={m.close}
+      initialFocus={() => inputRef.current}
+      compact
+    >
+      <Command
+        className="flex flex-col"
+        filter="contains"
+        onAction={(value) => goTo(String(value))}
       >
-        <header className="flex h-12 shrink-0 items-center justify-between pe-3 ps-4">
-          <Logo uid="ol-search" />
-          <DialogClose render={<Button variant="shell" size="icon" />} aria-label={m.close}>
-            <XIcon className="size-4" aria-hidden />
-          </DialogClose>
-        </header>
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
-          <div className="relative mt-3 grid border-y border-dashed border-shell-border lg:grid-cols-[1fr_minmax(0,46rem)_1fr]">
-            <div className="flex flex-col px-4 pt-3 lg:items-end lg:px-12 lg:pt-5 lg:text-end">
-              <DialogTitle className="text-sm font-medium text-shell-fg">{m.search}</DialogTitle>
-            </div>
-            <div className="border-shell-border p-3 lg:border-x lg:border-dashed">
-              <div ref={box} className="rounded-xl border border-shell-border bg-shell-bg">
-                <Command
-                  className="flex flex-col"
-                  filter="contains"
-                  onAction={(value) => goTo(String(value))}
-                >
-                  <div className="flex items-center gap-2 border-b border-shell-border px-3">
-                    <SearchIcon className="size-4 shrink-0 text-shell-muted-fg" aria-hidden />
-                    <CommandInput
-                      ref={inputRef}
-                      aria-label={m.searchSite}
-                      placeholder={m.searchPlaceholder}
-                      className="outline-hidden pointer-coarse:text-base h-11 flex-1 appearance-none border-0 bg-transparent p-0 text-sm text-shell-fg placeholder:text-shell-muted-fg focus:[box-shadow:none]"
-                    />
-                  </div>
-                  <CommandEmpty className="p-4 text-sm text-shell-muted-fg empty:hidden">
-                    {m.noResults}
-                  </CommandEmpty>
-                  <CommandList className="max-h-[min(24rem,60dvh)] overflow-y-auto overscroll-contain p-1">
-                    {groups.map((g) => (
-                      <CommandGroup key={g.category}>
-                        <CommandGroupLabel className="px-2 pb-1 pt-2 text-xs font-medium text-shell-muted-fg">
-                          {m.searchGroups[g.category]}
-                        </CommandGroupLabel>
-                        {g.items.map((item) => {
-                          const Icon = CATEGORY_ICON[item.category]
-                          const icon = iconFor(item.href, dests) ?? <Icon />
-                          return (
-                            <CommandItem
-                              key={item.id}
-                              value={item.href}
-                              label={item.title}
-                              keywords={[item.description, item.keywords, item.category].filter(
-                                (k): k is string => Boolean(k)
-                              )}
-                              className="flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-shell-fg data-[highlighted]:bg-shell-muted"
-                            >
-                              <CommandItemIcon className="flex text-shell-muted-fg [&_svg]:size-4">
-                                {icon}
-                              </CommandItemIcon>
-                              <span className="truncate">{item.title}</span>
-                            </CommandItem>
-                          )
-                        })}
-                      </CommandGroup>
-                    ))}
-                  </CommandList>
-                </Command>
-              </div>
-            </div>
-          </div>
+        <div className="flex items-center gap-2 border-b border-shell-border px-3">
+          <SearchIcon className="size-4 shrink-0 text-shell-muted-fg" aria-hidden />
+          <CommandInput
+            ref={inputRef}
+            aria-label={m.searchSite}
+            placeholder={m.searchPlaceholder}
+            className="outline-hidden pointer-coarse:text-base h-11 flex-1 appearance-none border-0 bg-transparent p-0 text-sm text-shell-fg placeholder:text-shell-muted-fg focus:[box-shadow:none]"
+          />
         </div>
-      </DialogContent>
-    </Dialog>
+        <CommandEmpty className="p-4 text-sm text-shell-muted-fg empty:hidden">
+          {m.noResults}
+        </CommandEmpty>
+        <CommandList className="max-h-[min(24rem,60dvh)] overflow-y-auto overscroll-contain p-1">
+          {groups.map((g) => (
+            <CommandGroup key={g.category}>
+              <CommandGroupLabel className="px-2 pb-1 pt-2 text-xs font-medium text-shell-muted-fg">
+                {m.searchGroups[g.category]}
+              </CommandGroupLabel>
+              {g.items.map((item) => {
+                const Icon = CATEGORY_ICON[item.category]
+                const icon = iconFor(item.href, dests) ?? <Icon />
+                return (
+                  <CommandItem
+                    key={item.id}
+                    value={item.href}
+                    label={item.title}
+                    keywords={[item.description, item.keywords, item.category].filter(
+                      (k): k is string => Boolean(k)
+                    )}
+                    className="menu-row flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-shell-fg"
+                  >
+                    <CommandItemIcon className="flex text-shell-muted-fg [&_svg]:size-4">
+                      {icon}
+                    </CommandItemIcon>
+                    <span className="truncate">{item.title}</span>
+                  </CommandItem>
+                )
+              })}
+            </CommandGroup>
+          ))}
+        </CommandList>
+      </Command>
+    </FlowOverlay>
   )
 }

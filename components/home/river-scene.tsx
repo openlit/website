@@ -9,10 +9,18 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react'
+import dynamic from 'next/dynamic'
 import { messages, type Locale } from 'lib/i18n/config'
 import { cn } from 'lib/utils'
 import { numbers } from 'lib/i18n/numbers'
+import { ButtonBase } from '@/components/ui/button'
 import { SpriteG, type SpriteName } from './pixel-critters'
+import { FAR, H, NARROW_VW, NARROW_VX, NEAR, peak, VW, VX, W, WATER } from './river-land'
+
+// The game behind the gate (river-game.tsx): fetched when someone heads for it, never with the page.
+const loadGame = () => import('./river-game')
+const RiverGame = dynamic(loadGame, { ssr: false })
+const preloadGame = () => void loadGame().catch(() => {})
 
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
 const prefersReducedMotion = () => window.matchMedia(REDUCED_MOTION).matches
@@ -37,17 +45,12 @@ function subscribeReducedMotion(fn: () => void) {
  *
  * A toy too: click the water to send a call of your own, click a critter and
  * it hops and says something. Mouse only and decorative, so the SVG is
- * aria-hidden; the bills are text. Motion is CSS (.rv-* in tailwind.css) and
+ * aria-hidden; the bills are text. The gate is a real button over the drawing:
+ * it turns the river into a jump game. Motion is CSS (.rv-* in tailwind.css) and
  * stops under prefers-reduced-motion.
  */
 
-const W = 1600
-const H = 400
-const WATER = 292
 const GX = 800 // the gate's centre
-// The part of the drawing shown: its empty edges trimmed, so the rest draws bigger.
-const VX = 96
-const VW = W - 2 * VX
 const DRIFT_S = 40
 const SPEED = (W + 360) / DRIFT_S
 const MAX_SENT = 12
@@ -97,6 +100,8 @@ const pct = (b: Bill) => Math.round((1 - b.after / b.before) * 100)
  */
 const COPY = messages({
   en: {
+    play: 'PLAY',
+    playLabel: 'Play the OpenLIT river game',
     lanes: { gateway: 'GATEWAY', sdk: 'OTEL', source: 'DATA' } as Record<Via, string>,
     pairs: [
       { before: 'gpt-4o', after: 'cache hit', figure: EN.usd(0, 4) },
@@ -123,6 +128,8 @@ const COPY = messages({
     ],
   },
   zh: {
+    play: '开始',
+    playLabel: '玩 OpenLIT 河流小游戏',
     lanes: { gateway: '网关', sdk: 'SDK', source: '数据源' },
     pairs: [
       { before: 'gpt-4o', after: '缓存命中', figure: ZH.usd(0, 4) },
@@ -192,32 +199,6 @@ function rand(seed: number) {
   const x = Math.sin(seed * 999) * 10000
   return x - Math.floor(x)
 }
-
-/** A stepped mountain: stairs up to a flat top, stairs down. */
-function peak(cx: number, steps: number, base: number, w: number, step: number) {
-  let d = `M${cx - steps * w} ${base}`
-  for (let j = steps; j >= 1; j--) {
-    const y = base - (steps - j + 1) * step
-    d += ` L${cx - j * w} ${y} L${cx - (j - 1) * w} ${y}`
-  }
-  for (let j = 1; j <= steps; j++) {
-    d += ` L${cx + j * w} ${base - (steps - j + 1) * step} L${cx + j * w} ${base - (steps - j) * step}`
-  }
-  return `${d} Z`
-}
-
-const FAR = [
-  { cx: 180, n: 12 },
-  { cx: 540, n: 9 },
-  { cx: 1010, n: 14 },
-  { cx: 1380, n: 11 },
-]
-const NEAR = [
-  { cx: 360, n: 5 },
-  { cx: 650, n: 4 },
-  { cx: 1180, n: 6 },
-  { cx: 1530, n: 5 },
-]
 
 /** Light mode's sun, where the moon sits at night: a pixel disc with rays. */
 function Sun() {
@@ -356,7 +337,7 @@ function FloatingLog({ f, part }: { f: Floating; part: 'before' | 'after' | 'rid
 }
 
 /** OpenLIT across the river: a lock house that measures every call's cost and value, the animated mark on top. */
-function Gate() {
+function Gate({ sign }: { sign: string }) {
   const x0 = GX - 70
   const w = 140
   return (
@@ -391,7 +372,7 @@ function Gate() {
         fill="#f6f2ea"
         letterSpacing={2}
       >
-        OPENLIT
+        {sign}
       </text>
       <rect x={x0 + 10} y={260} width={10} height={10} fill="#c6f24e" opacity={0.8} />
       <rect x={x0 + w - 20} y={260} width={10} height={10} fill="#c6f24e" opacity={0.8} />
@@ -673,11 +654,11 @@ type Sent = { id: number; pair: Pair; from: number; y: number }
 const START_X = [380, 560, 980, 1180, 640]
 
 /** The scene's still parts behind the water's top: drawn once. */
-const Backdrop = memo(function Backdrop() {
+const Backdrop = memo(function Backdrop({ sky }: { sky: boolean }) {
   return (
     <g shapeRendering="crispEdges" pointerEvents="none">
-      <Moon />
-      <Sun />
+      {sky ? <Moon /> : null}
+      {sky ? <Sun /> : null}
       {FAR.map((p) => (
         <g key={p.cx}>
           <path d={peak(p.cx, p.n, WATER, 24, 12)} style={{ fill: 'var(--rv-far)' }} />
@@ -695,10 +676,18 @@ const Backdrop = memo(function Backdrop() {
 })
 
 /** The banks, the pipes and OpenLIT's gate, in front of the logs: drawn once. */
-const Foreground = memo(function Foreground({ pull, locale }: { pull: number; locale: Locale }) {
+const Foreground = memo(function Foreground({
+  pull,
+  locale,
+  sign,
+}: {
+  pull: number
+  locale: Locale
+  sign: string
+}) {
   return (
     <>
-      <Gate />
+      <Gate sign={sign} />
       <g transform={pull ? `translate(${pull} 0)` : undefined}>
         <Bank x0={-400} x1={310} top={270} />
         <Inflows locale={locale} />
@@ -711,7 +700,7 @@ const Foreground = memo(function Foreground({ pull, locale }: { pull: number; lo
 })
 
 /** Phones: a narrower window on the river, the banks pulled in to its edges, the words drawn bigger. */
-const NARROW = { vx: 300, vw: 1000, pull: 300, k: 1.5 }
+const NARROW = { vx: NARROW_VX, vw: NARROW_VW, pull: 300, k: 1.5 }
 
 export default function RiverScene({ locale = 'en' }: { locale?: Locale }) {
   const t = COPY[locale]
@@ -739,6 +728,29 @@ export default function RiverScene({ locale = 'en' }: { locale?: Locale }) {
   const [splash, setSplash] = useState<{ id: number; x: number; y: number } | null>(null)
   const idRef = useRef(0)
   const boxRef = useRef<HTMLDivElement>(null)
+  const gateRef = useRef<HTMLButtonElement>(null)
+  const [near, setNear] = useState(false)
+  const [playing, setPlaying] = useState(false)
+  // The scene stays until the game's code is here; if it can't be fetched, nothing changes.
+  const play = () => {
+    loadGame().then(
+      () => setPlaying(true),
+      () => {}
+    )
+  }
+  // The game slides the scene off to the left as its otters set out, then hides it.
+  const slide = useCallback((px: number | null) => {
+    const svg = svgRef.current
+    if (!svg) return
+    svg.style.visibility = px === null ? 'hidden' : ''
+    svg.style.transform = px ? `translateX(${-px}px)` : ''
+  }, [])
+  const leave = useCallback(() => {
+    slide(0)
+    setPlaying(false)
+    setNear(false)
+    requestAnimationFrame(() => gateRef.current?.focus({ preventScroll: true }))
+  }, [slide])
 
   // On screen and in a visible tab, or everything holds still: the talk and the
   // bills stop ticking, and the CSS motion pauses (.rv-paused).
@@ -777,7 +789,7 @@ export default function RiverScene({ locale = 'en' }: { locale?: Locale }) {
 
   // One tick: the next critter speaks, and the bills move on by a call or two.
   useEffect(() => {
-    if (!awake) return
+    if (!awake || playing) return
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     let i = 0
     const id = window.setInterval(() => {
@@ -791,7 +803,7 @@ export default function RiverScene({ locale = 'en' }: { locale?: Locale }) {
       }))
     }, TALK_MS)
     return () => window.clearInterval(id)
-  }, [awake])
+  }, [awake, playing])
   const speaking = { who: TALK[turn % TALK.length], say: t.talk[turn % TALK.length] }
   const line = { text: speaking.say(bill), n: turn }
 
@@ -899,7 +911,7 @@ export default function RiverScene({ locale = 'en' }: { locale?: Locale }) {
         // space, which dropped sm:portrait:flex-none and never paused the river.
         className={cn(
           'aspect-1000/400 sm:portrait:aspect-1408/400 relative w-full flex-none select-none sm:aspect-auto sm:min-h-44 sm:flex-1 sm:portrait:flex-none',
-          !awake && 'rv-paused'
+          (!awake || playing) && 'rv-paused'
         )}
       >
         <svg
@@ -918,7 +930,8 @@ export default function RiverScene({ locale = 'en' }: { locale?: Locale }) {
             </clipPath>
           </defs>
 
-          <Backdrop />
+          {/* In the game the sun or moon stays put while the rest slides away. */}
+          <Backdrop sky={!playing} />
 
           <rect
             x={0}
@@ -980,14 +993,19 @@ export default function RiverScene({ locale = 'en' }: { locale?: Locale }) {
 
           {logs}
 
-          <Foreground pull={narrow ? NARROW.pull : 0} locale={locale} />
+          <Foreground
+            pull={narrow ? NARROW.pull : 0}
+            locale={locale}
+            sign={near ? t.play : 'OPENLIT'}
+          />
 
-          {CREW.map((c) => (
+          {/* The right bank's otters are the game's once it starts. */}
+          {CREW.filter((c) => !playing || c.tone === 'gripe').map((c) => (
             <Critter
               key={c.name}
               c={c}
               say={t.say[c.name] ?? []}
-              line={c.name === speaking.who ? line : undefined}
+              line={!playing && c.name === speaking.who ? line : undefined}
               dx={narrow ? (c.tone === 'gripe' ? NARROW.pull : -NARROW.pull) : 0}
               k={narrow ? NARROW.k : 1}
               minX={narrow ? NARROW.vx : VX}
@@ -995,6 +1013,29 @@ export default function RiverScene({ locale = 'en' }: { locale?: Locale }) {
             />
           ))}
         </svg>
+        {playing ? (
+          <RiverGame locale={locale} onExit={leave} onSlide={slide} />
+        ) : (
+          // Over the drawn gate: the drawing is always as wide as its box and
+          // stands on its bottom, so a share of the width places it.
+          <ButtonBase
+            ref={gateRef}
+            aria-label={t.playLabel}
+            onClick={play}
+            onPointerEnter={() => {
+              setNear(true)
+              preloadGame()
+            }}
+            onPointerLeave={() => setNear(false)}
+            onFocus={() => {
+              setNear(true)
+              preloadGame()
+            }}
+            onBlur={() => setNear(false)}
+            className="aspect-164/272 focus-visible:ring-3 absolute bottom-0 left-1/2 max-h-full -translate-x-1/2 cursor-pointer rounded-sm outline-none focus-visible:ring-[#fa7904]"
+            style={{ width: `${(164 / (narrow ? NARROW_VW : VW)) * 100}%` }}
+          />
+        )}
       </div>
     </div>
   )

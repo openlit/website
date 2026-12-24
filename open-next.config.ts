@@ -8,4 +8,7 @@ import memoryQueue from '@opennextjs/cloudflare/overrides/queue/memory-queue'
 export default defineCloudflareConfig({
   incrementalCache: r2IncrementalCache,
   queue: memoryQueue,
+  // Cached pages are answered without starting Next's server: quicker, and less
+  // Worker time. (Must go if a page ever uses partial prerendering.)
+  enableCacheInterception: true,
 })

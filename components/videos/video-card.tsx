@@ -73,7 +73,8 @@ function Thumb({
         alt=""
         fill
         sizes={sizes}
-        priority={priority}
+        preload={priority}
+        fetchPriority={priority ? 'high' : undefined}
         unoptimized
         className="ease-(--ease-out) object-cover transition-transform duration-300 group-hover:scale-[1.02]"
       />

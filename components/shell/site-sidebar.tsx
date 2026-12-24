@@ -280,7 +280,7 @@ function CommunityMenu() {
       trigger={
         <SidebarItem
           icon={
-            <span className="[&_svg]:size-3.5! -mx-1 flex size-6 shrink-0 items-center justify-center rounded-md bg-shell-accent text-shell-fg">
+            <span className="[&_svg]:size-3.5! [&_svg]:text-shell-fg! -mx-1 flex size-6 shrink-0 items-center justify-center rounded-md bg-shell-accent text-shell-fg">
               <GithubIcon />
             </span>
           }
@@ -339,7 +339,7 @@ function PanelRow({
       icon={icon}
       label={label}
       active={open || here}
-      trailing={<ChevronRightIcon className="text-shell-muted-fg" />}
+      trailing={<ChevronRightIcon />}
       render={<ButtonBase aria-expanded={open} aria-haspopup="dialog" onClick={onToggle} />}
     />
   )

@@ -6,7 +6,7 @@
  * another SVG) and Sprite (on its own) each place one <use> of it.
  */
 
-const PALETTE: Record<string, string> = {
+export const PALETTE: Record<string, string> = {
   k: '#120c08', // outline
   b: '#8a5530', // fur
   d: '#5f3519', // dark fur
@@ -58,7 +58,7 @@ const OTTER: Grid = [
 
 const W = 18
 
-const SPRITES = {
+export const SPRITES = {
   otter: paint(OTTER, W, [
     [10, 1, 'k'],
     [11, 0, 'kd'],
@@ -210,6 +210,21 @@ const SPRITES = {
       [17, 24, 'kbk'],
     ]
   ),
+  gift: [
+    '...kkk..kkk...',
+    '..kyyk..kyyk..',
+    '..kyyykkyyyk..',
+    '...kkkyykkk...',
+    'kkkkkkyykkkkkk',
+    'kooookyykooook',
+    'kooookyykooook',
+    'kkkkkkyykkkkkk',
+    '.koookyykoook.',
+    '.koookyykoook.',
+    '.koookyykoook.',
+    '.koookyykoook.',
+    '.kkkkkkkkkkkk.',
+  ],
   pup: [
     '..k....k..',
     '.kbkkkkbk.',

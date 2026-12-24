@@ -15,7 +15,8 @@ import { cn } from 'lib/utils'
 
 /**
  * A small menu (trigger + popup), styled as openlit-platform's menus:
- * rounded-lg, a border, a shadow, rows of 13px text. UI SDK's Menu: arrow
+ * rounded-lg, a border, a shadow, rows of 13px text with grey corners when
+ * highlighted (`menu-row` in tailwind.css). UI SDK's Menu: arrow
  * keys and typeahead move through the rows, Escape or a click outside
  * closes it, focus returns to the trigger, and an agent can open it and
  * pick a row by name. Put a MenuTrigger in `trigger` (render it as your own
@@ -59,9 +60,12 @@ export function Menu({
 export { MenuTrigger }
 
 const menuItemClass =
-  'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] text-shell-fg no-underline outline-hidden transition-colors hover:bg-shell-muted focus-visible:bg-shell-muted data-[highlighted]:bg-shell-muted [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-shell-muted-fg'
+  'menu-row flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] text-shell-fg no-underline outline-hidden [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-shell-muted-fg'
 
-/** A row that goes somewhere: a site path (Next's Link) or another site (a new tab). */
+/**
+ * A row that goes somewhere: a site path (Next's Link) or another site (a new
+ * tab). Give the page you're on `aria-current="page"`: it's drawn as selected.
+ */
 export function MenuLink({
   href,
   children,

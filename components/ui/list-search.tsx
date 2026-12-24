@@ -1,13 +1,12 @@
 'use client'
 
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { CheckIcon, ChevronDownIcon, SearchIcon, XIcon } from 'lucide-react'
+import { ChevronDownIcon, SearchIcon, XIcon } from 'lucide-react'
 import { Input, InputClear, InputGroup } from '@ui-sdk/react/input'
 import {
   Select,
   SelectContent,
   SelectItem,
-  SelectItemIndicator,
   SelectItemText,
   SelectList,
   SelectTrigger,
@@ -136,12 +135,9 @@ export function ListSearch({
                 <SelectItem
                   key={o.value}
                   value={o.value}
-                  className="outline-hidden flex w-full cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-[13px] data-[highlighted]:bg-shell-muted"
+                  className="menu-row outline-hidden flex w-full cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-[13px]"
                 >
                   <SelectItemText className="flex-1">{o.label}</SelectItemText>
-                  <SelectItemIndicator>
-                    <CheckIcon aria-hidden className="text-(--px-orange) size-3.5" />
-                  </SelectItemIndicator>
                 </SelectItem>
               ))}
             </SelectList>

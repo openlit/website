@@ -73,6 +73,9 @@ module.exports = () => {
     reactStrictMode: true,
     images: {
       formats: ['image/avif', 'image/webp'],
+      // Resized images are kept a week (4 hours by default): fewer paid resizes,
+      // faster repeat visits. A changed picture needs a new file name.
+      minimumCacheTTL: 604800,
       remotePatterns: [
         {
           protocol: 'https',

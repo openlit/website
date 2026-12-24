@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useContext, useMemo } from 'react'
-import { CheckIcon, ChevronsUpDownIcon, MenuIcon } from 'lucide-react'
+import { ChevronsUpDownIcon, MenuIcon } from 'lucide-react'
 import { GithubIcon } from '@/components/ui/brand-icons'
 import { GithubContext } from 'contexts/github'
 import siteMetadata from '@/data/siteMetadata'
@@ -94,7 +94,7 @@ function Breadcrumb() {
     <nav aria-label={m.breadcrumb} className="flex min-w-0 items-center gap-1 text-[13px]">
       <Menu
         label={m.switchSection}
-        className="-ms-2 min-w-0"
+        className={cn('-ms-2', trail.length ? 'shrink-0' : 'min-w-0')}
         trigger={
           <MenuTrigger className="outline-hidden flex h-8 w-auto min-w-0 items-center gap-1.5 rounded-md bg-transparent px-2 text-[13px] hover:bg-shell-muted focus-visible:ring-[3px] focus-visible:ring-shell-ring">
             <span className="max-w-56 truncate font-medium text-shell-fg">{switcherLabel}</span>
@@ -102,18 +102,20 @@ function Breadcrumb() {
           </MenuTrigger>
         }
       >
-        <MenuLink href={text(HOME).href}>
+        <MenuLink href={text(HOME).href} aria-current={pathname === '/' ? 'page' : undefined}>
           {HOME.icon}
           <span className="flex-1 truncate">{text(HOME).label}</span>
-          {pathname === '/' ? <CheckIcon /> : null}
         </MenuLink>
         {groups.map((g) => (
           <MenuSection key={g.key} label={m.groups[g.key]}>
             {g.dests.map((d) => (
-              <MenuLink key={d.key} href={text(d).href}>
+              <MenuLink
+                key={d.key}
+                href={text(d).href}
+                aria-current={current?.key === d.key ? 'page' : undefined}
+              >
                 {d.icon}
                 <span className="flex-1 truncate">{text(d).label}</span>
-                {current?.key === d.key ? <CheckIcon /> : null}
               </MenuLink>
             ))}
           </MenuSection>
@@ -123,10 +125,14 @@ function Breadcrumb() {
         const last = i === trail.length - 1
         const cls = cn(
           'max-w-48 truncate no-underline',
-          last ? 'font-medium text-shell-fg' : 'text-shell-muted-fg hover:text-shell-fg'
+          last ? 'font-medium text-shell-fg' : 'leading-6 text-shell-muted-fg hover:text-shell-fg'
         )
         return (
-          <span key={`${c.label}-${i}`} className="flex min-w-0 items-center gap-1">
+          <span
+            key={`${c.label}-${i}`}
+            // The page's name gives way on a phone, not the way back: that stays tappable.
+            className={cn('flex items-center gap-1', last ? 'min-w-0' : 'shrink-0')}
+          >
             <span aria-hidden="true" className="px-1 text-shell-muted-fg opacity-60">
               /
             </span>

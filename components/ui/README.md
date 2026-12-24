@@ -6,7 +6,7 @@ UI SDK (`@ui-sdk/react`), so the agent bridge can read and use them.
 
 | Component | File | Use it for |
 | --- | --- | --- |
-| `Frame`, `Block` | `section.tsx` | The framed column and its blocks. Corner brackets mark where a block's rule meets the rails. |
+| `Frame`, `Block` | `section.tsx` | The framed column and its blocks. Corner brackets mark where a block's rule meets the rails. A block isn't laid out or painted until it's near the screen, so keep anything other blocks need (SVG `<defs>`, like `DitherDefs`) outside it. |
 | `SectionHead`, `Eyebrow` | `section.tsx` | Every section's heading: eyebrow, title (h2, or the page's h1), one line under it. |
 | `Button`, `ButtonBase` | `button.tsx` | Every button and call-to-action link (`href`, `external`). UI SDK's Button; render something else with `render` (not `asChild`). Variants: `default` (the CTA), `outline`, `ghost`, `link`, `surface` (a raised box on the dark pages), `brand`/`brandOutline` (the light pages), `shell` (the shell's icon buttons). `ButtonBase` is the same button with no look, for controls that bring theirs (sidebar rows, scene controls). |
 | `SceneHero` | `hero.tsx` | The night-sky hero of pricing, about and each feature: h1 line, pixel word, one line, actions, scene. |
@@ -18,11 +18,12 @@ UI SDK (`@ui-sdk/react`), so the agent bridge can read and use them.
 | `Badge` | `badge.tsx` | Mono chips (`chip`) and counts (`count`). |
 | `StatBand` | `stat.tsx` | Big numbers in a row (a `<dl>`). |
 | `FaqGrid` | `faq.tsx` | Questions as cards (UI SDK's Collapsible). Pair it with FAQPage JSON-LD from the same data. |
-| `Dialog` and parts | `dialog.tsx` | Modal dialogs (the site search). UI SDK's Dialog, in the top layer; name it with `DialogTitle`. |
+| `FlowOverlay` | `flow-overlay.tsx` | The site's one pop-up (site search, the waitlist), as openlit-platform's: a see-through page, the logo bar, a box between dashed guides. Use it for every new pop-up, and keep its description to one line, on a phone too. |
+| `Dialog` and parts | `dialog.tsx` | What `FlowOverlay` is built on. UI SDK's Dialog, in the top layer; name it with `DialogTitle`. |
 | `AgentBridge` | `agent-bridge.tsx` | Mounted once in `app/layout.tsx`. Don't mount it again. |
 | `GithubIcon` | `brand-icons.tsx` | Brand marks; lucide-react no longer ships them. |
 
-Shell menus (`components/shell/menu.tsx`: `Menu`, `MenuTrigger`, `MenuLink`, `MenuAction`, `MenuSection`) sit on UI SDK's Menu.
+Shell menus (`components/shell/menu.tsx`: `Menu`, `MenuTrigger`, `MenuLink`, `MenuAction`, `MenuSection`) sit on UI SDK's Menu. Every dropdown row (menus, selects, the site search) wears `menu-row` (tailwind.css): grey corners when highlighted, hatched with orange corners when it's the current choice.
 
 ## Rules
 

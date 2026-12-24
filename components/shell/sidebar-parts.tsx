@@ -125,7 +125,7 @@ export function SidebarSubLabel({ children }: { children: ReactNode }) {
 }
 
 /**
- * A nav row: icon and label. `render` is the element to use (a link or a
+ * A nav row: a grey icon and its label. `render` is the element to use (a link or a
  * button); it gets the row's class and children. The icon stays put as the
  * sidebar collapses; the label fades.
  */
@@ -145,8 +145,10 @@ export function SidebarItem({
   const { expanded } = useSidebar()
   return cloneElement(render, {
     className: cn(
-      'my-px flex h-9 w-full min-w-0 shrink-0 items-center justify-start gap-2.5 whitespace-nowrap rounded-xs px-3 text-start text-[13px] font-medium text-shell-fg no-underline outline-hidden transition-colors focus-visible:ring-[3px] focus-visible:ring-shell-ring [&_svg]:size-4 [&_svg]:shrink-0',
-      active ? 'nav-selected' : 'hover:bg-[color-mix(in_oklch,var(--shell-muted)_60%,transparent)]',
+      'my-px flex h-9 w-full min-w-0 shrink-0 items-center justify-start gap-2.5 whitespace-nowrap rounded-xs px-3 text-start text-[13px] font-medium text-shell-fg no-underline outline-hidden transition-colors focus-visible:ring-[3px] focus-visible:ring-shell-ring [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-shell-muted-fg',
+      // Selected: hatched, with corner brackets; hovered: the same brackets in
+      // grey, as a quiet button's.
+      active ? 'nav-selected' : 'cta-quiet',
       render.props.className
     ),
     children: (

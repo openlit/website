@@ -174,6 +174,7 @@ export default function FeaturePage({
         scene={<FeatureScene slug={f.slug} locale={locale} label={f.play} />}
       />
 
+      <DitherDefs />
       <Frame>
         <Block className={GAP} labelledBy="in-the-product">
           <SectionHead id="in-the-product" title={f.shot.title} />
@@ -184,7 +185,6 @@ export default function FeaturePage({
 
         <Block className={GAP} labelledBy="how-it-works">
           <SectionHead id="how-it-works" title={t.howItWorks} />
-          <DitherDefs />
           <TileGrid as="ol" className="mt-12 md:grid-cols-3">
             {f.ways.map((w, i) => (
               <Tile key={w.title}>
