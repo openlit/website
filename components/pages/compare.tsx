@@ -13,7 +13,7 @@ import { GitCompare } from 'lucide-react'
 import { compareFaq, competitorIn, competitorsIn } from '@/data/comparisons'
 import { comparePageTitle } from '@/data/best-guides'
 import { COMPARE } from '@/data/compare'
-import { COMPARE_ZH } from '@/data/compare.zh'
+import { pageWords } from 'lib/i18n/words'
 import { createFaqPageSchema } from 'constants/home-faq'
 import { COMPARE_UPDATED } from 'constants/site-dates'
 import type { Locale } from 'lib/i18n/config'
@@ -21,7 +21,7 @@ import { crumbs, pageUrl, schemaLang } from './shared'
 
 /* /compare and /compare/<slug>, in every language. */
 
-const copy = (locale: Locale) => (locale === 'zh' ? COMPARE_ZH : COMPARE)
+const copy = (locale: Locale) => pageWords(locale, 'compare', { COMPARE }).COMPARE
 
 export function compareIndexMetadata(locale: Locale) {
   const { meta } = copy(locale)

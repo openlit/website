@@ -85,7 +85,7 @@ export function DocSections({
             }
             if ('list' in block) {
               return (
-                <ul key={i} className="mb-4 list-disc pl-6">
+                <ul key={i} className="mb-4 list-disc ps-6">
                   {block.list.map((item, j) => (
                     <li key={j}>
                       <RichText parts={item} locale={locale} />

@@ -2,7 +2,6 @@
 
 import {
   Tabs as TabsPrimitive,
-  TabsIndicator,
   TabsList as TabsListPrimitive,
   TabsPanel as TabsPanelPrimitive,
   TabsTab as TabsTabPrimitive,
@@ -43,4 +42,4 @@ function TabsPanel({ className, ...props }: ComponentProps<typeof TabsPanelPrimi
   return <TabsPanelPrimitive data-slot="tabs-panel" className={className} {...props} />
 }
 
-export { Tabs, TabsIndicator, TabsList, TabsPanel, TabsTab }
+export { Tabs, TabsList, TabsPanel, TabsTab }

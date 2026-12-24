@@ -2,36 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { SpriteG } from '@/components/home/pixel-critters'
-import { messages } from 'lib/i18n/config'
+import { words } from 'lib/i18n/words'
+import en from '@/locales/en/ui/data-sources'
 import { Bubble, Btn, GROUND, Panel, Stage, T, useStage, useTick } from './kit'
 import type { SceneProps } from '.'
 
-const COPY = messages({
-  en: {
-    connect: (s: string) => `Connect ${s}`,
-    signals: ['TRACES', 'METRICS', 'LOGS'],
-    copies: 'COPIES MADE',
-    connected: 'CONNECTED',
-    zero: '+0 copied',
-    reading: (s: string) => `Reading ${s} in place. Nothing copied.`,
-    readingStatus: (s: string, n: number) =>
-      `${s} connected and read in place. ${n} of 4 stores connected. Copies made: 0.`,
-    closed: (s: string, n: number) =>
-      `${s} disconnected. ${n} of 4 stores connected. Copies made: 0.`,
-    closedSay: (s: string) => `${s} valve closed.`,
-  },
-  zh: {
-    connect: (s: string) => `连接 ${s}`,
-    signals: ['链路', '指标', '日志'],
-    copies: '复制份数',
-    connected: '已连接',
-    zero: '+0 份副本',
-    reading: (s: string) => `就地读取 ${s}，一份都没复制。`,
-    readingStatus: (s: string, n: number) => `${s} 已连接，就地读取。已连接 ${n}/4，复制份数：0。`,
-    closed: (s: string, n: number) => `${s} 已断开。已连接 ${n}/4，复制份数：0。`,
-    closedSay: (s: string) => `${s} 阀门已关。`,
-  },
-})
+const COPY = words('data-sources', en)
 
 /*
  * Data sources: pipes and tanks. Four stores stand where they are; open a

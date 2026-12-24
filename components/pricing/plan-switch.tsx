@@ -123,8 +123,10 @@ export default function PlanSwitch({
           {/* The knob: a pixel block with a lit top edge and a dark lip. */}
           <span
             aria-hidden="true"
-            className="ease-(--ease-out) pointer-events-none absolute inset-y-1.5 left-1.5 w-[calc(50%-0.375rem)] bg-[#fa7904] shadow-[inset_0_3px_0_#ff9d2e,inset_0_-5px_0_#c0471c] transition-transform duration-200 motion-reduce:transition-none"
-            style={{ transform: side === 'self' ? 'translateX(100%)' : 'translateX(0)' }}
+            className={cn(
+              'ease-(--ease-out) pointer-events-none absolute inset-y-1.5 start-1.5 w-[calc(50%-0.375rem)] bg-[#fa7904] shadow-[inset_0_3px_0_#ff9d2e,inset_0_-5px_0_#c0471c] transition-transform duration-200 motion-reduce:transition-none',
+              side === 'self' && 'translate-x-full rtl:-translate-x-full'
+            )}
           />
           {items.map(({ id, text, icon }) => {
             const on = side === id

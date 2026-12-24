@@ -10,7 +10,9 @@ import {
   useSyncExternalStore,
 } from 'react'
 import dynamic from 'next/dynamic'
-import { messages, type Locale } from 'lib/i18n/config'
+import { type Locale } from 'lib/i18n/config'
+import { words } from 'lib/i18n/words'
+import en from '@/locales/en/ui/river-scene'
 import { cn } from 'lib/utils'
 import { numbers } from 'lib/i18n/numbers'
 import { ButtonBase } from '@/components/ui/button'
@@ -57,7 +59,7 @@ const MAX_SENT = 12
 const SCALE = 100 // the bills count each call a hundred times: a busy agent
 
 /** How a call reaches OpenLIT: its Gateway, an OpenTelemetry SDK, or a store OpenLIT reads. */
-type Via = 'gateway' | 'sdk' | 'source'
+export type Via = 'gateway' | 'sdk' | 'source'
 type Pair = {
   via: Via
   before: string
@@ -90,72 +92,12 @@ const LANES: { via: Via; y: number; logos: string[] }[] = [
 const laneY = (via: Via) => LANES.find((l) => l.via === via)!.y
 
 const EN = numbers('en')
-const ZH = numbers('zh')
-type Bill = { before: number; after: number }
-const pct = (b: Bill) => Math.round((1 - b.after / b.before) * 100)
 
 /**
  * The scene's words: the pipes' plates, the logs (in PAIRS order), what each
  * critter says when clicked, and their conversation (TALK order).
  */
-const COPY = messages({
-  en: {
-    play: 'PLAY',
-    playLabel: 'Play the OpenLIT river game',
-    lanes: { gateway: 'GATEWAY', sdk: 'OTEL', source: 'DATA' } as Record<Via, string>,
-    pairs: [
-      { before: 'gpt-4o', after: 'cache hit', figure: EN.usd(0, 4) },
-      { before: 'claude-sonnet', after: 'cheaper model', figure: '−75%' },
-      { before: 'gpt-4o', after: 'value', figure: EN.usdSigned(2.4, 2) },
-      { before: 'gemini-pro', after: 'ROI', figure: '4.1×' },
-      { before: `${EN.compact(8000)}-token prompt`, after: 'improvement', figure: 'prompt −66%' },
-    ],
-    say: {
-      bot: ['Ugh. Another invoice.', `Who called gpt-4o ${EN.int(9000)} times?`],
-      laptop: ['No traces. No clue.', 'Is any of this worth it?'],
-      flag: ['Budget held!', 'Woohoo!'],
-      otter: ['We run on OpenLIT.', 'Same answers, less spend!'],
-    } as Partial<Record<SpriteName, string[]>>,
-    talk: [
-      (b: Bill) => `Our AI bill is ${EN.usd(b.before, 2)}?!`,
-      (b: Bill) => `Woohoo! Ours: ${EN.usd(b.after, 2)}`,
-      () => 'Which agent spent all that?',
-      (b: Bill) => `Saved ${pct(b)}%. ROI ${EN.dec(b.before / b.after, 1)}x!`,
-      () => 'No idea which calls are worth it.',
-      () => 'OpenLIT found a cheaper model!',
-      () => `${EN.compact(8000)}-token prompt. Again.`,
-      () => 'Same answers. Way less spend!',
-    ],
-  },
-  zh: {
-    play: '开始',
-    playLabel: '玩 OpenLIT 河流小游戏',
-    lanes: { gateway: '网关', sdk: 'SDK', source: '数据源' },
-    pairs: [
-      { before: 'gpt-4o', after: '缓存命中', figure: ZH.usd(0, 4) },
-      { before: 'claude-sonnet', after: '换便宜模型', figure: '−75%' },
-      { before: 'gpt-4o', after: '价值', figure: ZH.usdSigned(2.4, 2) },
-      { before: 'gemini-pro', after: 'ROI', figure: '4.1×' },
-      { before: `${ZH.compact(8000)} token 提示词`, after: '优化', figure: '提示词 −66%' },
-    ],
-    say: {
-      bot: ['唉，又来一张账单。', `谁把 gpt-4o 调了 ${ZH.int(9000)} 次？`],
-      laptop: ['没有链路，毫无头绪。', '这些钱花得值吗？'],
-      flag: ['预算守住了！', '耶！'],
-      otter: ['我们用 OpenLIT。', '答案不变，花得更少！'],
-    },
-    talk: [
-      (b: Bill) => `我们的 AI 账单 ${ZH.usd(b.before, 2)}？！`,
-      (b: Bill) => `耶！我们的：${ZH.usd(b.after, 2)}`,
-      () => '钱都是哪个智能体花的？',
-      (b: Bill) => `省了 ${pct(b)}%，ROI ${ZH.dec(b.before / b.after, 1)}x！`,
-      () => '不知道哪些调用值得。',
-      () => 'OpenLIT 找到更便宜的模型了！',
-      () => `又是 ${ZH.compact(8000)} token 的提示词。`,
-      () => '答案一样，花费大减！',
-    ],
-  },
-})
+const COPY = words('river-scene', en)
 
 // What comes out of OpenLIT: not the call again, but what it found the call
 // was worth: its value, its ROI, a cheaper model, a cache hit, an improvement.

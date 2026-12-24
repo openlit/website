@@ -2,12 +2,10 @@
 
 import {
   Dialog as DialogPrimitive,
-  DialogBackdrop,
   DialogClose,
   DialogContent as DialogContentPrimitive,
   DialogDescription,
   DialogTitle,
-  DialogTrigger,
 } from '@ui-sdk/react/dialog'
 import type { ComponentProps } from 'react'
 import { cn } from 'lib/utils'
@@ -37,12 +35,4 @@ function DialogContent({ className, ...props }: ComponentProps<typeof DialogCont
   )
 }
 
-export {
-  Dialog,
-  DialogBackdrop,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-  DialogTrigger,
-}
+export { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle }

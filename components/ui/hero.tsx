@@ -51,7 +51,7 @@ export function SceneHero({
         >
           <span className="block text-balance">{line}</span>{' '}
           <span
-            className={`${latin ? pixelFont.className : 'font-bold'} pixel-shadow mt-[0.35em] block whitespace-nowrap text-[0.92em] uppercase leading-none tracking-normal [word-spacing:-0.4em]`}
+            className={`${latin ? `${pixelFont.className} [word-spacing:-0.4em]` : 'font-bold'} pixel-shadow mt-[0.35em] block whitespace-nowrap text-[0.92em] uppercase leading-none tracking-normal`}
           >
             {pixel}
           </span>

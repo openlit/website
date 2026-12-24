@@ -1,5 +1,5 @@
 {
-  "name": "tailwind-nextjs-starter-blog",
+  "name": "openlit-website",
   "version": "2.2.0",
   "private": true,
   "scripts": {
@@ -10,6 +10,7 @@
     "analyze": "cross-env ANALYZE=true next build --webpack",
     "lint": "eslint --fix app components lib layouts scripts",
     "check:i18n": "node scripts/check-i18n.mjs",
+    "i18n:synced": "node scripts/i18n-synced.mjs",
     "test": "node --experimental-strip-types --import ./lib/agent/test-register.mjs --test lib/agent/*.test.ts lib/blog-titles.test.ts lib/compare-wording.test.ts lib/river-game.test.ts",
     "prepare": "husky",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
@@ -19,20 +20,21 @@
     "verify": "eslint app components lib data scripts layouts && yarn typecheck && yarn check:i18n && yarn test && yarn build"
   },
   "dependencies": {
-    "@next/bundle-analyzer": "^16.5.1",
+    "@next/bundle-analyzer": "^16.5.3",
     "@tailwindcss/forms": "^0.5.11",
     "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/typography": "^0.5.20",
-    "@ui-sdk/core": "^0.1.0-beta.25",
-    "@ui-sdk/react": "^0.1.0-beta.25",
+    "@ui-sdk/core": "^0.1.0-beta.26",
+    "@ui-sdk/react": "^0.1.0-beta.26",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "contentlayer2": "^0.5.8",
     "esbuild": "^0.28.2",
     "github-slugger": "^2.0.0",
     "hast-util-from-html-isomorphic": "^2.0.0",
-    "lucide-react": "^1.91.0",
-    "next": "^16.5.1",
+    "katex": "^0.16.10",
+    "lucide-react": "^1.96.0",
+    "next": "^16.5.3",
     "next-contentlayer2": "^0.5.8",
     "postcss": "^8.5.35",
     "react": "^19.3.1",
@@ -54,21 +56,21 @@
     "tiny-cookie": "^2.5.1"
   },
   "devDependencies": {
-    "@opennextjs/cloudflare": "^1.21.0",
+    "@opennextjs/cloudflare": "^1.21.2",
     "@types/mdx": "^2.0.14",
-    "@types/react": "^19.3.3",
-    "@typescript/native": "npm:typescript@^7.0.2",
+    "@types/react": "^19.3.4",
+    "@typescript/native": "npm:typescript@^7.1.2",
     "cross-env": "^10.1.0",
     "eslint": "^10.17.0",
-    "eslint-config-next": "^16.5.1",
+    "eslint-config-next": "^16.5.3",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-prettier": "^5.5.7",
     "husky": "^9.1.7",
-    "lint-staged": "^17.7.0",
-    "prettier": "^3.10.2",
+    "lint-staged": "^17.7.1",
+    "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "wrangler": "^4.173.1"
+    "wrangler": "^4.177.0"
   },
   "lint-staged": {
     "*.+(js|jsx|ts|tsx)": [

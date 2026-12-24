@@ -5,7 +5,7 @@ import { stepNumber, Tile, TileGrid, TileTitle } from '@/components/ui/tiles'
 import CfCta from '@/components/home/cf-cta'
 import { competitorsIn } from '@/data/comparisons'
 import { COMPARE } from '@/data/compare'
-import { COMPARE_ZH } from '@/data/compare.zh'
+import { pageWords } from 'lib/i18n/words'
 import { localePath, type Locale } from 'lib/i18n/config'
 import { ui } from 'lib/i18n/ui'
 import { CompareHero } from './compare-parts'
@@ -16,7 +16,7 @@ import { CompareHero } from './compare-parts'
  * pick OpenLIT, then the waitlist.
  */
 export default function CompareIndex({ locale = 'en' }: { locale?: Locale }) {
-  const c = locale === 'zh' ? COMPARE_ZH : COMPARE
+  const c = pageWords(locale, 'compare', { COMPARE }).COMPARE
   const t = c.index
   const competitors = competitorsIn(locale)
   const fill = (3 - (competitors.length % 3)) % 3
@@ -50,7 +50,7 @@ export default function CompareIndex({ locale = 'en' }: { locale?: Locale }) {
                 </span>
                 <span className="text-(--px-orange) mt-auto inline-flex items-center gap-1.5 pt-6 text-[14px] font-medium">
                   {t.seeFull}
-                  <ArrowRightIcon className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
+                  <ArrowRightIcon className="size-4 transition-transform duration-200 group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
                 </span>
               </CardLink>
             ))}

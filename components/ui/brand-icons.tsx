@@ -29,6 +29,3 @@ export function GithubIcon({
     </svg>
   )
 }
-
-/** The same mark under lucide's old short name. */
-export const Github = GithubIcon

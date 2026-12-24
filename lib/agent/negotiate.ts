@@ -1,3 +1,5 @@
+import { TRANSLATED } from '../i18n/config'
+
 /** Paths that must stay on their own handlers (JSON, metadata, assets). */
 const MACHINE_PREFIXES = ['/api', '/.well-known', '/oauth', '/markdown', '/_next']
 const MACHINE_EXACT = new Set([
@@ -13,9 +15,16 @@ const MACHINE_EXACT = new Set([
 /**
  * HTML pages that do not have a Markdown twin: an agent that asks for
  * Markdown gets the HTML page instead. Unknown paths are Markdown 404s.
- * The Chinese pages (/zh) are HTML only; their English twins have Markdown.
+ * Translated pages (/zh, /ko, …) are HTML only; their English twins have Markdown.
  */
-const HTML_PREFIXES = ['/blogs', '/videos', '/shorts', '/static', '/tag', '/zh']
+const HTML_PREFIXES = [
+  '/blogs',
+  '/videos',
+  '/shorts',
+  '/static',
+  '/tag',
+  ...TRANSLATED.map((l) => `/${l}`),
+]
 const HTML_EXACT = new Set(['/terms', '/privacy-policy'])
 
 export function normalizePathname(pathname: string) {

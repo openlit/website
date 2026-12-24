@@ -47,6 +47,12 @@
       "contexts/*": [
         "./contexts/*"
       ],
+      "@/locales/*": [
+        "./locales/*"
+      ],
+      "locales/*": [
+        "./locales/*"
+      ],
       "data/*": [
         "./data/*"
       ],

@@ -3,23 +3,24 @@ import { createJsonLdGraph, createWebPageSchema } from '@/components/structuredD
 import JsonLd from '@/components/json-ld'
 import { DocSections } from '@/components/common/rich-text'
 import { PRIVACY } from '@/data/privacy-policy'
-import { PRIVACY_ZH } from '@/data/privacy-policy.zh'
+import { pageWords } from 'lib/i18n/words'
 import { TERMS } from '@/data/terms'
-import { TERMS_ZH } from '@/data/terms.zh'
 import type { Locale } from 'lib/i18n/config'
 import { crumbs, pageUrl, schemaLang } from './shared'
 
 /* /privacy-policy and /terms, in every language. */
 
-const DOCS = {
-  privacy: { path: '/privacy-policy', en: PRIVACY, zh: PRIVACY_ZH },
-  terms: { path: '/terms', en: TERMS, zh: TERMS_ZH },
-}
-type Doc = keyof typeof DOCS
+const PATHS = { privacy: '/privacy-policy', terms: '/terms' }
+type Doc = keyof typeof PATHS
+
+const copy = (doc: Doc, locale: Locale) =>
+  doc === 'privacy'
+    ? pageWords(locale, 'privacy-policy', { PRIVACY }).PRIVACY
+    : pageWords(locale, 'terms', { TERMS }).TERMS
 
 export function legalMetadata(doc: Doc, locale: Locale) {
-  const { path, ...copy } = DOCS[doc]
-  const t = copy[locale]
+  const path = PATHS[doc]
+  const t = copy(doc, locale)
   return genPageMetadata({
     title: t.title,
     description: t.description,
@@ -30,8 +31,8 @@ export function legalMetadata(doc: Doc, locale: Locale) {
 }
 
 export function LegalPage({ doc, locale = 'en' }: { doc: Doc; locale?: Locale }) {
-  const { path, ...copy } = DOCS[doc]
-  const t = copy[locale]
+  const path = PATHS[doc]
+  const t = copy(doc, locale)
   const pageSchema = createWebPageSchema(
     t.title,
     pageUrl(locale, path),

@@ -1,0 +1,19 @@
+import type en from '../../en/ui/levels-scene'
+import { rtl } from 'lib/i18n/bidi'
+
+/** Same shape as locales/en/ui/levels-scene.ts. */
+const words: typeof en = {
+  levels: ['سیلف ہوسٹڈ', 'Free', 'Pro', 'Max', 'انٹرپرائز'],
+  say: [
+    'سیلف ہوسٹڈ: اپنے سرورز پر مفت۔',
+    (zero: string) => rtl(`Free: شروعات ${zero} سے۔`),
+    rtl('Pro: بڑھنے کی زیادہ گنجائش۔'),
+    rtl('Max: سب سے زیادہ گنجائش۔'),
+    rtl('انٹرپرائز: پوری کمپنی کے لیے!'),
+  ],
+  start: rtl('لیول بڑھانے کو ٹیپ کریں!'),
+  next: 'اگلا لیول',
+  home: 'واپس گھر',
+}
+
+export default words

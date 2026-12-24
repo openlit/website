@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react'
 import type { AgentAction } from '@ui-sdk/react/agent'
+import { splitLocale } from 'lib/i18n/config'
 import { ui } from 'lib/i18n/ui'
 
 /*
@@ -29,8 +30,8 @@ export function AgentBridge() {
 
     const start = async () => {
       const { createAgent, registerTools } = await import('@ui-sdk/react/agent')
-      // The person's language, from <html lang> (zh-Hans on /zh pages).
-      const words = ui(document.documentElement.lang.startsWith('zh') ? 'zh' : 'en')
+      // The page's language, from its path.
+      const words = ui(splitLocale(window.location.pathname).locale)
       // Steps the person said yes to, so the WebMCP check below can tell.
       const approved = new Set<string>()
       const key = (step: AgentAction) =>

@@ -186,8 +186,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })
   )
 
-  // Every page but posts and videos is also in Chinese (/zh/...): list both
-  // versions, each naming the other as its alternate.
+  // Every page but posts and videos is also in every other language (/zh/...): list
+  // each version, naming the others as its alternates.
   const translated = [...routes, ...guideRoutes, ...compareRoutes]
     .filter((r) => !/^\/(blogs|videos|shorts)(\/|$)/.test(r.url.slice(SITE.length)))
     .flatMap((r) => {

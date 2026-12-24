@@ -10,7 +10,7 @@ import { AgentBridge } from '@/components/ui/agent-bridge'
 import { RevealOnScroll } from '@/components/ui/reveal-on-scroll'
 import { PauseOffscreen } from '@/components/ui/pause-offscreen'
 import { shareImages } from 'app/seo'
-import { LANG_TAG, type Locale } from 'lib/i18n/config'
+import { dirOf, LANG_TAG, type Locale } from 'lib/i18n/config'
 
 // Inter (latin, variable 400-700) is bundled so the build never fetches from Google Fonts.
 const inter = localFont({
@@ -77,13 +77,14 @@ export const metadata: Metadata = {
 
 /**
  * The <html> both root layouts share: app/(en)/layout.tsx (English, bare
- * paths) and app/(zh)/zh/layout.tsx (Chinese, under /zh). Two root layouts
+ * paths) and app/(intl)/[locale]/layout.tsx (every other language). Two root layouts
  * keep every page static with the right <html lang>.
  */
 export function RootHtml({ locale, children }: { locale: Locale; children: React.ReactNode }) {
   return (
     <html
       lang={LANG_TAG[locale]}
+      dir={dirOf(locale)}
       className={`${inter.variable} ${geist.variable} dark scroll-smooth`}
       suppressHydrationWarning
     >

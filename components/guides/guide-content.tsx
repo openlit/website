@@ -4,8 +4,8 @@ import { CardLink } from '@/components/ui/card-link'
 import type { BestGuide } from 'data/best-guides'
 import { bestGuidesIn, getBestGuide } from 'data/best-guides'
 import { GUIDES } from '@/data/guides'
-import { GUIDES_ZH } from '@/data/guides.zh'
-import { localePath, type Locale } from 'lib/i18n/config'
+import { pageWords } from 'lib/i18n/words'
+import { hasPixelFont, localePath, type Locale } from 'lib/i18n/config'
 import { formatDateIn } from 'lib/i18n/dates'
 import { cell, Table, TableBody, TableHeadRow } from '@/components/ui/table'
 import { Block, Frame, SectionHead } from '@/components/ui/section'
@@ -27,7 +27,7 @@ const H2 = 'text-2xl font-medium tracking-tight text-fp-ink'
 const BODY = 'text-[16px] leading-relaxed text-fp-ink2'
 const LINK = 'underline decoration-fp-line2 underline-offset-4 hover:text-(--px-orange)'
 
-const copy = (locale: Locale) => (locale === 'zh' ? GUIDES_ZH : GUIDES)
+const copy = (locale: Locale) => pageWords(locale, 'guides', { GUIDES }).GUIDES
 
 function toolAnchor(name: string) {
   return name
@@ -81,7 +81,7 @@ export function GuidesIndexContent({ locale = 'en' }: { locale?: Locale }) {
           >
             <span className="block text-balance">{t.h1}</span>{' '}
             <span
-              className={`${locale === 'en' ? pixelFont.className : 'font-bold'} pixel-shadow mt-[0.35em] block whitespace-nowrap text-[0.92em] uppercase leading-none tracking-normal [word-spacing:-0.4em]`}
+              className={`${hasPixelFont(locale) ? `${pixelFont.className} [word-spacing:-0.4em]` : 'font-bold'} pixel-shadow mt-[0.35em] block whitespace-nowrap text-[0.92em] uppercase leading-none tracking-normal`}
             >
               {t.pixel}
             </span>
@@ -177,7 +177,7 @@ export function GuideContent({ guide, locale = 'en' }: { guide: BestGuide; local
 
         <section
           aria-label={t.shortAnswer}
-          className="mt-8 border border-fp-line2 border-l-[#fa7904] bg-fp-surface p-5"
+          className="mt-8 border border-fp-line2 border-s-[#fa7904] bg-fp-surface p-5"
         >
           <h2 className="text-[13px] font-medium uppercase tracking-wide text-fp-ink3">
             {t.shortAnswer}
@@ -195,7 +195,7 @@ export function GuideContent({ guide, locale = 'en' }: { guide: BestGuide; local
 
         <section className="mt-12">
           <h2 className={H2}>{t.glance}</h2>
-          <ol className="mt-4 list-decimal space-y-2 pl-6 text-fp-ink2 marker:text-fp-ink3">
+          <ol className="mt-4 list-decimal space-y-2 ps-6 text-fp-ink2 marker:text-fp-ink3">
             {guide.tools.map((tool) => (
               <li key={tool.name}>
                 <a
@@ -219,7 +219,7 @@ export function GuideContent({ guide, locale = 'en' }: { guide: BestGuide; local
             <TableBody>
               {guide.tools.map((tool) => (
                 <tr key={tool.name}>
-                  <th scope="row" className={`${cell} text-left font-medium text-fp-ink`}>
+                  <th scope="row" className={`${cell} text-start font-medium text-fp-ink`}>
                     {tool.name}
                   </th>
                   <td className={cell}>{tool.license}</td>
@@ -239,7 +239,7 @@ export function GuideContent({ guide, locale = 'en' }: { guide: BestGuide; local
               className="scroll-mt-16 border-t border-fp-line pt-8"
             >
               <h2 className={H2}>
-                <span className={`${pixelFont.className} text-(--px-orange) mr-3 text-[11px]`}>
+                <span className={`${pixelFont.className} text-(--px-orange) me-3 text-[11px]`}>
                   {String(index + 1).padStart(2, '0')}
                 </span>
                 {tool.name}
@@ -251,7 +251,7 @@ export function GuideContent({ guide, locale = 'en' }: { guide: BestGuide; local
               <div className="mt-5 grid gap-px border border-fp-line bg-fp-line md:grid-cols-2">
                 <div className="bg-fp-bg p-5">
                   <h3 className="text-[14px] font-medium text-fp-ink">{t.strengths}</h3>
-                  <ul className="mt-2 list-disc space-y-1 pl-5 text-[14px] text-fp-ink2">
+                  <ul className="mt-2 list-disc space-y-1 ps-5 text-[14px] text-fp-ink2">
                     {tool.strengths.map((item) => (
                       <li key={item}>{item}</li>
                     ))}
@@ -259,7 +259,7 @@ export function GuideContent({ guide, locale = 'en' }: { guide: BestGuide; local
                 </div>
                 <div className="bg-fp-bg p-5">
                   <h3 className="text-[14px] font-medium text-fp-ink">{t.limitations}</h3>
-                  <ul className="mt-2 list-disc space-y-1 pl-5 text-[14px] text-fp-ink2">
+                  <ul className="mt-2 list-disc space-y-1 ps-5 text-[14px] text-fp-ink2">
                     {tool.limitations.map((item) => (
                       <li key={item}>{item}</li>
                     ))}

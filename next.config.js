@@ -113,7 +113,7 @@ module.exports = () => {
         { source: '/glossary', destination: '/guides', permanent: true },
         { source: '/glossary/:slug*', destination: '/guides', permanent: true },
         // Renamed guide.
-        ...['', '/zh'].flatMap((prefix) =>
+        ...['', '/zh', '/vi', '/ko', '/ja', '/es', '/ar', '/ur'].flatMap((prefix) =>
           ['', '.md'].map((ext) => ({
             source: `${prefix}/guides/best-open-source-llm-observability-tools${ext}`,
             destination: `${prefix}/guides/best-self-hosted-llm-observability-tools${ext}`,

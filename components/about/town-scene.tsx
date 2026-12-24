@@ -13,7 +13,9 @@ import {
   useReducedMotion,
   type Tone,
 } from '@/components/features/scenes/kit'
-import { messages, type Locale } from 'lib/i18n/config'
+import { type Locale } from 'lib/i18n/config'
+import { words } from 'lib/i18n/words'
+import en from '@/locales/en/ui/town-scene'
 
 /*
  * About's hero: the otters build OpenLIT's tower in a little night town. A
@@ -24,32 +26,7 @@ import { messages, type Locale } from 'lib/i18n/config'
  * between x 450 and 1150.
  */
 
-const COPY = messages({
-  en: {
-    say: [
-      'Floor one: see every AI call.',
-      'Floor two: what each one costs.',
-      'Floor three: what it’s worth.',
-      'Topped out! Next: OpenLIT Cloud.',
-      'Fresh lot. Build it again!',
-    ],
-    start: 'Tap to build!',
-    build: 'Lower the next piece',
-    again: 'Start again',
-  },
-  zh: {
-    say: [
-      '第一层：看清每次 AI 调用。',
-      '第二层：每次花了多少。',
-      '第三层：到底值多少。',
-      '封顶！下一站：OpenLIT Cloud。',
-      '清空场地，再盖一次！',
-    ],
-    start: '点一下，开工！',
-    build: '放下下一块',
-    again: '重新开始',
-  },
-})
+const COPY = words('town-scene', en)
 
 const BX = 820
 const BW = 184

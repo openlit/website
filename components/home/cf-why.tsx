@@ -1,7 +1,9 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { messages, type Locale } from 'lib/i18n/config'
+import { hasPixelFont, type Locale } from 'lib/i18n/config'
+import { words } from 'lib/i18n/words'
+import en from '@/locales/en/ui/cf-why'
 import { numbers } from 'lib/i18n/numbers'
 import { pixelFont } from './pixel-font'
 import { Sprite } from './pixel-critters'
@@ -43,149 +45,11 @@ function useTicker(
 
 /* ─── The words, in every language ──────────────────────────────────────── */
 
-type Alert = { tag: string; title: string; sub: string }
-type Save = { what: string; where: string; amount: string }
-type Win = { lead: string; money: boolean; base: number; step: number; tail: string }
+export type Alert = { tag: string; title: string; sub: string }
+export type Save = { what: string; where: string; amount: string }
+export type Win = { lead: string; money: boolean; base: number; step: number; tail: string }
 
-const EN = numbers('en')
-const ZH = numbers('zh')
-
-const COPY = messages({
-  en: {
-    lead: 'Everything needed to',
-    phrases: [
-      'see what your AI costs',
-      'prove what it’s worth',
-      'cut what isn’t',
-      'price every agent run',
-    ],
-    without: 'Without OpenLIT',
-    withoutBody:
-      'You already see what every model costs. What nobody can say is what any of it earned, so every budget review runs on gut feel.',
-    withSide: 'With OpenLIT',
-    withBody:
-      'Every agent’s cost set against what it delivers: tickets closed, hours saved, bugs caught. ROI per agent, in numbers finance accepts.',
-    channel: '#ai-budget · this week',
-    unread: (n: number) => `${n} unread`,
-    withoutList: 'Questions without OpenLIT',
-    withList: 'Value with OpenLIT',
-    // Without: teams see the spend fine. What lands in the channel is the
-    // question nobody can answer: what did it earn? New ones push in at the top.
-    alerts: [
-      {
-        tag: 'FIN',
-        title: `“What did we get for ${EN.usdCompact(48_000)} last month?”`,
-        sub: 'Finance, in #ai-budget',
-      },
-      {
-        tag: 'P1',
-        title: `support-bot: ${EN.usdCompact(14_000)} spend, value unknown`,
-        sub: 'Dashboards show tokens, not outcomes.',
-      },
-      { tag: 'CFO', title: '“Do we renew the AI budget?”', sub: 'Leadership, in #planning' },
-      {
-        tag: 'P2',
-        title: '3 agents, same cost, no idea which pays off',
-        sub: 'Usage is tracked. Return isn’t.',
-      },
-      { tag: 'FIN', title: '“Cut 30% of AI spend. Which 30%?”', sub: 'Finance, in #ai-budget' },
-      {
-        tag: 'OPS',
-        title: '“Is the agent saving anyone time?”',
-        sub: 'Support lead, in #ai-budget',
-      },
-    ] as Alert[],
-    // With: what each agent costs, set against what it brings back.
-    saves: [
-      {
-        what: `Resolved ${EN.int(3120)} tickets`,
-        where: `support-bot · ${EN.usdCompact(4100)} spend`,
-        amount: '4.8× ROI',
-      },
-      {
-        what: 'Saved 410 analyst hours',
-        where: `rag-search · ${EN.usdCompact(3600)} spend`,
-        amount: '3.1× ROI',
-      },
-      {
-        what: 'Caught 96 bugs before release',
-        where: `code-review · ${EN.usdCompact(5100)} spend`,
-        amount: '2.0× ROI',
-      },
-      {
-        what: 'Cheaper model, same answers',
-        where: 'triage · found by OpenLIT',
-        amount: EN.per(EN.usdSigned(-680), 'mo'),
-      },
-    ] as Save[],
-    wins: [
-      { lead: 'Returned', money: true, base: 9840, step: 31, tail: 'in value today' },
-      { lead: 'Priced', money: false, base: 48210, step: 23, tail: 'agent runs today' },
-      { lead: 'Found', money: true, base: 4310, step: 3, tail: 'a month to cut' },
-    ] as Win[],
-  },
-  zh: {
-    lead: '一个平台，',
-    phrases: ['看清 AI 花了多少', '证明它值多少', '砍掉不值的', '为每次智能体运行定价'],
-    without: '没有 OpenLIT',
-    withoutBody:
-      '每个模型花了多少，你早就看得到。没人说得清的是，这些钱到底换来了什么，于是每次预算评审都只能凭感觉。',
-    withSide: '有了 OpenLIT',
-    withBody:
-      '每个智能体的成本，对照它交付的成果：关掉的工单、省下的工时、拦住的 bug。每个智能体的 ROI，都是财务认可的数字。',
-    channel: '#ai-budget · 本周',
-    unread: (n: number) => `${n} 条未读`,
-    withoutList: '没有 OpenLIT 时的问题',
-    withList: '有了 OpenLIT 后的价值',
-    alerts: [
-      {
-        tag: '财务',
-        title: `“上个月花的 ${ZH.usdCompact(48_000)}，换来了什么？”`,
-        sub: '财务，在 #ai-budget',
-      },
-      {
-        tag: 'P1',
-        title: `support-bot：花费 ${ZH.usdCompact(14_000)}，价值未知`,
-        sub: '仪表盘只显示 token，看不到成果。',
-      },
-      { tag: 'CFO', title: '“AI 预算还续不续？”', sub: '管理层，在 #planning' },
-      {
-        tag: 'P2',
-        title: '3 个智能体，成本一样，不知道哪个划算',
-        sub: '用量有记录，回报没有。',
-      },
-      { tag: '财务', title: '“AI 开销砍掉 30%。砍哪 30%？”', sub: '财务，在 #ai-budget' },
-      { tag: '运营', title: '“这个智能体到底省没省人力？”', sub: '客服负责人，在 #ai-budget' },
-    ],
-    saves: [
-      {
-        what: `解决了 ${ZH.int(3120)} 张工单`,
-        where: `support-bot · 花费 ${ZH.usdCompact(4100)}`,
-        amount: '4.8× ROI',
-      },
-      {
-        what: '节省 410 个分析师工时',
-        where: `rag-search · 花费 ${ZH.usdCompact(3600)}`,
-        amount: '3.1× ROI',
-      },
-      {
-        what: '发布前拦住 96 个 bug',
-        where: `code-review · 花费 ${ZH.usdCompact(5100)}`,
-        amount: '2.0× ROI',
-      },
-      {
-        what: '换更便宜的模型，答案不变',
-        where: 'triage · 由 OpenLIT 发现',
-        amount: ZH.per(ZH.usdSigned(-680), 'mo'),
-      },
-    ],
-    wins: [
-      { lead: '今日创造价值', money: true, base: 9840, step: 31, tail: '' },
-      { lead: '今日已定价', money: false, base: 48210, step: 23, tail: '次智能体运行' },
-      { lead: '每月可省', money: true, base: 4310, step: 3, tail: '' },
-    ],
-  },
-})
+const COPY = words('cf-why', en)
 
 /* ─── The line under the heading ────────────────────────────────────────── */
 
@@ -291,8 +155,8 @@ function RetroWindow({
 
 export default function CfWhy({ locale = 'en' }: { locale?: Locale }) {
   const t = COPY[locale]
-  const zh = locale === 'zh'
-  const font = zh ? 'font-bold' : pixelFont.className
+  const plain = !hasPixelFont(locale)
+  const font = plain ? 'font-bold' : pixelFont.className
   const { alerts: ALERTS, saves: SAVES, wins: WINS } = t
   const fmt = numbers(locale)
   const box = useRef<HTMLDivElement>(null)
@@ -332,11 +196,11 @@ export default function CfWhy({ locale = 'en' }: { locale?: Locale }) {
   return (
     <div
       ref={box}
-      className={`relative grid grid-cols-[minmax(0,1fr)] gap-px bg-fp-line md:grid-cols-2 ${seen ? '' : 'why-off'}`}
+      className={`relative grid grid-cols-[minmax(0,1fr)] gap-px bg-fp-line lg:grid-cols-2 ${seen ? '' : 'why-off'}`}
     >
       {/* Without */}
       <div className="relative flex flex-col gap-8 bg-fp-bg px-6 py-10 sm:px-10 sm:py-12">
-        <Perched name="stressed" className="left-[4%] top-0" />
+        <Perched name="stressed" className="start-[4%] top-0" />
         <PanelHead tone="bad" side={t.without} body={t.withoutBody} font={font} />
         <RetroWindow name="ai-budget.log" tone="bad">
           <p className="flex items-center justify-between border-b border-fp-line px-4 py-2 font-mono text-[11px] uppercase tracking-[0.12em] text-fp-ink3">
@@ -354,7 +218,7 @@ export default function CfWhy({ locale = 'en' }: { locale?: Locale }) {
                 style={{ opacity: 1 - i * 0.18 }}
               >
                 <span
-                  className={`${zh ? 'text-[10px] font-bold' : `${pixelFont.className} text-[7px]`} mt-0.5 w-10 flex-none py-1 text-center leading-none ${
+                  className={`${plain ? 'text-[10px] font-bold' : `${pixelFont.className} text-[7px]`} mt-0.5 w-10 flex-none py-1 text-center leading-none ${
                     a.tag.startsWith('P')
                       ? 'bg-[#e5484d] text-white'
                       : 'border border-fp-line2 text-fp-ink2'
@@ -376,7 +240,7 @@ export default function CfWhy({ locale = 'en' }: { locale?: Locale }) {
 
       {/* With */}
       <div className="relative flex flex-col gap-8 bg-fp-bg px-6 py-10 sm:px-10 sm:py-12">
-        <Perched name="chill" className="right-[4%] top-0" />
+        <Perched name="chill" className="end-[4%] top-0" />
         <PanelHead tone="good" side={t.withSide} body={t.withBody} font={font} />
         <RetroWindow name="roi.exe" tone="good">
           <p className="flex items-center gap-2 overflow-hidden whitespace-nowrap border-b border-fp-line px-4 py-2 text-[13px] text-fp-ink2">

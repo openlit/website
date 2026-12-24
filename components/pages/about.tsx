@@ -5,11 +5,11 @@ import JsonLd from '@/components/json-ld'
 import { PageHeader } from '@/components/shell/page-header'
 import { Info } from 'lucide-react'
 import { ABOUT } from '@/data/about'
-import { ABOUT_ZH } from '@/data/about.zh'
+import { pageWords } from 'lib/i18n/words'
 import type { Locale } from 'lib/i18n/config'
 import { crumbs, pageUrl, schemaLang } from './shared'
 
-const copy = (locale: Locale) => (locale === 'zh' ? ABOUT_ZH : ABOUT)
+const copy = (locale: Locale) => pageWords(locale, 'about', { ABOUT }).ABOUT
 
 export function aboutMetadata(locale: Locale) {
   const { meta } = copy(locale)

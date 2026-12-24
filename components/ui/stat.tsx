@@ -1,8 +1,10 @@
+import type { CSSProperties } from 'react'
 import { cn } from 'lib/utils'
 import { pixelFont } from '@/components/home/pixel-font'
 
 /** The pixel font has no Chinese: such tags are set in bold instead. */
-const CJK = /[\u3400-\u9fff]/
+/** Letters the pixel font doesn't have. */
+const CJK = /[\u0600-\u06ff\u0750-\u077f\u1e00-\u1eff\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/
 import { reveal } from './reveal'
 import { stepNumber } from './tiles'
 
@@ -41,7 +43,7 @@ export function StatBand({ items, className }: { items: StatItem[]; className?: 
           <div
             key={s.label}
             {...reveal(i)}
-            className="flex flex-col-reverse px-6 py-10 sm:px-10 sm:py-12"
+            className="flex flex-col-reverse justify-end px-6 py-10 sm:px-10 sm:py-12"
           >
             <dt className="mt-5 max-w-[17rem] text-[15px] leading-snug text-fp-ink2">{s.label}</dt>
             <dd className="flex flex-col">
@@ -59,7 +61,9 @@ export function StatBand({ items, className }: { items: StatItem[]; className?: 
                 )}
               </span>
               <span
-                className={`${CJK.test(s.value) ? 'font-sans font-bold' : pixelFont.className} pixel-shadow mt-5 text-[clamp(2.75rem,5.5cqi,4.5rem)] leading-none tracking-normal text-fp-ink`}
+                className={`${CJK.test(s.value) ? 'font-sans font-bold' : pixelFont.className} pixel-shadow mt-5 text-[clamp(2.75rem,5.5cqi,4.5rem)] leading-none tracking-normal text-fp-ink sm:text-[min(clamp(2.75rem,5.5cqi,4.5rem),calc((31cqi-5rem)/var(--letters)))]`}
+                // Beside others, a long figure shrinks to its column: a pixel letter is 1em wide.
+                style={{ '--letters': s.value.length } as CSSProperties}
               >
                 {s.value}
               </span>

@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
- * Finds words a visitor reads that aren't translatable. Every visible
- * string comes from the page's words (data/<page>.ts and its .zh twin), a
- * `COPY = messages({ en, zh })` object, or lib/i18n (shell.ts, ui.ts).
+ * Two promises: every word a visitor reads can be translated, and every
+ * language says what English says today. Rules: locales/README.md.
  *
- *   node scripts/check-i18n.mjs        exits 1 when it finds any
+ *   node scripts/check-i18n.mjs           everything; exits 1 when it finds any
+ *   node scripts/check-i18n.mjs ko ja     only those languages' own files
  *
- * It reads the TypeScript syntax tree of components/, app/, lib/i18n and
- * data/, and flags:
+ * It reads the TypeScript syntax trees of components/, app/ and lib/i18n for
+ * words written in the wrong place:
  *
  *   text      JSX text, and string or template literals rendered as JSX
  *             children ({'Save'}, {`${n} items`}, {on ? 'On' : 'Off'}).
@@ -15,28 +15,34 @@
  *             title, alt, placeholder, data-agent-confirm, and label=,
  *             name=, caption= and the like on components (capitalised tags).
  *   field     Words in object fields that end up on screen (label:, title:,
- *             text:, note:, …) written in a component instead of a COPY.
+ *             text:, note:, …) written in a component.
  *   status    Words passed to toasts, live regions and confirm prompts
  *             (toast(), announce(), confirm(), setStatus(), …).
  *   meta      English prose in page metadata and JSON-LD built by the page
- *             modules zh pages share (genPageMetadata(), create*Schema(),
- *             objects with '@type'): those words come from data/*.zh.ts.
- *   copy      An { en, zh } words object that isn't messages({ en, zh })
- *             (so its keys go unchecked), or one with no zh half.
- *   parity    data/<x>.ts and data/<x>.zh.ts exports whose keys differ.
- *   number    English number formats in Chinese words ("$48k", "22M",
- *             "412ms", "/mo", "14 days"): use lib/i18n/numbers.ts.
+ *             modules every language shares.
+ *   copy      Words for several languages written inside a component.
  *
- * Blog, video and shorts are English only (no /zh routes render them), so
- * their components are skipped; route handlers (robots, sitemap, llms.txt,
- * markdown, OAuth, the API) speak to machines and are skipped too.
+ * and compares locales/<code> with English (data/ and locales/en/ui):
+ *
+ *   missing   A file that isn't translated yet.
+ *   parity    Keys, list lengths or exports that differ.
+ *   english   A sentence left exactly as it is in English.
+ *   number    English number formats ("$48k", "/mo", "14 days"): use
+ *             lib/i18n/numbers.ts.
+ *   stale     English changed after this language was translated
+ *             (locales/<code>/synced.json).
+ *
+ * Blog, video and shorts are English only, so their components are skipped;
+ * route handlers (robots, sitemap, llms.txt, markdown, OAuth, the API) speak
+ * to machines and are skipped too.
  *
  * A line opts out with an `i18n-ignore` comment on it or on the line
  * above (brand, product and model names, code samples).
  */
-import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import ts from 'typescript'
+import { changedSince, FILES, LANGS, parse, propName, topLevel } from './i18n-lib.mjs'
 
 const ROOTS = ['components', 'app', 'lib/i18n']
 const SKIP = /(\/blog|video|shorts|\.test\.|\/route\.ts$|sitemap|robots|\.d\.ts$)/
@@ -200,7 +206,6 @@ const isComponentTag = (name) => /^[A-Z]/.test(name) || name.includes('.')
 /** Inside messages({...}), or under an en: / zh: key: words already in a COPY. */
 function inCopy(node) {
   for (let p = node.parent; p; p = p.parent) {
-    if (ts.isCallExpression(p) && /(^|\.)messages$/.test(p.expression.getText())) return true
     if (ts.isPropertyAssignment(p) && /^(en|zh)$/.test(p.name.getText())) return true
   }
   return false
@@ -230,8 +235,6 @@ function inCode(node) {
       return true
   return false
 }
-
-const propName = (p) => (p.name ? p.name.getText().replace(/^['"]|['"]$/g, '') : '')
 
 function checkSource(file) {
   const src = readFileSync(file, 'utf8')
@@ -282,28 +285,11 @@ function checkSource(file) {
         for (const lit of lits)
           if (isWords(literalText(lit))) flag(file, sf, lit, 'field', `${key}: ${literalText(lit)}`)
       }
-      // copy: { en, zh } words objects.
-    } else if (ts.isObjectLiteralExpression(node)) {
+      // copy: words in several languages inside a component.
+    } else if (ts.isObjectLiteralExpression(node) && file.startsWith('components/')) {
       const keys = node.properties.map(propName)
-      if (keys.includes('en')) {
-        const call = ts.isCallExpression(node.parent) ? node.parent.expression.getText() : ''
-        const enProp = node.properties.find((p) => propName(p) === 'en')
-        // Inline words (not a map of imported data objects).
-        const inline =
-          enProp &&
-          ts.isPropertyAssignment(enProp) &&
-          ts.isObjectLiteralExpression(enProp.initializer) &&
-          /(['"`])[^'"`\n]*[A-Za-z]{2,}[^'"`\n]*\1/.test(enProp.initializer.getText())
-        if (!keys.includes('zh')) flag(file, sf, node, 'copy', 'words object with no zh half')
-        else if (inline && !/(^|\.)messages$/.test(call))
-          flag(
-            file,
-            sf,
-            node,
-            'copy',
-            'inline { en, zh } words: wrap in messages() so the keys are checked'
-          )
-      }
+      if (keys.includes('en') && keys.some((k) => LANGS.includes(k)))
+        flag(file, sf, node, 'copy', 'words in a component: move them to locales/<code>/ui')
     }
     // meta: prose passed straight to the helpers a page module builds its
     // metadata and JSON-LD with (offer names, categories, descriptions).
@@ -375,7 +361,11 @@ for (const f of files.filter((f) => !f.endsWith('.mjs') && !unused.includes(f)))
   if (SEO_OWNED.test(f)) warnings.push(...found.splice(before))
 }
 
-// parity: data/<x>.ts and data/<x>.zh.ts.
+// Languages to check: all, or those named (node scripts/check-i18n.mjs ko ja).
+const named = process.argv.slice(2).filter((a) => LANGS.includes(a))
+const langs = named.length ? named : LANGS
+if (named.length) found.length = 0
+
 const shapeOf = (node, sf) => {
   while (
     node &&
@@ -398,131 +388,156 @@ const shapeOf = (node, sf) => {
   }
   if (ts.isArrayLiteralExpression(node)) return { arr: node.elements.map((e) => shapeOf(e, sf)) }
   if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node))
-    return { str: node.text }
+    return { str: node.text, node }
   return null
 }
-const exportsOf = (file) => {
-  const sf = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true)
-  const out = {}
-  for (const st of sf.statements) {
-    if (
-      !ts.isVariableStatement(st) ||
-      !st.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)
-    )
-      continue
-    for (const d of st.declarationList.declarations)
-      out[d.name.getText(sf)] = { shape: shapeOf(d.initializer, sf), sf, d }
-  }
-  return out
-}
-const diff = (en, zh, path, out) => {
-  if (!en || !zh) return
-  if (en.obj && zh.obj) {
-    if (en.obj['...'] || zh.obj['...']) return // spreads: tsc checks the type
-    for (const k of Object.keys(en.obj)) if (!(k in zh.obj)) out.push(`${path}.${k} missing in zh`)
-    for (const k of Object.keys(zh.obj)) if (!(k in en.obj)) out.push(`${path}.${k} only in zh`)
+const idOf = (e) => (e?.obj?.slug ?? e?.obj?.id)?.str
+const itemOf = (e) => (e?.obj ? e : null)
+
+/** Differences between an English value and its translation. */
+const diff = (en, tr, path, out) => {
+  if (!en || !tr) return
+  if (en.obj && tr.obj) {
+    if (en.obj['...'] || tr.obj['...']) return // spreads: tsc checks the type
+    for (const k of Object.keys(en.obj)) if (!(k in tr.obj)) out.push(`${path}.${k} is missing`)
+    for (const k of Object.keys(tr.obj))
+      if (!(k in en.obj)) out.push(`${path}.${k} is not in English`)
     for (const k of Object.keys(en.obj))
-      if (k in zh.obj) diff(en.obj[k], zh.obj[k], `${path}.${k}`, out)
-  } else if (en.arr && zh.arr) {
+      if (k in tr.obj) diff(en.obj[k], tr.obj[k], `${path}.${k}`, out)
+  } else if (en.arr && tr.arr) {
     // Search keywords are chosen per language; their count may differ.
-    if (en.arr.length !== zh.arr.length && !/keywords$/i.test(path))
-      out.push(`${path} has ${en.arr.length} items in en, ${zh.arr.length} in zh`)
-    en.arr.forEach((e, i) => diff(e, zh.arr[i], `${path}[${i}]`, out))
-  } else if ((en.obj && zh.arr) || (en.arr && zh.obj)) {
-    // A zh record keyed by slug or id for an en list.
-    const list = en.arr ? en : zh
-    const rec = en.arr ? zh : en
-    const ids = list.arr.map((e) => (e?.obj?.slug ?? e?.obj?.id)?.str).filter(Boolean)
-    if (!ids.length) {
-      out.push(`${path} is a list in one language and a record in the other`)
-      return
-    }
-    const byId = Object.fromEntries(list.arr.map((e) => [(e?.obj?.slug ?? e?.obj?.id)?.str, e]))
-    for (const id of ids)
-      if (!(id in rec.obj)) out.push(`${path}: "${id}" has no ${rec === zh ? 'zh' : 'en'} words`)
-    for (const id of Object.keys(rec.obj))
-      if (!(id in byId)) out.push(`${path}: "${id}" is only in ${rec === zh ? 'zh' : 'en'}`)
-    // A zh entry holds some of the en entry's fields (the ones with words), never others.
-    for (const id of Object.keys(rec.obj)) {
-      const r = rec.obj[id]?.obj
-      const l = byId[id]?.obj
-      if (r && l && !r['...'] && !l['...'])
-        for (const k of Object.keys(r))
-          if (!(k in l)) out.push(`${path}.${id}.${k} is not an en field`)
-    }
-  }
-}
-for (const f of readdirSync('data').filter((f) => f.endsWith('.zh.ts'))) {
-  const enFile = join('data', f.replace('.zh.ts', '.ts'))
-  const zhFile = join('data', f)
-  let en
-  try {
-    en = exportsOf(enFile)
-  } catch {
-    continue
-  }
-  const zh = exportsOf(zhFile)
-  for (const [name, z] of Object.entries(zh)) {
-    const enName = name.replace(/_ZH$/, '')
-    const e = en[enName]
-    if (!e) continue
-    const out = []
-    diff(e.shape, z.shape, enName, out)
-    for (const o of out) {
-      const { line } = z.sf.getLineAndCharacterOfPosition(z.d.getStart(z.sf))
-      found.push(`${zhFile}:${line + 1}  [parity] ${o}`)
-    }
-  }
-  // Every en words export needs a twin, unless it's code (functions, types) or a set of slugs.
-  for (const [name, e] of Object.entries(en)) {
-    if (!e.shape?.obj && !e.shape?.arr) continue
-    if (
-      /^[A-Z0-9_]+$/.test(name) &&
-      !zh[`${name}_ZH`] &&
-      !/(COLUMNS|IDS|SLUGS|UPDATED|_URL)$/.test(name)
-    ) {
-      const text = e.d.getText(e.sf)
-      // Only exports that hold words (a string with a space in it).
-      if (
-        /(['"`])[A-Za-z][^'"`\n]*\s[A-Za-z][^'"`\n]*\1/.test(text) &&
-        !/i18n-ignore|en-only/.test(text.split('\n')[0])
-      )
-        found.push(`${enFile}  [parity] ${name} has words and no ${name}_ZH twin`)
+    if (en.arr.length !== tr.arr.length && !/keywords$/i.test(path))
+      out.push(`${path} has ${en.arr.length} items in English, ${tr.arr.length} here`)
+    en.arr.forEach((e, i) => diff(e, tr.arr[i], `${path}[${i}]`, out))
+  } else if (en.arr && tr.obj) {
+    // A record of words keyed by slug, for an English list.
+    const byId = Object.fromEntries(en.arr.filter(itemOf).map((e) => [idOf(e), e.obj]))
+    const ids = Object.keys(byId).filter((id) => id !== 'undefined')
+    for (const id of ids) if (!(id in tr.obj)) out.push(`${path}: "${id}" has no words`)
+    for (const [id, words] of Object.entries(tr.obj)) {
+      if (!(id in byId)) {
+        out.push(`${path}: "${id}" is not in English`)
+        continue
+      }
+      // An entry holds some of the English entry's fields (the ones with words), never others.
+      for (const [k, v] of Object.entries(words?.obj ?? {})) {
+        if (!(k in byId[id])) out.push(`${path}.${id}.${k} is not an English field`)
+        else if (!(path === 'BEST_GUIDES' && k === 'tools'))
+          diff(byId[id][k], v, `${path}.${id}.${k}`, out)
+      }
     }
   }
 }
 
-// number: English number formats inside Chinese words.
-const EN_NUM =
-  /(?:\$\d[\d.,]*\s?[kKMB]\b|\b\d[\d.,]*\s?[kKM]\b(?![-\w])|\b\d[\d.,]*\s?(?:ms|days?|hrs?|mins?)\b|\/(?:mo|hr|day)\b)/
-const zhFiles = readdirSync('data')
-  .filter((f) => f.endsWith('.zh.ts'))
-  .map((f) => join('data', f))
-const zhLines = (f) => {
-  const lines = readFileSync(f, 'utf8').split('\n')
-  if (f.endsWith('.zh.ts')) return lines.map((l, i) => [l, i])
-  // Only the zh: block of a messages({ en, zh }) object, by its indent.
-  const out = []
-  let indent = -1
-  lines.forEach((l, i) => {
-    const open = l.match(/^(\s*)zh: \{\s*$/)
-    if (open) indent = open[1].length
-    else if (indent >= 0 && new RegExp(`^\\s{${indent}}\\}`).test(l)) indent = -1
-    else if (indent >= 0) out.push([l, i])
-  })
-  return out
+/** Sentences left exactly as they are in English. */
+const leftInEnglish = (en, tr, path, out) => {
+  if (!en || !tr) return
+  if (en.str !== undefined && tr.str !== undefined) {
+    const words = en.str.split(/\s+/).filter((w) => /^[a-z][a-z’'-]*[.,!?:;]?$/.test(w))
+    if (en.str === tr.str && words.length >= 2 && !/keywords|\.(pre|code)$/i.test(path))
+      out.push([path, tr])
+  } else if (en.obj && tr.obj)
+    for (const k of Object.keys(en.obj)) leftInEnglish(en.obj[k], tr.obj[k], `${path}.${k}`, out)
+  else if (en.arr && tr.arr)
+    en.arr.forEach((e, i) => leftInEnglish(e, tr.arr[i], `${path}[${i}]`, out))
+  else if (en.arr && tr.obj)
+    for (const e of en.arr.filter(itemOf))
+      leftInEnglish(e, tr.obj[idOf(e)], `${path}.${idOf(e)}`, out)
 }
-for (const f of [...files, ...zhFiles]) {
-  for (const [line, i] of zhLines(f)) {
-    if (line.includes('i18n-ignore') || /^\s*(\/\/|\*|\/\*)/.test(line)) continue
-    // Only quoted text: skip code, URLs and model names.
-    for (const q of line.matchAll(/(['`"])((?:(?!\1).)*)\1/g)) {
-      const t = q[2]
-      if (/https?:|gpt-|claude-|\$\{/.test(t) && !/[一-鿿]/.test(t)) continue
-      const m = t.match(EN_NUM)
-      if (m) found.push(`${f}:${i + 1}  [number] "${m[0]}" in: ${t.trim().slice(0, 60)}`)
+
+// The English list each record of words belongs to.
+const LISTS = {
+  FEATURE_WORDS: 'FEATURES',
+  COMPETITOR_WORDS: 'competitors',
+  GUIDE_WORDS: 'BEST_GUIDES',
+}
+const shapes = (file) => {
+  const sf = parse(file)
+  return Object.fromEntries(
+    Object.entries(topLevel(sf)).map(([name, t]) => [
+      name,
+      { shape: t.fn ? null : shapeOf(t.node, sf), exported: t.exported, sf, d: t.d },
+    ])
+  )
+}
+
+// English number formats: Chinese, Japanese and Korean count in 万 / 만, and no
+// other language writes "/mo" or "14 days" (lib/i18n/numbers.ts does all this).
+const EN_UNITS = /\b\d[\d.,]*\s?(?:days?|hrs?|mins?)\b|\/(?:mo|hr|day)\b/
+const EN_COUNTS = /\$\d[\d.,]*\s?[kKMB]\b|\b\d[\d.,]*\s?[kKM]\b(?![-\w])/
+
+for (const [name, enFile] of FILES) {
+  const en = shapes(enFile)
+  for (const lang of langs) {
+    const file = join('locales', lang, name)
+    if (!existsSync(file)) {
+      found.push(`${file}:1  [missing] no such file; its English is ${enFile}`)
+      continue
     }
+    const src = readFileSync(file, 'utf8')
+    if (/TODO translate/.test(src)) {
+      found.push(`${file}:1  [missing] not translated yet; its English is ${enFile}`)
+      continue
+    }
+    const tr = shapes(file)
+    const at = (t, node = t.d) => t.sf.getLineAndCharacterOfPosition(node.getStart(t.sf)).line + 1
+    const skip = (t, line) =>
+      /i18n-ignore/.test(
+        t.sf.text
+          .split('\n')
+          .slice(Math.max(0, line - 2), line)
+          .join(' ')
+      )
+    for (const [key, t] of Object.entries(tr)) {
+      const e = en[LISTS[key] ?? key]
+      // A file's own helpers (not exported) can share a name with English ones.
+      if (!e || (name.startsWith('pages/') && !t.exported)) continue
+      const out = []
+      diff(e.shape, t.shape, LISTS[key] ?? key, out)
+      for (const o of out) found.push(`${file}:${at(t)}  [parity] ${o}`)
+      const same = []
+      leftInEnglish(e.shape, t.shape, key, same)
+      for (const [path, s] of same) {
+        const line = at(t, s.node)
+        if (!skip(t, line)) found.push(`${file}:${line}  [english] ${path}: ${s.str.slice(0, 70)}`)
+      }
+    }
+    // What the Chinese file exports, every language exports.
+    if (name.startsWith('pages/')) {
+      for (const [key, z] of Object.entries(shapes(join('locales/zh', name))))
+        if (z.exported && !tr[key]?.exported)
+          found.push(`${file}:1  [parity] ${key} is not exported`)
+      for (const [key, e] of Object.entries(en))
+        if (
+          e.exported &&
+          (e.shape?.obj || e.shape?.arr) &&
+          !tr[key]?.exported &&
+          !Object.values(LISTS).includes(key) &&
+          !/(COLUMNS|IDS|SLUGS|SECTIONS|UPDATED|_URL)$/.test(key) | (key === 'HOME_SECTIONS') &&
+          !/i18n-ignore|en-only/.test(e.d.getText(e.sf).split('\n')[0])
+        )
+          found.push(`${file}:1  [parity] ${key} has no translation`)
+    }
+    // number: English number formats inside another language's words.
+    src.split('\n').forEach((line, i) => {
+      if (line.includes('i18n-ignore') || /^\s*(\/\/|\*|\/\*)/.test(line)) return
+      for (const q of line.matchAll(/(['`"])((?:(?!\1).)*)\1/g)) {
+        const text = q[2]
+        if (/https?:|gpt-|claude-|\$\{/.test(text) && !/[^\x00-\x7f]/.test(text)) continue
+        const m = text.match(EN_UNITS) ?? (/^(zh|ja|ko)$/.test(lang) ? text.match(EN_COUNTS) : null)
+        if (m) found.push(`${file}:${i + 1}  [number] "${m[0]}" in: ${text.trim().slice(0, 60)}`)
+      }
+    })
   }
+}
+
+// stale: English that changed after a language was translated.
+for (const lang of langs) {
+  if (found.some((f) => f.startsWith(`locales/${lang}/`) && f.includes('[missing]'))) continue
+  const changed = changedSince(lang)
+  for (const c of changed.slice(0, 60))
+    found.push(`${c.file}:1  [stale] English ${c.how}: ${c.enFile}  ${c.path}`)
+  if (changed.length > 60) found.push(`locales/${lang}  [stale] and ${changed.length - 60} more`)
 }
 
 if (unused.length)
@@ -544,6 +559,12 @@ if (found.length) {
       .map(([k, n]) => `${k} ${n}`)
       .join(', ')}):\n${found.join('\n')}`
   )
+  if (byKind.stale)
+    console.log(
+      '\n[stale]: translate each of those changes in that language, then record it: yarn i18n:synced <code> (locales/README.md)'
+    )
   process.exit(1)
 }
-console.log(`No untranslatable text in ${files.length} files and ${zhFiles.length} zh data files.`)
+console.log(
+  `No untranslatable text in ${files.length} files; ${langs.length} languages (${langs.join(', ')}) match English.`
+)

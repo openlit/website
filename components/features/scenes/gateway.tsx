@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { SpriteG } from '@/components/home/pixel-critters'
-import { messages } from 'lib/i18n/config'
+import { words } from 'lib/i18n/words'
+import en from '@/locales/en/ui/gateway'
 import { numbers, type Numbers } from 'lib/i18n/numbers'
 import { Bubble, Btn, Coin, GROUND, Mover, Panel, Stage, T, useStage, useTick } from './kit'
 import type { SceneProps } from '.'
@@ -10,44 +11,7 @@ import type { SceneProps } from '.'
 /** The time, for the autoplay's pause after a touch (read in handlers only). */
 const now = () => performance.now()
 
-const COPY = messages({
-  en: {
-    send: 'Send a call',
-    again: 'Ask it again',
-    takeDown: (p: string) => `Take ${p} down`,
-    bringBack: (p: string) => `Bring ${p} back`,
-    isDown: (p: string) => `${p} is down.`,
-    isUp: (p: string) => `${p} is back up.`,
-    spend: 'SPEND',
-    saved: 'SAVED',
-    cache: 'CACHE',
-    cached: (v: string) => `CACHED ${v}`,
-    cacheHit: 'Cache hit. Free answer!',
-    refused: 'Budget reached. Call refused.',
-    reset: 'A new month: the budget resets.',
-    allDown: 'Every provider is down!',
-    fellBack: (from: string, to: string) => `${from} down. Fell back to ${to}.`,
-    another: 'Another call...',
-  },
-  zh: {
-    send: '发送请求',
-    again: '再问一次',
-    takeDown: (p: string) => `让 ${p} 宕机`,
-    bringBack: (p: string) => `恢复 ${p}`,
-    isDown: (p: string) => `${p} 已宕机。`,
-    isUp: (p: string) => `${p} 已恢复。`,
-    spend: '花费',
-    saved: '节省',
-    cache: '缓存',
-    cached: (v: string) => `缓存 ${v}`,
-    cacheHit: '命中缓存，免费回答！',
-    refused: '预算用完，请求被拒绝。',
-    reset: '新的一月，预算已重置。',
-    allDown: '所有供应商都宕机了！',
-    fellBack: (from: string, to: string) => `${from} 宕机，已切到 ${to}。`,
-    another: '又来一个请求……',
-  },
-})
+const COPY = words('gateway', en)
 type Copy = (typeof COPY)['en']
 
 /*

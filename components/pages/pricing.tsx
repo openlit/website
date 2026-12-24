@@ -10,17 +10,17 @@ import {
 import JsonLd from '@/components/json-ld'
 import { PageHeader } from '@/components/shell/page-header'
 import { PRICING, PRICING_FAQ, PRICING_SCHEMA, PRICING_SEO, type Plan } from '@/data/pricing'
-import { PRICING_FAQ_ZH, PRICING_SCHEMA_ZH, PRICING_SEO_ZH, PRICING_ZH } from '@/data/pricing.zh'
+import { pageWords } from 'lib/i18n/words'
 import { LANG_TAG, type Locale } from 'lib/i18n/config'
 import { crumbs, pageUrl, schemaLang } from './shared'
 
-const COPY = {
-  en: { seo: PRICING_SEO, faq: PRICING_FAQ, page: PRICING, schema: PRICING_SCHEMA },
-  zh: { seo: PRICING_SEO_ZH, faq: PRICING_FAQ_ZH, page: PRICING_ZH, schema: PRICING_SCHEMA_ZH },
+function copy(locale: Locale) {
+  const w = pageWords(locale, 'pricing', { PRICING_SEO, PRICING_FAQ, PRICING, PRICING_SCHEMA })
+  return { seo: w.PRICING_SEO, faq: w.PRICING_FAQ, page: w.PRICING, schema: w.PRICING_SCHEMA }
 }
 
 export function pricingMetadata(locale: Locale) {
-  const { seo } = COPY[locale]
+  const { seo } = copy(locale)
   return genPageMetadata({
     title: seo.title,
     description: seo.description,
@@ -57,7 +57,7 @@ function offers(page: typeof PRICING, words: typeof PRICING_SCHEMA): PricingOffe
 }
 
 export function PricingPage({ locale = 'en' }: { locale?: Locale }) {
-  const { seo, faq, page, schema } = COPY[locale]
+  const { seo, faq, page, schema } = copy(locale)
   const url = pageUrl(locale, '/pricing')
   const pageSchema = createWebPageSchema(
     seo.title,

@@ -1,6 +1,7 @@
 'use client'
 
 import siteMetadata from '@/data/siteMetadata'
+import { splitLocale } from 'lib/i18n/config'
 import { usePathname } from 'next/navigation'
 import { createContext, useEffect, useRef, useState } from 'react'
 
@@ -66,8 +67,8 @@ async function fetchAllContributors(): Promise<GithubContributor[]> {
   return collected
 }
 
-/** The about page, in either language (/about-us, /zh/about-us). */
-const isAbout = (pathname: string | null) => /^(\/zh)?\/about-us/.test(pathname ?? '')
+/** The about page, in any language (/about-us, /zh/about-us). */
+const isAbout = (pathname: string | null) => splitLocale(pathname ?? '').path === '/about-us'
 
 export const GithubProvider = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname()

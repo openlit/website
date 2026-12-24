@@ -1,7 +1,8 @@
 import { LayoutGridIcon } from 'lucide-react'
 import { genPageMetadata } from 'app/seo'
 import { FEATURE_SECTIONS, FEATURES_INDEX, FEATURES_UPDATED, type Feature } from '@/data/features'
-import { FEATURES_INDEX_ZH } from '@/data/features.zh'
+import { pageWords } from 'lib/i18n/words'
+import { SHELL } from 'lib/i18n/shell'
 import { PageHeader } from '@/components/shell/page-header'
 import { Block, Frame, SectionHead } from '@/components/ui/section'
 import { NightSky } from '@/components/home/river-scene'
@@ -15,16 +16,16 @@ import {
   SCHEMA_IDS,
 } from '@/components/structuredData'
 import JsonLd from '@/components/json-ld'
-import { LANG_TAG, localePath, type Locale } from 'lib/i18n/config'
+import { hasPixelFont, LANG_TAG, localePath, type Locale } from 'lib/i18n/config'
 import { ui } from 'lib/i18n/ui'
 import { FeatureCard } from './feature-page'
 import { TileGrid } from '@/components/ui/tiles'
 import { featuresIn } from './feature-route'
 
-/* /features and /zh/features: every feature, grouped as the app's sidebar groups them. */
+/* /features, in every language: every feature, grouped as the app's sidebar groups them. */
 
 const SITE = 'https://openlit.io'
-const copy = (locale: Locale) => (locale === 'zh' ? FEATURES_INDEX_ZH : FEATURES_INDEX)
+const copy = (locale: Locale) => pageWords(locale, 'features', { FEATURES_INDEX }).FEATURES_INDEX
 
 export function featuresIndexMetadata(locale: Locale) {
   const c = copy(locale)
@@ -60,8 +61,8 @@ export default function FeaturesIndex({ locale }: { locale: Locale }) {
             url,
             c.description,
             [
-              { name: locale === 'zh' ? '首页' : 'Home', url: `${SITE}${localePath(locale, '/')}` },
-              { name: locale === 'zh' ? '功能' : 'Features', url },
+              { name: SHELL[locale].dests.home, url: `${SITE}${localePath(locale, '/')}` },
+              { name: SHELL[locale].dests.features, url },
             ],
             {
               inLanguage: LANG_TAG[locale],
@@ -94,7 +95,7 @@ export default function FeaturesIndex({ locale }: { locale: Locale }) {
           >
             <span className="block text-balance">{c.hero.line}</span>{' '}
             <span
-              className={`${locale === 'en' ? pixelFont.className : 'font-bold'} pixel-shadow mt-[0.35em] block whitespace-nowrap text-[0.92em] uppercase leading-none tracking-normal [word-spacing:-0.4em]`}
+              className={`${hasPixelFont(locale) ? `${pixelFont.className} [word-spacing:-0.4em]` : 'font-bold'} pixel-shadow mt-[0.35em] block whitespace-nowrap text-[0.92em] uppercase leading-none tracking-normal`}
             >
               {c.hero.pixel}
             </span>

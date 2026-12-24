@@ -41,12 +41,19 @@ import {
 import { FeatureIcon, Logo } from './openlit-icons'
 import { SidebarPanel } from './sidebar-panel'
 import { ButtonBase } from '@/components/ui/button'
-import { Menu, MenuAction, MenuLink, MenuSection, MenuSeparator, MenuTrigger } from './menu'
+import {
+  Menu,
+  MenuAction,
+  MenuLink,
+  MenuSection,
+  MenuSeparator,
+  MenuTrigger,
+} from '@/components/ui/menu'
 
 import { DOCS_URL, GET_STARTED_URL } from './links'
 import { useLocale } from '@/components/i18n/locale'
 import { numbers } from 'lib/i18n/numbers'
-import { localePath, splitLocale, type Locale } from 'lib/i18n/config'
+import { LANG_NAME, LANG_TAG, LOCALES, localePath, splitLocale, type Locale } from 'lib/i18n/config'
 import { hrefIn, SHELL } from 'lib/i18n/shell'
 
 /** A place the nav goes. `match` says when it's the page you're on. */
@@ -262,13 +269,19 @@ function formatStars(locale: Locale, n?: number) {
   return numbers(locale).compact(n)
 }
 
+/** This page in another language, or that language's home page when this one is only in English. */
+function languageHref(locale: Locale, path: string) {
+  if (locale === 'en') return path
+  const href = hrefIn(locale, path)
+  return href === path ? localePath(locale, '/') : href
+}
+
 /** The footer's last row, where the app has the person's menu. */
 function CommunityMenu() {
   const { hold } = useSidebar()
   const locale = useLocale()
   const m = SHELL[locale]
   const path = useSitePath()
-  const other = locale === 'zh' ? 'en' : 'zh'
   const { toggleTheme } = useTheme()
   const { info } = useContext(GithubContext)
   const stars = formatStars(locale, info?.stargazers_count)
@@ -303,10 +316,27 @@ function CommunityMenu() {
         <span className="dark:hidden">{m.darkMode}</span>
         <span className="hidden dark:inline">{m.lightMode}</span>
       </MenuAction>
-      <MenuLink href={hrefIn(other, path)} hrefLang={other === 'zh' ? 'zh-Hans' : 'en'}>
-        <LanguagesIcon />
-        {other === 'zh' ? m.chinese : m.english}
-      </MenuLink>
+      <MenuSeparator />
+      <MenuSection
+        label={
+          <span className="flex items-center gap-1.5">
+            <LanguagesIcon className="size-3.5" aria-hidden />
+            {m.language}
+          </span>
+        }
+      >
+        {LOCALES.map((l) => (
+          <MenuLink
+            key={l}
+            href={languageHref(l, path)}
+            lang={LANG_TAG[l]}
+            hrefLang={LANG_TAG[l]}
+            aria-current={l === locale ? 'page' : undefined}
+          >
+            {LANG_NAME[l]}
+          </MenuLink>
+        ))}
+      </MenuSection>
       <MenuSeparator />
       <MenuLink href={siteMetadata.siteRepo}>
         <GithubIcon />

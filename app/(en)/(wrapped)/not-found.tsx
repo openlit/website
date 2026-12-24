@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 }
 
 export default function NotFound() {
-  return <NotFoundContent locale="en" />
+  return <NotFoundContent />
 }

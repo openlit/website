@@ -3,7 +3,7 @@
 import { useRef } from 'react'
 import { BotIcon, CoinsIcon, GaugeIcon, ReceiptIcon, ScaleIcon, TrendingUpIcon } from 'lucide-react'
 import { HOME_CTA } from '@/data/home'
-import { HOME_CTA_ZH } from '@/data/home.zh'
+import { pageWords } from 'lib/i18n/words'
 import type { Locale } from 'lib/i18n/config'
 import { ui } from 'lib/i18n/ui'
 import { reveal } from '@/components/ui/reveal'
@@ -62,7 +62,7 @@ function Tunnel() {
 }
 
 export default function CfCta({ locale = 'en' }: { locale?: Locale }) {
-  const C = locale === 'zh' ? HOME_CTA_ZH : HOME_CTA
+  const C = pageWords(locale, 'home', { HOME_CTA }).HOME_CTA
   const STRIP = C.strip
   const box = useRef<HTMLDivElement>(null)
   const lean = (e: React.PointerEvent<HTMLElement>) => {

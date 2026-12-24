@@ -25,7 +25,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 ## Code rules
 
 - **One UI library.** Pages and sections use `components/ui` (Frame, Block, SectionHead, Button, Tiles, Table, FaqGrid, Tabs, Dialog). Every control an agent should be able to press is a `Button` or `ButtonBase`, never a bare `<button>` (a click-away backdrop is the only exception). Need something new? Add it to `components/ui` and its README, then use it.
-- **Words in data.** Copy lives in `data/<page>.ts` and `data/<page>.zh.ts`; components hold no sentences. `yarn check:i18n` fails on anything else.
+- **Words in data.** English lives in `data/<page>.ts` (pages) and `locales/en/ui/` (components); components hold no sentences.
+- **Change English, change every language.** The site is in eight languages. Any text you add, edit or remove in English must be changed in all seven others (`locales/zh`, `vi`, `ko`, `ja`, `es`, `ar`, `ur`) in the same piece of work, then recorded with `yarn i18n:synced --all`. `yarn check:i18n` fails, and so does the commit, while any language is behind. How: `locales/README.md`.
 - **Theme tokens, not hex.** Colours come from the CSS variables in `css/tailwind.css` (`fp-*` page, `--px-*` accents, `--lm-*` monitor, `--rv-*` scene, `--tb-*` logo board). Light mode is white with black text, dark mode is near-black (openlit-platform's neutrals); every colour must read in both. A new hex value needs a light and a dark value.
 - **Server first.** Add `'use client'` only to the smallest part that needs the browser. Load dialogs and anything heavy only when it's opened (as site search and the waitlist do).
 - **Images.** Raster images go through Next's optimiser (`next/image`, `getImageProps`, or `BlogImage` in posts), with a width and height. Plain `<img>` is for SVG logos and avatars only.
@@ -63,7 +64,7 @@ Skills live in `.claude/skills` (Emil Kowalski's skills from aiforui.dev, `claud
 | Writing a blog post or guide | `content-strategy` (topic), `seo-content-brief`, `seo-content` (check the draft), `ai-seo` / `seo-geo` (citations in AI answers) |
 | Comparison or alternative pages | `competitors`, `seo-competitor-pages` |
 | Structured data | `seo-schema` / `schema` |
-| A site-wide SEO or agent audit | `seo-audit`, `seo-technical`, `seo-agentic`, `seo-sitemap`, `seo-hreflang` (for /zh), `seo-images` |
+| A site-wide SEO or agent audit | `seo-audit`, `seo-technical`, `seo-agentic`, `seo-sitemap`, `seo-hreflang` (for the seven translated languages), `seo-images` |
 | Conversion on a page | `cro`, `signup` (the waitlist), `pricing` |
 | Launch or marketing plans | `launch`, `marketing-ideas`, `product-marketing` (keeps the positioning file current) |
 
@@ -75,6 +76,6 @@ The pre-commit hook runs lint-staged, `check:i18n`, `test` and `typecheck` (a fe
 
 1. `yarn verify`: lint, types, translations, tests and the production build. The build must finish with 0 warnings.
 2. UI changes: review the diff with `emil-design-eng` (and `review-animations` for motion), and look at the changed pages in light and dark, at 375px and 1440px.
-3. Copy changes: run `copy-editing` on the new text and check it against the copy rules above.
+3. Copy changes: translate them into every language (`locales/README.md`). Run `copy-editing` on the new text and check it against the copy rules above.
 4. New or changed blog posts, guides or comparisons: run `seo-content`, and check the page's Markdown copy and JSON-LD.
 5. Agent-facing changes (routes, `proxy.ts`, `lib/agent`, `lib/llms`): add or update a test in `lib/agent/agent-readiness.test.ts`.

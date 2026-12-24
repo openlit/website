@@ -1,4 +1,5 @@
 import { getCloudflareContext } from '@opennextjs/cloudflare'
+import { isLocale } from 'lib/i18n/config'
 import { WAITLIST_INBOX } from 'lib/i18n/waitlist'
 
 /*
@@ -60,7 +61,7 @@ export async function POST(request: Request) {
   const name = clean(body.name, 100)
   const email = clean(body.email, 254).toLowerCase()
   const company = clean(body.company, 120)
-  const locale = body.locale === 'zh' ? 'zh' : 'en'
+  const locale = typeof body.locale === 'string' && isLocale(body.locale) ? body.locale : 'en'
   if (!name) return reply(422, { error: 'name' })
   if (!EMAIL.test(email)) return reply(422, { error: 'email' })
 

@@ -4,7 +4,7 @@ import { LANG_TAG, LOCALES, localePath, OG_LOCALE, type Locale } from 'lib/i18n/
 
 /**
  * A page's share card, made by scripts/og-images.mjs: public/static/images/og/
- * (English) and og/zh/ (Chinese), each 1200 × 630.
+ * (English) and og/<code>/ (the other languages), each 1200 × 630.
  */
 export function ogImage(name: string, locale: Locale = 'en') {
   const site = siteMetadata.siteUrl.replace(/\/$/, '')

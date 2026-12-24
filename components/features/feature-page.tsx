@@ -18,7 +18,7 @@ import { stepNumber, Tile, TileBody, TileGrid, TileTitle } from '@/components/ui
 import { Cube, D1, D2, D3, DitherDefs, DitherIcon, flow, INK } from '@/components/ui/dither'
 import { HeroCtas } from '@/components/home/cv-hero-bits'
 import CfCta from '@/components/home/cf-cta'
-import { localePath, type Locale } from 'lib/i18n/config'
+import { hasPixelFont, localePath, type Locale } from 'lib/i18n/config'
 import { ui } from 'lib/i18n/ui'
 import FeatureScene from './scenes'
 
@@ -126,7 +126,7 @@ export function FeatureCard({ feature: r, locale }: { feature: Feature; locale: 
       </span>
       <span className="mt-5 flex items-center gap-2 text-[17px] font-medium">
         {r.name}
-        <ArrowRightIcon className="size-4 -translate-x-1 opacity-0 transition duration-200 group-hover:translate-x-0 group-hover:opacity-100" />
+        <ArrowRightIcon className="size-4 -translate-x-1 opacity-0 transition duration-200 group-hover:translate-x-0 group-hover:opacity-100 rtl:translate-x-1 rtl:group-hover:translate-x-0" />
       </span>
       <span className="mt-2 text-[15px] leading-relaxed text-fp-ink2">{r.line}</span>
     </CardLink>
@@ -168,7 +168,7 @@ export default function FeaturePage({
         line={f.hero.line}
         pixel={f.hero.pixel}
         sub={f.sub}
-        latin={locale === 'en'}
+        latin={hasPixelFont(locale)}
         titleClassName="w-full"
         actions={<HeroCtas locale={locale} />}
         scene={<FeatureScene slug={f.slug} locale={locale} label={f.play} />}

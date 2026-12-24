@@ -219,6 +219,58 @@
       color 600000s 0s;
   }
 
+  /* Languages (lib/i18n/config.ts). Inter and Geist here have Latin letters only.
+     Vietnamese, Arabic and Urdu use the reader's own system fonts, so a word never
+     mixes two; Chinese, Japanese and Korean letters fall back by themselves. */
+  body:lang(vi) {
+    --font-geist: system-ui;
+    font-family:
+      system-ui,
+      -apple-system,
+      'Segoe UI',
+      Roboto,
+      sans-serif;
+  }
+  body:lang(ar),
+  body:lang(ur) {
+    --font-geist: 'SF Arabic';
+    font-family: 'SF Arabic', 'Segoe UI', 'Noto Naskh Arabic', 'Geeza Pro', Tahoma, sans-serif;
+  }
+  /* Arabic script joins its letters: spacing would break them apart, and it
+     needs more size and height than the pixel labels give. */
+  :is(:lang(ar), :lang(ur)) body * {
+    letter-spacing: 0;
+  }
+  :is(:lang(ar), :lang(ur))
+    body
+    :is([class*='text-[8px]'], [class*='text-[9px]'], [class*='text-[10px]']) {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  /* Break lines between words, not inside them. */
+  body:lang(ko) {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+  body:lang(ja) :is(h1, h2, h3, h4) {
+    word-break: auto-phrase;
+  }
+
+  /* Monospace fonts have no Arabic letters; without this the browser picks a tall calligraphic one. */
+  :is(:lang(ar), :lang(ur)) body :is(.font-mono, svg text) {
+    font-family:
+      ui-monospace, SFMono-Regular, Menlo, Consolas, 'SF Arabic', 'Segoe UI', 'Noto Naskh Arabic',
+      'Geeza Pro', monospace;
+  }
+
+  /* Right to left: the page mirrors; drawings, screens, code and logos don't. */
+  [dir='rtl'] :is(svg, canvas, pre, code, .lm, .tb-row) {
+    direction: ltr;
+  }
+  [dir='rtl'] :is(.lucide-arrow-right, .lucide-arrow-left, .lucide-chevron-right) {
+    scale: -1 1;
+  }
+
   .katex-display {
     overflow: auto hidden;
   }

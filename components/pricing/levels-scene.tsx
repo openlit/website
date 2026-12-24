@@ -15,7 +15,9 @@ import {
   useReducedMotion,
   type Tone,
 } from '@/components/features/scenes/kit'
-import { messages, type Locale } from 'lib/i18n/config'
+import { type Locale } from 'lib/i18n/config'
+import { words } from 'lib/i18n/words'
+import en from '@/locales/en/ui/levels-scene'
 import { numbers } from 'lib/i18n/numbers'
 
 /*
@@ -26,34 +28,7 @@ import { numbers } from 'lib/i18n/numbers'
  * Everything a phone must see sits between x 450 and 1150.
  */
 
-const COPY = messages({
-  en: {
-    levels: ['Self-hosted', 'Free', 'Pro', 'Max', 'Enterprise'],
-    say: [
-      'Self-hosted: free on my own servers.',
-      (zero: string) => `Free: ${zero} to start.`,
-      'Pro: more room to grow.',
-      'Max: the most headroom.',
-      'Enterprise: the whole company!',
-    ],
-    start: 'Tap to level up!',
-    next: 'Level up',
-    home: 'Back home',
-  },
-  zh: {
-    levels: ['自托管', 'Free', 'Pro', 'Max', '企业版'],
-    say: [
-      '自托管：在自己的服务器上免费跑。',
-      (zero: string) => `Free：${zero} 起步。`,
-      'Pro：更多成长空间。',
-      'Max：最充足的余量。',
-      '企业版：整个公司都用上！',
-    ],
-    start: '点一下，升一级！',
-    next: '升一级',
-    home: '回家',
-  },
-})
+const COPY = words('levels-scene', en)
 
 /** Where the otter stands on each level, and each step's look. */
 const W_STEP = 140

@@ -7,8 +7,7 @@ import SiteShell from '@/components/shell/site-shell'
 import { STATIC_SEARCH_ITEMS, type SearchItem } from 'lib/search-index'
 import competitors from '@/data/comparisons'
 import { bestGuidesIn } from '@/data/best-guides'
-import { FEATURES, FEATURE_SECTIONS } from '@/data/features'
-import { FEATURES_ZH } from '@/data/features.zh'
+import { FEATURES, FEATURE_SECTIONS, featureWords } from '@/data/features'
 import type { Locale } from 'lib/i18n/config'
 
 /** Every page's frame (sidebar, bars, footer), in a language. */
@@ -36,7 +35,7 @@ export default function WrappedLayout({
     // Only the names: the feature pages' copy stays on the server.
     features: FEATURES.map((f) => ({
       slug: f.slug,
-      name: (locale === 'zh' && FEATURES_ZH[f.slug]?.name) || f.name,
+      name: featureWords(locale)[f.slug]?.name ?? f.name,
       icon: f.icon,
       section: f.section,
     })),

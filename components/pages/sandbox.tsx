@@ -3,11 +3,11 @@ import { createJsonLdGraph, createWebPageSchema } from '@/components/structuredD
 import JsonLd from '@/components/json-ld'
 import { DocSections, RichText } from '@/components/common/rich-text'
 import { SANDBOX } from '@/data/sandbox'
-import { SANDBOX_ZH } from '@/data/sandbox.zh'
+import { pageWords } from 'lib/i18n/words'
 import type { Locale } from 'lib/i18n/config'
 import { crumbs, pageUrl, schemaLang } from './shared'
 
-const copy = (locale: Locale) => (locale === 'zh' ? SANDBOX_ZH : SANDBOX)
+const copy = (locale: Locale) => pageWords(locale, 'sandbox', { SANDBOX }).SANDBOX
 
 export function sandboxMetadata(locale: Locale) {
   const t = copy(locale)

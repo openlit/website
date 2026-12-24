@@ -41,7 +41,7 @@ export function Table({
         className
       )}
     >
-      <table className={cn('w-full', boxed && 'text-left text-sm', tableClassName)}>
+      <table className={cn('w-full', boxed && 'text-start text-sm', tableClassName)}>
         <caption className="sr-only">{caption}</caption>
         {children}
       </table>

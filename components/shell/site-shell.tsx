@@ -55,7 +55,9 @@ function Frame({ children }: { children: ReactNode }) {
           'inset-s-0 fixed inset-y-0 z-40 flex flex-col border-e border-shell-border bg-shell-bg pb-[env(safe-area-inset-bottom,0px)] transition-[width,box-shadow,transform] duration-200 ease-out',
           expanded ? 'w-60' : 'w-14',
           peeking && 'shadow-[4px_0_24px_-4px_var(--shell-scrim)]',
-          mobileOpen ? 'max-md:translate-x-0' : 'max-md:-translate-x-full'
+          mobileOpen
+            ? 'max-md:translate-x-0'
+            : 'max-md:-translate-x-full rtl:max-md:translate-x-full'
         )}
       >
         <ButtonBase

@@ -5,14 +5,10 @@ import { reveal } from '@/components/ui/reveal'
 import { FaqGrid } from '@/components/ui/faq'
 import { Cube, D1, D2, D3, DitherDefs, DitherIcon, flow, INK } from '@/components/ui/dither'
 import { HOME_FAQ, HOME_HERO, HOME_PILLARS, HOME_SECTIONS, HOME_STATS } from '@/data/home'
-import {
-  HOME_FAQ_ZH,
-  HOME_HERO_ZH,
-  HOME_PILLARS_ZH,
-  HOME_SECTIONS_ZH,
-  HOME_STATS_ZH,
-} from '@/data/home.zh'
-import { messages, type Locale } from 'lib/i18n/config'
+import { pageWords } from 'lib/i18n/words'
+import { hasPixelFont, type Locale } from 'lib/i18n/config'
+import { words } from 'lib/i18n/words'
+import en from '@/locales/en/ui/cv-home'
 import { ui } from 'lib/i18n/ui'
 import RiverScene, { NightSky } from './river-scene'
 import { HeroCtas, HeroStars, OnboardPill } from './cv-hero-bits'
@@ -26,31 +22,13 @@ import CfCta from './cf-cta'
 /*
  * The home page: the river hero and the trusted-by board, then one framed
  * column of blocks from the UI library (components/ui). Every word comes
- * from data/home.ts (data/home.zh.ts for /zh), which also feeds the metadata,
+ * from data/home.ts (locales/<code>/pages/home.ts for the other languages), which also feeds the metadata,
  * JSON-LD and /index.md.
  */
 
-const DATA = {
-  en: {
-    hero: HOME_HERO,
-    sections: HOME_SECTIONS,
-    stats: HOME_STATS,
-    pillars: HOME_PILLARS,
-    faq: HOME_FAQ,
-  },
-  zh: {
-    hero: HOME_HERO_ZH,
-    sections: HOME_SECTIONS_ZH,
-    stats: HOME_STATS_ZH,
-    pillars: HOME_PILLARS_ZH,
-    faq: HOME_FAQ_ZH,
-  },
-}
+const DATA = { HOME_HERO, HOME_SECTIONS, HOME_STATS, HOME_PILLARS, HOME_FAQ }
 
-const COPY = messages({
-  en: { pillars: 'How OpenLIT gets your AI cost data' },
-  zh: { pillars: 'OpenLIT 获取 AI 成本数据的三种方式' },
-})
+const COPY = words('cv-home', en)
 
 // The three ways in, drawn in the team section's dithered style.
 const PILLAR_ICONS: ReactNode[] = [
@@ -97,7 +75,13 @@ const PILLAR_ICONS: ReactNode[] = [
 const GAP = 'pt-[clamp(3.5rem,7cqi,6.5rem)]'
 
 export default function CvHome({ locale = 'en' }: { locale?: Locale }) {
-  const { hero: HERO, sections: S, stats: STATS, pillars: PILLARS, faq: FAQ } = DATA[locale]
+  const {
+    HOME_HERO: HERO,
+    HOME_SECTIONS: S,
+    HOME_STATS: STATS,
+    HOME_PILLARS: PILLARS,
+    HOME_FAQ: FAQ,
+  } = pageWords(locale, 'home', DATA)
   const C = COPY[locale]
   return (
     <div className="cv bg-fp-bg text-fp-ink">
@@ -116,13 +100,19 @@ export default function CvHome({ locale = 'en' }: { locale?: Locale }) {
           </div>
           <h1
             id="home-title"
-            className="cv-h1 fp-rise text-[clamp(1.375rem,7.6cqi,2.5rem)]! sm:text-[clamp(2.25rem,4.3cqi,4rem)]! mt-5 w-full"
-            style={{ animationDelay: '50ms' }}
+            className="cv-h1 fp-rise text-[clamp(1.375rem,var(--fit),2.5rem)]! sm:text-[clamp(2.25rem,4.3cqi,4rem)]! mt-5 w-full"
+            style={
+              {
+                animationDelay: '50ms',
+                // English is 25 letters; a longer line in another language gets smaller type.
+                '--fit': `${Math.min(7.6, 190 / HERO.line.length).toFixed(2)}cqi`,
+              } as React.CSSProperties
+            }
           >
             {/* Each line on one line, a phone's included: the size follows the width there. */}
             <span className="block whitespace-nowrap">{HERO.line}</span>{' '}
             <span
-              className={`${locale === 'zh' ? 'font-bold' : pixelFont.className} pixel-shadow mt-[0.35em] block whitespace-nowrap text-[0.92em] uppercase leading-none tracking-normal [word-spacing:-0.4em]`}
+              className={`${hasPixelFont(locale) ? `${pixelFont.className} [word-spacing:-0.4em]` : 'font-bold'} pixel-shadow mt-[0.35em] block whitespace-nowrap text-[0.92em] uppercase leading-none tracking-normal`}
             >
               {HERO.pixel}
             </span>

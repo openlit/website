@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { SpriteG } from '@/components/home/pixel-critters'
-import { messages } from 'lib/i18n/config'
+import { words } from 'lib/i18n/words'
+import en from '@/locales/en/ui/experiments'
 import { numbers, type Numbers } from 'lib/i18n/numbers'
 import { Bubble, Btn, GROUND, Mover, Panel, Stage, T, useStage, sceneActive } from './kit'
 import type { SceneProps } from '.'
@@ -22,46 +23,7 @@ function useEvery(ms: number, fn: () => void) {
 }
 const now = () => Date.now()
 
-const COPY = messages({
-  en: {
-    race: 'Race',
-    racing: 'Racing...',
-    dataset: (v: number) => `Dataset v${v}`,
-    pinned: (v: number) => `DATASET V${v} · PINNED`,
-    baseline: 'BASELINE',
-    ci: 'CI',
-    pass: 'PASS',
-    fail: 'FAIL',
-    wait: '...',
-    finish: 'FINISH',
-    off: 'And they are off.',
-    pin: (v: number) => `Pinned dataset v${v}. Press Race to run it.`,
-    wins: (name: string, q: string, c: string) => `${name} wins: ${q} for ${c}`,
-    gate: (ok: boolean, b: string): string =>
-      ok
-        ? `CI passes: the winner clears the ${b} baseline.`
-        : `CI fails: the winner is below the ${b} baseline.`,
-    first: (name: string) => `${name} crossed first, but speed is not the score.`,
-  },
-  zh: {
-    race: '开跑',
-    racing: '比赛中……',
-    dataset: (v: number) => `数据集 v${v}`,
-    pinned: (v: number) => `数据集 V${v} · 已固定`,
-    baseline: '基线',
-    ci: 'CI',
-    pass: '通过',
-    fail: '失败',
-    wait: '...',
-    finish: '终点',
-    off: '比赛开始。',
-    pin: (v: number) => `已固定数据集 v${v}，按“开跑”运行。`,
-    wins: (name: string, q: string, c: string) => `${name} 胜出：${q}，花 ${c}`,
-    gate: (ok: boolean, b: string): string =>
-      ok ? `CI 通过：胜者高于 ${b} 基线。` : `CI 失败：胜者低于 ${b} 基线。`,
-    first: (name: string) => `${name} 最先冲线，但快不等于好。`,
-  },
-})
+const COPY = words('experiments', en)
 type Copy = (typeof COPY)['en']
 
 /*

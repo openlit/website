@@ -1,5 +1,5 @@
 import type { Locale } from 'lib/i18n/config'
-import { ALTERNATIVES_ROUNDUP_LABEL_ZH, BEST_GUIDES_ZH, GUIDE_TOOLS_ZH } from './best-guides.zh'
+import { pageWords } from '../lib/i18n/words'
 
 /**
  * Buyer's-guide roundups ("best X tools") written for answer engines (ChatGPT,
@@ -46,6 +46,26 @@ export type BestGuide = {
   faq: { question: string; answer: string }[]
   relatedSlugs: string[]
 }
+
+/** A tool's words that change with the language. */
+export type GuideToolCopy = Pick<
+  GuideTool,
+  'bestFor' | 'license' | 'selfHost' | 'pricing' | 'summary' | 'strengths' | 'limitations'
+>
+
+/** A guide's words, plus per-guide overrides of a tool's words keyed by tool name. */
+export type BestGuideCopy = Pick<
+  BestGuide,
+  | 'name'
+  | 'title'
+  | 'description'
+  | 'keywords'
+  | 'shortAnswer'
+  | 'intro'
+  | 'criteria'
+  | 'howToChoose'
+  | 'faq'
+> & { tools?: Record<string, Partial<GuideToolCopy>> }
 
 const OPENLIT_TOOL: GuideTool = {
   name: 'OpenLIT',
@@ -582,9 +602,11 @@ const BEST_GUIDES: BestGuide[] = [
 export function getBestGuide(slug: string, locale: Locale = 'en'): BestGuide | undefined {
   const guide = BEST_GUIDES.find((g) => g.slug === slug)
   if (!guide || locale === 'en') return guide
-  const zh = BEST_GUIDES_ZH[slug]
-  if (!zh) return guide
-  const { tools: toolOverrides, ...copy } = zh
+  const { GUIDE_WORDS } = pageWords(locale, 'best-guides', {
+    GUIDE_WORDS: {} as Record<string, BestGuideCopy>,
+  })
+  if (!GUIDE_WORDS[slug]) return guide
+  const { tools: toolOverrides, ...copy } = GUIDE_WORDS[slug]
   return {
     ...guide,
     ...copy,
@@ -603,8 +625,10 @@ export function bestGuidesIn(locale: Locale): BestGuide[] {
 /** A tool's shared facts in a language (guide-specific overrides aside). */
 function toolIn(tool: GuideTool, locale: Locale): GuideTool {
   if (locale === 'en') return tool
-  const zh = GUIDE_TOOLS_ZH[tool.name]
-  return zh ? { ...tool, ...zh } : tool
+  const { GUIDE_TOOL_WORDS } = pageWords(locale, 'best-guides', {
+    GUIDE_TOOL_WORDS: {} as Record<string, GuideToolCopy>,
+  })
+  return { ...tool, ...GUIDE_TOOL_WORDS[tool.name] }
 }
 
 export default BEST_GUIDES
@@ -640,29 +664,27 @@ const ALTERNATIVES_ROUNDUP: Record<string, { href: string; label: string }> = {
 export function getAlternativesRoundup(compareSlug: string, locale: Locale = 'en') {
   const roundup = ALTERNATIVES_ROUNDUP[compareSlug]
   if (!roundup || locale === 'en') return roundup
-  return { ...roundup, label: ALTERNATIVES_ROUNDUP_LABEL_ZH[compareSlug] ?? roundup.label }
+  const { ALTERNATIVES_ROUNDUP_LABEL } = pageWords(locale, 'best-guides', {
+    ALTERNATIVES_ROUNDUP_LABEL: {} as Record<string, string>,
+  })
+  return { ...roundup, label: ALTERNATIVES_ROUNDUP_LABEL[compareSlug] ?? roundup.label }
 }
 
-/** <title> for a compare page. */
-export function comparePageTitle(
-  compareSlug: string,
-  competitorName: string,
-  locale: Locale = 'en'
-) {
-  const n = competitorName
-  // The first that fits: titles stay within 60 characters with " | OpenLIT".
-  const fits = (options: string[], max: number) =>
-    options.find((t) => [...t].length <= max) ?? options[options.length - 1]
-  if (locale === 'zh') {
-    return fits(
-      ALTERNATIVES_ROUNDUP[compareSlug]
-        ? [`OpenLIT 对比 ${n}（2026）：${n} 替代方案`, `OpenLIT 对比 ${n}（2026）`]
-        : [`OpenLIT 对比 ${n}：${n} 的最佳替代方案（2026）`, `OpenLIT 对比 ${n}（2026）`],
-      45
-    )
-  }
-  return fits(
-    ALTERNATIVES_ROUNDUP[compareSlug]
+/** The first title of at most `max` characters: titles stay within 60 with " | OpenLIT". */
+export const titleThatFits = (options: string[], max: number) =>
+  options.find((t) => [...t].length <= max) ?? options[options.length - 1]
+
+/** <title> for a compare page. Other languages write their own (locales/<code>/pages/best-guides.ts). */
+export function comparePageTitle(compareSlug: string, name: string, locale: Locale = 'en') {
+  return pageWords(locale, 'best-guides', { COMPARE_TITLE }).COMPARE_TITLE(
+    name,
+    Boolean(ALTERNATIVES_ROUNDUP[compareSlug])
+  )
+}
+
+function COMPARE_TITLE(n: string, hasRoundup: boolean) {
+  return titleThatFits(
+    hasRoundup
       ? [`OpenLIT vs ${n} (2026): ${n} Alternative`, `OpenLIT vs ${n} (2026)`]
       : [
           `OpenLIT vs ${n}: Best ${n} Alternatives (2026)`,
@@ -685,9 +707,13 @@ export function alternativesShortAnswer(
   locale: Locale = 'en'
 ) {
   const others = tools.filter((tool) => tool.name !== 'OpenLIT').map((tool) => tool.name)
-  if (locale === 'zh') {
-    return `${competitorName} 的主要替代方案有 OpenLIT、${others.join('、')}。OpenLIT 采用 Apache 2.0 许可，可免费自托管，每次智能体运行的成本、每个智能体的 ROI、网关、评估和提示词管理都在同一个平台里。挑选时可以看四点：许可证、能否自托管、能否读取你已有的存储，以及你需要成本与 ROI 还是只要追踪。`
-  }
+  return pageWords(locale, 'best-guides', { ALTERNATIVES_ANSWER }).ALTERNATIVES_ANSWER(
+    competitorName,
+    others
+  )
+}
+
+function ALTERNATIVES_ANSWER(competitorName: string, others: string[]) {
   const list = `${others.slice(0, -1).join(', ')}, and ${others[others.length - 1]}`
   return `The main ${competitorName} alternatives are OpenLIT, ${list}. OpenLIT is the AI cost and ROI option you self-host for free under Apache 2.0, with cost per agent run, ROI per agent, a gateway, evals, and prompt management in one platform. Choose by license, whether you can self-host, whether it reads the stores you already run, and whether you need cost and ROI or only tracing.`
 }

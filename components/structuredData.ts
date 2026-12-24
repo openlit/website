@@ -5,15 +5,8 @@ import {
   HOME_KEYWORDS,
   HOME_SCHEMA,
 } from '@/data/home'
-import {
-  HOME_APP_CATEGORY_ZH,
-  HOME_DEFINITION_ZH,
-  HOME_FEATURE_LIST_ZH,
-  HOME_KEYWORDS_ZH,
-  HOME_SCHEMA_ZH,
-} from '@/data/home.zh'
 import { PRICING_SCHEMA } from '@/data/pricing'
-import { PRICING_SCHEMA_ZH } from '@/data/pricing.zh'
+import { pageWords } from 'lib/i18n/words'
 import { LANG_TAG, LOCALES, type Locale } from 'lib/i18n/config'
 import { ORGANIZATION_ADDRESS, ORGANIZATION_CONTACT } from '../lib/agent/organization'
 
@@ -41,28 +34,27 @@ export const SCHEMA_IDS = {
   serviceCloud: `${SITE}/pricing#service-cloud`,
 }
 
-/** The site-wide JSON-LD's words in a language (data/home.ts and data/home.zh.ts). */
-const WORDS = {
-  en: {
-    definition: HOME_DEFINITION,
-    category: HOME_APP_CATEGORY,
-    features: HOME_FEATURE_LIST,
-    keywords: HOME_KEYWORDS,
-    schema: HOME_SCHEMA,
-    pricing: PRICING_SCHEMA,
-  },
-  zh: {
-    definition: HOME_DEFINITION_ZH,
-    category: HOME_APP_CATEGORY_ZH,
-    features: HOME_FEATURE_LIST_ZH,
-    keywords: HOME_KEYWORDS_ZH,
-    schema: HOME_SCHEMA_ZH,
-    pricing: PRICING_SCHEMA_ZH,
-  },
-} satisfies Record<Locale, unknown>
+/** The site-wide JSON-LD's words in a language (data/home.ts, data/pricing.ts). */
+function wordsIn(locale: Locale) {
+  const home = pageWords(locale, 'home', {
+    HOME_DEFINITION,
+    HOME_APP_CATEGORY,
+    HOME_FEATURE_LIST,
+    HOME_KEYWORDS,
+    HOME_SCHEMA,
+  })
+  return {
+    definition: home.HOME_DEFINITION,
+    category: home.HOME_APP_CATEGORY,
+    features: home.HOME_FEATURE_LIST,
+    keywords: home.HOME_KEYWORDS,
+    schema: home.HOME_SCHEMA,
+    pricing: pageWords(locale, 'pricing', { PRICING_SCHEMA }).PRICING_SCHEMA,
+  }
+}
 
 function founderPersonSchema(locale: Locale) {
-  const { schema } = WORDS[locale]
+  const { schema } = wordsIn(locale)
   return {
     '@type': 'Person',
     '@id': SCHEMA_IDS.founder,
@@ -81,7 +73,7 @@ function founderPersonSchema(locale: Locale) {
 }
 
 function organisationSchema(locale: Locale) {
-  const { definition, schema } = WORDS[locale]
+  const { definition, schema } = wordsIn(locale)
   return {
     '@type': 'Organization',
     '@id': SCHEMA_IDS.org,
@@ -123,7 +115,7 @@ function organisationSchema(locale: Locale) {
 }
 
 function ossOffer(locale: Locale) {
-  const { pricing } = WORDS[locale]
+  const { pricing } = wordsIn(locale)
   return {
     '@type': 'Offer',
     '@id': SCHEMA_IDS.offerOss,
@@ -140,7 +132,7 @@ function ossOffer(locale: Locale) {
 }
 
 function applicationSchema(locale: Locale) {
-  const { definition, category, features, keywords, schema } = WORDS[locale]
+  const { definition, category, features, keywords, schema } = wordsIn(locale)
   return {
     '@type': 'SoftwareApplication',
     '@id': SCHEMA_IDS.software,
@@ -188,7 +180,7 @@ function sourceCodeSchema(locale: Locale) {
     '@type': 'SoftwareSourceCode',
     '@id': SCHEMA_IDS.source,
     name: 'OpenLIT',
-    description: WORDS[locale].definition,
+    description: wordsIn(locale).definition,
     url: GITHUB_REPO,
     codeRepository: GITHUB_REPO,
     license: 'https://www.apache.org/licenses/LICENSE-2.0',
@@ -211,7 +203,7 @@ function websiteSchema(locale: Locale) {
     '@id': SCHEMA_IDS.website,
     name: 'OpenLIT',
     url: SITE,
-    description: WORDS[locale].definition,
+    description: wordsIn(locale).definition,
     inLanguage: LOCALES.map((l) => LANG_TAG[l]),
     publisher: { '@id': SCHEMA_IDS.org },
     about: { '@id': SCHEMA_IDS.software },
@@ -223,7 +215,7 @@ function productSchema(locale: Locale) {
     '@type': 'Product',
     '@id': SCHEMA_IDS.product,
     name: 'OpenLIT',
-    description: WORDS[locale].definition,
+    description: wordsIn(locale).definition,
     image: [SHARE_IMAGE, LOGO],
     brand: { '@id': SCHEMA_IDS.org },
     manufacturer: { '@id': SCHEMA_IDS.org },

@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { XIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { messages, type Locale } from 'lib/i18n/config'
+import { hasPixelFont, type Locale } from 'lib/i18n/config'
+import { words } from 'lib/i18n/words'
+import en from '@/locales/en/ui/river-game'
 import { numbers } from 'lib/i18n/numbers'
 import {
   GROUND,
@@ -37,44 +39,7 @@ import { FAR, H, NARROW_VW, NARROW_VX, NEAR, peak, VW, VX, W, WATER } from './ri
  * or off screen, where the keys go back to the page.
  */
 
-const COPY = messages({
-  en: {
-    name: 'OpenLIT river game. Press Space to boost, Escape to leave.',
-    score: 'tokens measured',
-    best: (n: string) => `Your best ${n}`,
-    rate: (n: number) => `Counting ×${n}`,
-    cheaper: 'Next call cheaper',
-    hint: 'Space or tap to boost',
-    goal: 'Grab the coins to measure more and spend less. Fly over the red calls.',
-    collected: (n: string) => `techniques: ${n}`,
-    over: 'Over budget!',
-    paused: 'Paused',
-    again: 'Play again',
-    resume: 'Keep going',
-    exit: 'Leave the game',
-    calls: ['gpt-4o', 'claude', 'gpt-4o', 'gemini-pro', 'big prompt'],
-    measure: ['Traces', 'Evals', 'Token counts', 'Cost per call'],
-    optimize: ['Cache hit', 'Cheaper model', 'Shorter prompt', 'Smart routing'],
-  },
-  zh: {
-    name: 'OpenLIT 河流小游戏。按空格键喷射，按 Esc 退出。',
-    score: '已计量 token',
-    best: (n: string) => `你的最高分 ${n}`,
-    rate: (n: number) => `计量 ×${n}`,
-    cheaper: '下一次调用更便宜',
-    hint: '按空格或点击喷射',
-    goal: '收集金币：计量更多，花费更少。飞越红色的调用。',
-    collected: (n: string) => `技巧：${n}`,
-    over: '超预算了！',
-    paused: '已暂停',
-    again: '再玩一次',
-    resume: '继续',
-    exit: '退出游戏',
-    calls: ['gpt-4o', 'claude', 'gpt-4o', 'gemini-pro', '超长提示词'],
-    measure: ['链路追踪', '评估', 'token 计数', '单次成本'],
-    optimize: ['缓存命中', '换便宜模型', '精简提示词', '智能路由'],
-  },
-})
+const COPY = words('river-game', en)
 
 const BEST_KEY = 'openlit:river-best-tokens'
 function readBest() {
@@ -769,7 +734,7 @@ export default function RiverGame({
   }, [act, letGo, onExit])
 
   const fmt = numbers(locale)
-  const pixel = locale === 'en' ? pixelFont.className : 'font-bold'
+  const pixel = hasPixelFont(locale) ? pixelFont.className : 'font-bold'
   return (
     <div
       ref={box}

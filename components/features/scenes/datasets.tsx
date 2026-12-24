@@ -2,50 +2,13 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { SpriteG } from '@/components/home/pixel-critters'
-import { messages } from 'lib/i18n/config'
+import { words } from 'lib/i18n/words'
+import en from '@/locales/en/ui/datasets'
 import { numbers, type Numbers } from 'lib/i18n/numbers'
 import { Bubble, Btn, GROUND, Mover, Panel, Stage, T, useStage, useTick } from './kit'
 import type { SceneProps } from '.'
 
-const COPY = messages({
-  en: {
-    add: 'Add from traffic',
-    save: 'Save version',
-    pin: 'Pin for experiment',
-    draft: 'DRAFT',
-    pinnedLabel: 'PINNED',
-    prod: 'PROD',
-    shelf: 'SAVED VERSIONS',
-    packing: 'Real traffic. Packing it.',
-    adding: (v: number) => `Four production traces on their way into the v${v} draft.`,
-    added: (v: number, n: string) => `The v${v} draft now holds ${n} items.`,
-    nothing: 'Nothing new to save yet.',
-    saved: (v: number, n: string) => `Saved v${v} with ${n} items.`,
-    savedStatus: (v: number, n: string, next: number) =>
-      `Saved v${v} with ${n} items. Next change becomes v${next}.`,
-    pinned: (v: number, n: string) => `v${v} · ${n} items · pinned`,
-    pinnedStatus: (v: number, n: string) =>
-      `v${v} with ${n} items is pinned. Experiments now run on exactly this version.`,
-  },
-  zh: {
-    add: '从流量添加',
-    save: '保存版本',
-    pin: '固定给实验',
-    draft: '草稿',
-    pinnedLabel: '已固定',
-    prod: '生产',
-    shelf: '已保存版本',
-    packing: '真实流量，装箱中。',
-    adding: (v: number) => `四条生产链路正在装入 v${v} 草稿。`,
-    added: (v: number, n: string) => `v${v} 草稿现有 ${n} 条数据。`,
-    nothing: '还没有新内容可保存。',
-    saved: (v: number, n: string) => `已保存 v${v}，共 ${n} 条。`,
-    savedStatus: (v: number, n: string, next: number) =>
-      `已保存 v${v}，共 ${n} 条。下次改动就是 v${next}。`,
-    pinned: (v: number, n: string) => `v${v} · ${n} 条 · 已固定`,
-    pinnedStatus: (v: number, n: string) => `v${v}（${n} 条）已固定，实验只用这个版本。`,
-  },
-})
+const COPY = words('datasets', en)
 
 /*
  * Datasets: a packing room. Production traces fly in through the door as

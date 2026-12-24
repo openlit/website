@@ -3,11 +3,11 @@ import { createJsonLdGraph, createWebPageSchema } from '@/components/structuredD
 import JsonLd from '@/components/json-ld'
 import { DocSections, RichText } from '@/components/common/rich-text'
 import { CONTACT } from '@/data/contact'
-import { CONTACT_ZH } from '@/data/contact.zh'
+import { pageWords } from 'lib/i18n/words'
 import type { Locale } from 'lib/i18n/config'
 import { crumbs, pageUrl, schemaLang } from './shared'
 
-const copy = (locale: Locale) => (locale === 'zh' ? CONTACT_ZH : CONTACT)
+const copy = (locale: Locale) => pageWords(locale, 'contact', { CONTACT }).CONTACT
 
 export function contactMetadata(locale: Locale) {
   const t = copy(locale)

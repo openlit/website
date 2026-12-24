@@ -146,7 +146,7 @@ export default function Footer({ locale = 'en' }: { locale?: Locale }) {
           {columns(m, locale, nav).map((col, i) => (
             <div
               key={col.heading}
-              className={`min-w-0 py-8 pe-6 ${i > 0 ? 'lg:border-l lg:border-fp-line lg:ps-6' : ''}`}
+              className={`min-w-0 py-8 pe-6 ${i > 0 ? 'lg:border-s lg:border-fp-line lg:ps-6' : ''}`}
             >
               <h2 className="text-[15px] text-fp-ink3">{col.heading}</h2>
               <ul className="mt-5 flex flex-col gap-3">

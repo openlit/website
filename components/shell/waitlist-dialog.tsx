@@ -1,8 +1,9 @@
 'use client'
 
+import { hasPixelFont } from 'lib/i18n/config'
 import { useRef, useState, type FormEvent } from 'react'
 import { CloudIcon } from 'lucide-react'
-import { Field, FieldControl, FieldError, FieldLabel } from '@ui-sdk/react/field'
+import { errorClass, TextField } from '@/components/ui/field'
 import { FlowOverlay } from '@/components/ui/flow-overlay'
 import { Button } from '@/components/ui/button'
 import { useLocale } from '@/components/i18n/locale'
@@ -17,12 +18,6 @@ import { WaitlistSuccess } from './waitlist-success'
  */
 
 type State = 'idle' | 'sending' | 'done' | 'failed'
-
-// 16px on phones, or iOS zooms the page in on focus.
-const INPUT =
-  'h-11 w-full rounded-md border border-shell-border bg-transparent px-3 text-base text-shell-fg outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-shell-muted-fg focus-visible:border-shell-ring focus-visible:ring-[3px] focus-visible:ring-shell-ring/40 data-invalid:border-red-500/70 sm:h-9 sm:text-sm'
-const LABEL = 'text-sm font-medium text-shell-fg'
-const ERROR = 'text-[13px] text-red-600 dark:text-red-300'
 
 export default function WaitlistDialog({
   open,
@@ -79,53 +74,47 @@ export default function WaitlistDialog({
           title={m.doneTitle}
           body={m.doneBody}
           close={m.close}
-          pixel={locale === 'en'}
+          pixel={hasPixelFont(locale)}
         />
       ) : (
         <form noValidate onSubmit={submit} className="relative flex flex-col gap-5 p-4 sm:p-6">
           <fieldset disabled={state === 'sending'} className="flex flex-col gap-4">
-            <Field name="name" className="flex flex-col gap-1.5">
-              <FieldLabel className={LABEL}>{m.name}</FieldLabel>
-              <FieldControl
-                ref={nameRef}
-                required
-                maxLength={100}
-                autoComplete="name"
-                placeholder={m.namePlaceholder}
-                className={INPUT}
-              />
-              <FieldError match="valueMissing" className={ERROR}>
-                {m.needName}
-              </FieldError>
-            </Field>
-            <Field name="email" className="flex flex-col gap-1.5">
-              <FieldLabel className={LABEL}>{m.email}</FieldLabel>
-              <FieldControl
-                type="email"
-                required
-                maxLength={254}
-                autoComplete="email"
-                inputMode="email"
-                autoCapitalize="none"
-                autoCorrect="off"
-                spellCheck={false}
-                enterKeyHint="send"
-                placeholder={m.emailPlaceholder}
-                className={INPUT}
-              />
-              <FieldError match="valueMissing" className={ERROR}>
-                {m.needEmail}
-              </FieldError>
-              <FieldError match="typeMismatch" className={ERROR}>
-                {m.badEmail}
-              </FieldError>
-            </Field>
-            <Field name="company" className="flex flex-col gap-1.5">
-              <FieldLabel className={LABEL}>
-                {m.company} <span className="font-normal text-shell-muted-fg">{m.optional}</span>
-              </FieldLabel>
-              <FieldControl maxLength={120} autoComplete="organization" className={INPUT} />
-            </Field>
+            <TextField
+              ref={nameRef}
+              name="name"
+              label={m.name}
+              required
+              maxLength={100}
+              autoComplete="name"
+              placeholder={m.namePlaceholder}
+              missing={m.needName}
+            />
+            <TextField
+              name="email"
+              label={m.email}
+              type="email"
+              required
+              maxLength={254}
+              autoComplete="email"
+              inputMode="email"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              enterKeyHint="send"
+              placeholder={m.emailPlaceholder}
+              missing={m.needEmail}
+              mismatch={m.badEmail}
+            />
+            <TextField
+              name="company"
+              label={
+                <>
+                  {m.company} <span className="font-normal text-shell-muted-fg">{m.optional}</span>
+                </>
+              }
+              maxLength={120}
+              autoComplete="organization"
+            />
             {/* Bots fill this in; people never see it. */}
             <input
               name="website"
@@ -136,7 +125,7 @@ export default function WaitlistDialog({
             />
           </fieldset>
           {state === 'failed' ? (
-            <p role="alert" className={cn(ERROR, 'leading-relaxed')}>
+            <p role="alert" className={cn(errorClass, 'leading-relaxed')}>
               {m.failed}{' '}
               <a href={`mailto:${WAITLIST_INBOX}`} className="underline underline-offset-2">
                 {WAITLIST_INBOX}

@@ -20,11 +20,12 @@ import {
   FileText,
   type LucideIcon,
 } from 'lucide-react'
-import { Github } from '@/components/ui/brand-icons'
+import { GithubIcon } from '@/components/ui/brand-icons'
 import { Button } from '@/components/ui/button'
 import { CardLink } from '@/components/ui/card-link'
 import { NOT_FOUND } from '@/data/not-found'
-import { NOT_FOUND_ZH } from '@/data/not-found.zh'
+import { useLocale } from '@/components/i18n/locale'
+import { pageWords } from 'lib/i18n/words'
 import { hrefIn } from 'lib/i18n/shell'
 import type { Locale } from 'lib/i18n/config'
 import { useSiteSearch } from '@/components/shell/site-search'
@@ -107,10 +108,11 @@ function LinkCard({ link }: { link: QuickLink }) {
   )
 }
 
-export default function NotFoundContent({ locale = 'en' }: { locale?: Locale }) {
+export default function NotFoundContent() {
+  const locale = useLocale()
   const pathname = usePathname()
   const { openSearch } = useSiteSearch()
-  const t = locale === 'zh' ? NOT_FOUND_ZH : NOT_FOUND
+  const t = pageWords(locale, 'not-found', { NOT_FOUND }).NOT_FOUND
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-12 md:px-6 md:py-16">
@@ -202,7 +204,7 @@ export default function NotFoundContent({ locale = 'en' }: { locale?: Locale }) 
             size="block"
             className="px-4"
           >
-            <Github className="h-4 w-4" />
+            <GithubIcon className="h-4 w-4" />
             GitHub
           </Button>
         </div>

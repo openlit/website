@@ -1,13 +1,21 @@
 import { genPageMetadata, ogImage } from 'app/seo'
-import { FEATURES, FEATURES_UPDATED, featureShot, getFeature, type Feature } from '@/data/features'
-import { FEATURES_ZH } from '@/data/features.zh'
+import {
+  FEATURES,
+  FEATURES_UPDATED,
+  featureWords,
+  featureShot,
+  getFeature,
+  type Feature,
+} from '@/data/features'
+import { pageWords } from 'lib/i18n/words'
+import { SHELL } from 'lib/i18n/shell'
 import { createJsonLdGraph, createWebPageSchema, SCHEMA_IDS } from '@/components/structuredData'
 import JsonLd from '@/components/json-ld'
 import { LANG_TAG, localePath, type Locale } from 'lib/i18n/config'
 import FeaturePage from './feature-page'
 
 /*
- * What /features/<slug> and /zh/features/<slug> share: the feature in a
+ * /features/<slug> in every language: the feature in a
  * language, its metadata (canonical and hreflang per language) and its page
  * with JSON-LD.
  */
@@ -18,8 +26,7 @@ const SITE = 'https://openlit.io'
 function featureIn(slug: string, locale: Locale): Feature | undefined {
   const f = getFeature(slug)
   if (!f || locale === 'en') return f
-  const zh = FEATURES_ZH[slug]
-  return zh ? { ...f, ...zh } : f
+  return { ...f, ...featureWords(locale)[slug] }
 }
 
 export function featuresIn(locale: Locale) {
@@ -46,8 +53,8 @@ export function featurePage(slug: string, locale: Locale) {
   const url = `${SITE}${localePath(locale, `/features/${f.slug}`)}`
   const shot = featureShot(f.slug, 'dark')
   const related = f.related.map((s) => featureIn(s, locale)).filter(Boolean) as Feature[]
-  const home = locale === 'zh' ? '首页' : 'Home'
-  const features = locale === 'zh' ? '功能' : 'Features'
+  const home = SHELL[locale].dests.home
+  const features = SHELL[locale].dests.features
   const page = createWebPageSchema(
     f.title,
     url,

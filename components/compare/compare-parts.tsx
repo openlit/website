@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { NightSky } from '@/components/home/river-scene'
 import { pixelFont } from '@/components/home/pixel-font'
-import type { Locale } from 'lib/i18n/config'
+import { hasPixelFont, type Locale } from 'lib/i18n/config'
 
 /* Pieces the compare index and the comparison pages share. */
 
@@ -45,7 +45,7 @@ export function CompareHero({
             {title}
           </span>{' '}
           <span
-            className={`${locale === 'en' ? pixelFont.className : 'font-bold'} pixel-shadow mt-[0.35em] block whitespace-nowrap text-[0.92em] uppercase leading-none tracking-normal [word-spacing:-0.4em]`}
+            className={`${hasPixelFont(locale) ? `${pixelFont.className} [word-spacing:-0.4em]` : 'font-bold'} pixel-shadow mt-[0.35em] block whitespace-nowrap text-[0.92em] uppercase leading-none tracking-normal`}
           >
             {pixel}
           </span>

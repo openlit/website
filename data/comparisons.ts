@@ -1,5 +1,5 @@
 import type { Locale } from 'lib/i18n/config'
-import { COMPETITORS_ZH } from './comparisons.zh'
+import { pageWords } from '../lib/i18n/words'
 
 export interface ComparisonFeature {
   category: string
@@ -24,6 +24,12 @@ export interface Competitor {
     chooseCompetitor: string[]
   }
 }
+
+/** A comparison's words: what a translation gives (locales/<code>/pages/comparisons.ts). */
+export type CompetitorCopy = Pick<
+  Competitor,
+  'name' | 'tagline' | 'description' | 'heroHeadline' | 'heroSubheadline' | 'features' | 'summary'
+>
 
 /** Rows several comparisons share. */
 const STORES = 'Works with your existing stores (ClickHouse, Tempo, Prometheus, Loki)'
@@ -703,22 +709,23 @@ const competitors: Competitor[] = [
 
 export default competitors
 
-const sentence = (s: string) => {
+/** A bullet as part of a sentence: no full stop, a small first letter unless it's a name. */
+export const sentence = (s: string) => {
   const t = s.trim().replace(/[.…。]+$/, '')
   // "You need …" -> "you need …", but keep acronyms and names ("GPU …", "OpenLIT …").
-  return /^[A-Z][a-z]/.test(t) && !/^OpenLIT/.test(t) ? t[0].toLowerCase() + t.slice(1) : t
+  return /^\p{Lu}\p{Ll}/u.test(t) && !/^OpenLIT/.test(t) ? t[0].toLowerCase() + t.slice(1) : t
 }
 const licenseText = (v: boolean | string) =>
   v === true ? 'permissive license' : v === false ? 'proprietary' : v
-const licenseTextZh = (v: boolean | string) =>
-  v === true ? '宽松许可证' : v === false ? '商业闭源' : v
 
 /** A competitor with its words in a language (slug, links and facts stay). */
 export function competitorIn(slug: string, locale: Locale = 'en'): Competitor | undefined {
   const c = getCompetitor(slug)
   if (!c || locale === 'en') return c
-  const zh = COMPETITORS_ZH[slug]
-  return zh ? { ...c, ...zh } : c
+  const { COMPETITOR_WORDS } = pageWords(locale, 'comparisons', {
+    COMPETITOR_WORDS: {} as Record<string, CompetitorCopy>,
+  })
+  return { ...c, ...COMPETITOR_WORDS[slug] }
 }
 
 export function competitorsIn(locale: Locale): Competitor[] {
@@ -739,28 +746,14 @@ export function compareFaq(
     .flatMap((c) => c.features)
     .findIndex((f) => f.name.toLowerCase() === 'license')
   const license = at < 0 ? undefined : competitor.features.flatMap((c) => c.features)[at]
-  if (locale === 'zh') {
-    const name = competitor.name
-    const intro = competitor.heroSubheadline.replace(/\s*以下是详细对比。?$/, '').trim()
-    const faq = [
-      { question: `OpenLIT 和 ${name} 有什么区别？`, answer: intro },
-      {
-        question: `什么情况下该选 OpenLIT，而不是 ${name}？`,
-        answer: `以下情况适合选 OpenLIT：${competitor.summary.chooseOpenlit.map(sentence).join('；')}。`,
-      },
-      {
-        question: `什么情况下该选 ${name}，而不是 OpenLIT？`,
-        answer: `以下情况适合选 ${name}：${competitor.summary.chooseCompetitor.map(sentence).join('；')}。`,
-      },
-    ]
-    if (license) {
-      faq.push({
-        question: `${name} 采用什么许可证？`,
-        answer: `${name}：${licenseTextZh(license.competitor)}。${en.openSourceUrl ? `源码：${en.openSourceUrl}。` : ''}OpenLIT：${licenseTextZh(license.openlit)}，可免费自托管。源码：https://github.com/openlit/openlit。`,
-      })
-    }
-    return faq
-  }
+  return pageWords(locale, 'comparisons', { COMPARE_FAQ }).COMPARE_FAQ(competitor, license)
+}
+
+/** The questions in English; other languages write their own (locales/<code>/pages/comparisons.ts). */
+function COMPARE_FAQ(
+  competitor: Competitor,
+  license?: Competitor['features'][number]['features'][number]
+) {
   const intro = competitor.heroSubheadline
     .replace(/\s*Here is a detailed comparison\.?$/, '')
     .trim()

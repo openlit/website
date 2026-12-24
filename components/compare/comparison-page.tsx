@@ -1,7 +1,8 @@
 import { Fragment } from 'react'
 import Link from 'next/link'
 import { ArrowRightIcon, CheckIcon, GitCompare, MinusIcon, XIcon } from 'lucide-react'
-import { Github } from '@/components/ui/brand-icons'
+import { GithubIcon } from '@/components/ui/brand-icons'
+import { Table } from '@/components/ui/table'
 import { Button } from '@/components/ui/button'
 import { CardLink } from '@/components/ui/card-link'
 import { Block, Frame, SectionHead } from '@/components/ui/section'
@@ -13,7 +14,7 @@ import CfCta from '@/components/home/cf-cta'
 import { pixelFont } from '@/components/home/pixel-font'
 import { compareFaq, competitorsIn, type Competitor } from '@/data/comparisons'
 import { COMPARE } from '@/data/compare'
-import { COMPARE_ZH } from '@/data/compare.zh'
+import { pageWords } from 'lib/i18n/words'
 import siteMetadata from '@/data/siteMetadata'
 import { localePath, type Locale } from 'lib/i18n/config'
 import { hrefIn } from 'lib/i18n/shell'
@@ -93,68 +94,69 @@ function FeatureTable({ competitor, t }: { competitor: Competitor; t: PageCopy }
   return (
     <>
       <SectionHead id="features" title={t.tableTitle} />
-      <div className="mt-10 overflow-x-auto border-t border-fp-line">
-        <table className="w-full table-fixed border-collapse text-[14px] sm:text-[15px]">
-          <caption className="sr-only">{t.tableCaption(competitor.name)}</caption>
-          <thead>
-            <tr className="border-b border-fp-line text-[14px]">
-              <th scope="col" className="px-4 py-4 text-left font-normal text-fp-ink3 sm:px-8">
-                {t.feature}
-              </th>
-              <th
-                scope="col"
-                className="text-(--px-orange) w-[26%] px-2 py-4 text-center font-medium sm:w-[22%] sm:px-3"
-              >
-                OpenLIT
-              </th>
-              <th
-                scope="col"
-                className="w-[26%] px-2 py-4 text-center font-medium text-fp-ink [overflow-wrap:anywhere] sm:w-[22%] sm:px-3"
-              >
-                {competitor.name}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {competitor.features.map((section) => (
-              <Fragment key={section.category}>
-                <tr>
+      <Table
+        caption={t.tableCaption(competitor.name)}
+        className="mt-10 border-t border-fp-line"
+        tableClassName="table-fixed border-collapse text-[14px] sm:text-[15px]"
+      >
+        <thead>
+          <tr className="border-b border-fp-line text-[14px]">
+            <th scope="col" className="px-4 py-4 text-start font-normal text-fp-ink3 sm:px-8">
+              {t.feature}
+            </th>
+            <th
+              scope="col"
+              className="text-(--px-orange) w-[26%] px-2 py-4 text-center font-medium sm:w-[22%] sm:px-3"
+            >
+              OpenLIT
+            </th>
+            <th
+              scope="col"
+              className="w-[26%] px-2 py-4 text-center font-medium text-fp-ink [overflow-wrap:anywhere] sm:w-[22%] sm:px-3"
+            >
+              {competitor.name}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {competitor.features.map((section) => (
+            <Fragment key={section.category}>
+              <tr>
+                <th
+                  scope="colgroup"
+                  colSpan={3}
+                  className="bg-fp-surface px-4 py-2.5 text-start sm:px-8"
+                >
+                  <span
+                    className={`${pixelFont.className} text-(--px-orange) text-[9px] uppercase leading-none`}
+                  >
+                    {section.category}
+                  </span>
+                </th>
+              </tr>
+              {section.features.map((f) => (
+                <tr
+                  key={f.name}
+                  className="hover:bg-fp-surface/60 border-t border-fp-line transition-colors"
+                >
                   <th
-                    scope="colgroup"
-                    colSpan={3}
-                    className="bg-fp-surface px-4 py-2.5 text-left sm:px-8"
+                    scope="row"
+                    className="px-4 py-3.5 text-start font-normal text-fp-ink sm:px-8"
                   >
-                    <span
-                      className={`${pixelFont.className} text-(--px-orange) text-[9px] uppercase leading-none`}
-                    >
-                      {section.category}
-                    </span>
+                    {f.name}
                   </th>
+                  <td className="px-2 py-3.5 text-center sm:px-3">
+                    <Value value={f.openlit} us />
+                  </td>
+                  <td className="px-2 py-3.5 text-center sm:px-3">
+                    <Value value={f.competitor} />
+                  </td>
                 </tr>
-                {section.features.map((f) => (
-                  <tr
-                    key={f.name}
-                    className="hover:bg-fp-surface/60 border-t border-fp-line transition-colors"
-                  >
-                    <th
-                      scope="row"
-                      className="px-4 py-3.5 text-left font-normal text-fp-ink sm:px-8"
-                    >
-                      {f.name}
-                    </th>
-                    <td className="px-2 py-3.5 text-center sm:px-3">
-                      <Value value={f.openlit} us />
-                    </td>
-                    <td className="px-2 py-3.5 text-center sm:px-3">
-                      <Value value={f.competitor} />
-                    </td>
-                  </tr>
-                ))}
-              </Fragment>
-            ))}
-          </tbody>
-        </table>
-      </div>
+              ))}
+            </Fragment>
+          ))}
+        </tbody>
+      </Table>
       <p className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 border-t border-fp-line px-5 py-4 text-[13px] text-fp-ink3">
         <span className="inline-flex items-center gap-1.5">
           <CheckIcon aria-hidden className="text-(--px-orange) size-3.5" /> {t.legend.yes}
@@ -190,45 +192,46 @@ function Alternatives({
         title={t.altTitle(competitor.name)}
         sub={alternativesShortAnswer(competitor.name, tools, locale)}
       />
-      <div className="mt-10 overflow-x-auto border-t border-fp-line">
-        <table className="w-full min-w-[40rem] border-collapse text-[15px]">
-          <caption className="sr-only">{t.altTitle(competitor.name)}</caption>
-          <thead>
-            <tr className="border-b border-fp-line text-[14px]">
-              {cols.map((c, i) => (
-                <th
-                  key={c}
-                  scope="col"
-                  className={`py-4 text-left font-normal text-fp-ink3 ${i === 0 ? 'px-5 sm:px-8' : 'px-3'}`}
-                >
-                  {c}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {tools.map((tool) => (
-              <tr key={tool.name} className="border-t border-fp-line first:border-t-0">
-                <th scope="row" className="px-5 py-3.5 text-left font-medium text-fp-ink sm:px-8">
-                  {tool.compareSlug && tool.compareSlug !== competitor.slug ? (
-                    <Link
-                      href={localePath(locale, `/compare/${tool.compareSlug}`)}
-                      className="hover:text-(--px-orange) underline decoration-fp-line2 underline-offset-4"
-                    >
-                      {tool.name}
-                    </Link>
-                  ) : (
-                    tool.name
-                  )}
-                </th>
-                <td className="px-3 py-3.5 text-fp-ink2">{tool.license}</td>
-                <td className="px-3 py-3.5 text-fp-ink2">{tool.selfHost}</td>
-                <td className="px-3 py-3.5 text-fp-ink2">{tool.bestFor}</td>
-              </tr>
+      <Table
+        caption={t.altTitle(competitor.name)}
+        className="mt-10 border-t border-fp-line"
+        tableClassName="min-w-[40rem] border-collapse text-[15px]"
+      >
+        <thead>
+          <tr className="border-b border-fp-line text-[14px]">
+            {cols.map((c, i) => (
+              <th
+                key={c}
+                scope="col"
+                className={`py-4 text-start font-normal text-fp-ink3 ${i === 0 ? 'px-5 sm:px-8' : 'px-3'}`}
+              >
+                {c}
+              </th>
             ))}
-          </tbody>
-        </table>
-      </div>
+          </tr>
+        </thead>
+        <tbody>
+          {tools.map((tool) => (
+            <tr key={tool.name} className="border-t border-fp-line first:border-t-0">
+              <th scope="row" className="px-5 py-3.5 text-start font-medium text-fp-ink sm:px-8">
+                {tool.compareSlug && tool.compareSlug !== competitor.slug ? (
+                  <Link
+                    href={localePath(locale, `/compare/${tool.compareSlug}`)}
+                    className="hover:text-(--px-orange) underline decoration-fp-line2 underline-offset-4"
+                  >
+                    {tool.name}
+                  </Link>
+                ) : (
+                  tool.name
+                )}
+              </th>
+              <td className="px-3 py-3.5 text-fp-ink2">{tool.license}</td>
+              <td className="px-3 py-3.5 text-fp-ink2">{tool.selfHost}</td>
+              <td className="px-3 py-3.5 text-fp-ink2">{tool.bestFor}</td>
+            </tr>
+          ))}
+        </tbody>
+      </Table>
       <p className="border-t border-fp-line px-5 py-4 text-center text-[14px] text-fp-ink3">
         {roundup ? (
           <>
@@ -263,7 +266,7 @@ export default function ComparisonPage({
   competitor: Competitor
   locale?: Locale
 }) {
-  const c = locale === 'zh' ? COMPARE_ZH : COMPARE
+  const c = pageWords(locale, 'compare', { COMPARE }).COMPARE
   const t = c.page
   const others = competitorsIn(locale).filter((o) => o.slug !== competitor.slug)
   const faq = compareFaq(competitor, locale).map((f) => ({ q: f.question, a: f.answer }))
@@ -300,7 +303,7 @@ export default function ComparisonPage({
           size="lg"
           className="w-52 text-fp-ink"
         >
-          <Github className="size-4" /> {t.github}
+          <GithubIcon className="size-4" /> {t.github}
         </Button>
       </CompareHero>
 
@@ -330,7 +333,7 @@ export default function ComparisonPage({
                 className="group flex items-center justify-between gap-3 bg-fp-bg px-6 py-5 text-[15px] text-fp-ink transition-colors hover:bg-fp-surface"
               >
                 {t.vs(o.name)}
-                <ArrowRightIcon className="group-hover:text-(--px-orange) size-4 shrink-0 text-fp-ink3 transition-transform duration-200 group-hover:translate-x-1" />
+                <ArrowRightIcon className="group-hover:text-(--px-orange) size-4 shrink-0 text-fp-ink3 transition-transform duration-200 group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
               </CardLink>
             ))}
             {Array.from({ length: (4 - (others.length % 4)) % 4 }, (_, i) => (

@@ -7,7 +7,7 @@ import { GithubIcon } from '@/components/ui/brand-icons'
 import { GithubContext } from 'contexts/github'
 import siteMetadata from '@/data/siteMetadata'
 import { cn } from 'lib/utils'
-import { Menu, MenuLink, MenuSection, MenuTrigger } from './menu'
+import { Menu, MenuLink, MenuSection, MenuTrigger } from '@/components/ui/menu'
 import { Button } from '@/components/ui/button'
 import { useSidebar } from './sidebar-layout-context'
 import {

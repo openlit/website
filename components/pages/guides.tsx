@@ -11,7 +11,7 @@ import { PageHeader } from '@/components/shell/page-header'
 import { ListSearch } from '@/components/ui/list-search'
 import { bestGuidesIn, getBestGuide } from 'data/best-guides'
 import { GUIDES } from '@/data/guides'
-import { GUIDES_ZH } from '@/data/guides.zh'
+import { pageWords } from 'lib/i18n/words'
 import { createFaqPageSchema } from 'constants/home-faq'
 import { ListOrdered } from 'lucide-react'
 import type { Locale } from 'lib/i18n/config'
@@ -19,7 +19,7 @@ import { crumbs, pageUrl, schemaLang } from './shared'
 
 /* /guides and /guides/<slug>, in every language. */
 
-const copy = (locale: Locale) => (locale === 'zh' ? GUIDES_ZH : GUIDES)
+const copy = (locale: Locale) => pageWords(locale, 'guides', { GUIDES }).GUIDES
 
 export function guidesIndexMetadata(locale: Locale) {
   const { meta } = copy(locale)

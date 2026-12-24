@@ -6,18 +6,20 @@
  *
  *   node scripts/og-images.mjs
  *
- * Writes public/static/images/og/<page>.png (English) and
- * public/static/images/og/zh/<page>.png (Chinese). Every word comes from the
- * page's data file (data/<page>.ts and data/<page>.zh.ts).
+ *   node scripts/og-images.mjs ko ja     only those languages
  *
- * Fonts: Inter (Bold, Regular) for Latin and Hiragino Sans GB for Chinese,
- * from the system (macOS). The pixel line is drawn from the 5 x 7 bitmap
- * font below, so it needs no font file.
+ * Writes public/static/images/og/<page>.png (English) and og/<code>/<page>.png.
+ * Every word comes from the page's words (data/ and locales/<code>).
+ *
+ * Fonts: Inter (Bold, Regular) and, for other scripts, macOS's own. The pixel
+ * line is drawn from the 5 x 7 bitmap font below, or from small type scaled up.
  */
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import sharp from 'sharp'
+// The data files import each other without extensions.
+import '../lib/agent/test-register.mjs'
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const OUT = path.join(ROOT, 'public/static/images/og')
@@ -51,16 +53,31 @@ const FONT = {
   bold: findFont(['Inter-Bold.otf', 'Inter-Bold.ttf']),
   regular: findFont(['Inter-Regular.otf', 'Inter-Regular.ttf']),
   semibold: findFont(['Inter-SemiBold.otf', 'Inter-SemiBold.ttf', 'Inter-Bold.otf']),
-  cjk: findFont(['Hiragino Sans GB.ttc', 'STHeiti Medium.ttc']),
 }
+/** Fonts for the scripts Inter doesn't have, from macOS. The rest use Inter. */
+const SCRIPT_FONT = {
+  zh: { family: 'Hiragino Sans GB', file: 'Hiragino Sans GB.ttc' },
+  ja: { family: 'Hiragino Sans', file: 'ヒラギノ角ゴシック W6.ttc' },
+  ko: { family: 'Apple SD Gothic Neo', file: 'AppleSDGothicNeo.ttc' },
+  ar: { family: 'SF Arabic', file: 'SFArabic.ttf' },
+  ur: { family: 'SF Arabic', file: 'SFArabic.ttf' },
+}
+for (const font of Object.values(SCRIPT_FONT))
+  font.path = findFont([font.file, font.file.normalize('NFD')])
+const RTL = new Set(['ar', 'ur'])
+/** A right-to-left line may start with a Latin name: a mark says which way it reads. */
+const directed = (str, locale) => (RTL.has(locale) ? `\u200f${str}` : str)
+/** Written without spaces between words. */
+const NO_SPACES = new Set(['zh', 'ja'])
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
 /** Text as a transparent PNG, wrapped to `width`. */
-async function text(str, { size, weight = 'bold', color, width, cjk = false, spacing = 0 }) {
-  const fontfile = cjk ? FONT.cjk : FONT[weight]
-  const family = cjk ? 'Hiragino Sans GB' : 'Inter'
-  const style = cjk
+async function text(str, { size, weight = 'bold', color, width, locale = 'en', spacing = 0 }) {
+  const script = SCRIPT_FONT[locale]
+  const fontfile = script?.path ?? FONT[weight]
+  const family = script?.family ?? 'Inter'
+  const style = script
     ? weight === 'regular'
       ? ''
       : ' Bold'
@@ -71,13 +88,14 @@ async function text(str, { size, weight = 'bold', color, width, cjk = false, spa
         : ''
   const { data, info } = await sharp({
     text: {
-      text: `<span foreground="${color}">${esc(str)}</span>`,
+      text: `<span foreground="${color}">${esc(directed(str, locale))}</span>`,
       font: `${family}${style} ${size}`,
       fontfile,
       rgba: true,
       dpi: 72,
       width,
-      wrap: cjk ? 'char' : 'word',
+      wrap: NO_SPACES.has(locale) ? 'char' : 'word',
+      align: RTL.has(locale) ? 'right' : 'left',
       spacing,
     },
   })
@@ -203,12 +221,13 @@ function pixelLine(str, cell, color) {
 }
 
 /** Chinese pixel line: the text drawn small, then scaled up with hard edges. */
-async function pixelLineCjk(str, scale, color) {
+async function pixelLineScript(str, scale, color, locale) {
+  const script = SCRIPT_FONT[locale]
   const small = await sharp({
     text: {
-      text: `<span foreground="${color}">${esc(str)}</span>`,
-      font: 'Hiragino Sans GB Bold 14',
-      fontfile: FONT.cjk,
+      text: `<span foreground="${color}">${esc(directed(str, locale))}</span>`,
+      font: `${script?.family ?? 'Inter'} Bold 14`,
+      fontfile: script?.path ?? FONT.bold,
       rgba: true,
       dpi: 72,
     },
@@ -334,9 +353,11 @@ function pixelPanel(label) {
 }
 
 async function card({ out, locale, eyebrow, line, pixel, sub, url, shot, mark }) {
-  const zh = locale === 'zh'
+  const wide = NO_SPACES.has(locale) || locale === 'ko'
   const left = 64
   const colW = shot ? 548 : 600
+  /** Where a line starts: at the column's right edge for right-to-left languages. */
+  const at = (width) => (RTL.has(locale) ? left + colW - width : left)
   const layers = []
 
   const logo = await sharp(path.join(ROOT, 'public/static/images/logo.png'))
@@ -352,37 +373,42 @@ async function card({ out, locale, eyebrow, line, pixel, sub, url, shot, mark })
     size: 18,
     weight: 'semibold',
     color: C.orange,
-    cjk: zh,
+    locale,
     spacing: 0,
   })
-  layers.push({ input: eb.input, left, top: y })
+  layers.push({ input: eb.input, left: at(eb.width), top: y })
   y += eb.height + 22
 
   // The hero line, at the largest size that fits in three lines.
   let head
-  for (const size of zh ? [46, 40, 36] : [50, 44, 40]) {
-    head = await text(line, { size, color: C.ink, width: colW, cjk: zh })
-    if (head.height <= size * 1.3 * (zh ? 2 : 3)) break
+  for (const size of wide ? [46, 40, 36] : [50, 44, 40]) {
+    head = await text(line, { size, color: C.ink, width: colW, locale })
+    if (head.height <= size * 1.3 * (wide ? 2 : 3)) break
   }
-  layers.push({ input: head.input, left, top: y })
+  layers.push({ input: head.input, left: at(head.width), top: y })
   y += head.height + 22
 
   let px
-  if (zh && /[^\x00-\x7f]/.test(pixel)) px = await pixelLineCjk(pixel, 3, C.orange)
-  else {
+  // The bitmap font has English letters only; other scripts are drawn small and scaled up.
+  if (/[^\x00-\x7f]/.test(pixel)) {
+    for (const scale of [3, 2]) {
+      px = await pixelLineScript(pixel, scale, C.orange, locale)
+      if (px.width <= colW) break
+    }
+  } else {
     let cell = 7
     px = pixelLine(pixel, cell, C.orange)
     while (px.width > colW && cell > 3) px = pixelLine(pixel, --cell, C.orange)
   }
-  layers.push({ input: px.input, left, top: y })
+  layers.push({ input: px.input, left: at(px.width), top: y })
   y += px.height + 26
 
   // The page's one-line answer, if it fits above the footer.
   if (sub) {
     for (const size of [22, 20, 18]) {
-      const s = await text(sub, { size, weight: 'regular', color: C.ink2, width: colW, cjk: zh })
+      const s = await text(sub, { size, weight: 'regular', color: C.ink2, width: colW, locale })
       if (y + s.height <= H - 92) {
-        layers.push({ input: s.input, left, top: y })
+        layers.push({ input: s.input, left: at(s.width), top: y })
         break
       }
     }
@@ -403,30 +429,52 @@ async function card({ out, locale, eyebrow, line, pixel, sub, url, shot, mark })
 
 /* -------------------------------------------------------------------- pages */
 
-const { FEATURES } = await import(path.join(ROOT, 'data/features.ts'))
-const { FEATURES_ZH } = await import(path.join(ROOT, 'data/features.zh.ts'))
-const { PRICING } = await import(path.join(ROOT, 'data/pricing.ts'))
-const { PRICING_ZH } = await import(path.join(ROOT, 'data/pricing.zh.ts'))
-const { ABOUT } = await import(path.join(ROOT, 'data/about.ts'))
-const { ABOUT_ZH } = await import(path.join(ROOT, 'data/about.zh.ts'))
-const { HOME_HERO, HOME_DEFINITION } = await import(path.join(ROOT, 'data/home.ts'))
-const { HOME_HERO_ZH, HOME_DEFINITION_ZH } = await import(path.join(ROOT, 'data/home.zh.ts'))
+const load = (file) => import(path.join(ROOT, file))
+const { FEATURES } = await load('data/features.ts')
+const { PRICING } = await load('data/pricing.ts')
+const { ABOUT } = await load('data/about.ts')
+const { HOME_HERO, HOME_DEFINITION } = await load('data/home.ts')
 
-const OG_EYEBROW = {
-  en: { features: 'Features', pricing: 'Pricing', about: 'About', home: 'AI cost and ROI' },
-  zh: { features: '功能', pricing: '价格', about: '关于', home: 'AI 成本与 ROI' },
+/** A language's words for the cards. */
+async function wordsIn(locale) {
+  if (locale === 'en') {
+    const shell = (await load('locales/en/ui/shell.ts')).default
+    return {
+      shell,
+      features: {},
+      PRICING,
+      ABOUT,
+      HOME_HERO,
+      HOME_DEFINITION,
+      home: 'AI cost and ROI',
+    }
+  }
+  const page = (name) => load(`locales/${locale}/pages/${name}.ts`)
+  const home = await page('home')
+  return {
+    shell: (await load(`locales/${locale}/ui/shell.ts`)).default,
+    features: (await page('features')).FEATURE_WORDS,
+    PRICING: (await page('pricing')).PRICING,
+    ABOUT: (await page('about')).ABOUT,
+    HOME_HERO: home.HOME_HERO,
+    HOME_DEFINITION: home.HOME_DEFINITION,
+    home: home.HOME_KEYWORDS[0].replace(/^./, (c) => c.toUpperCase()),
+  }
 }
 
 const screen = (slug) =>
   path.join(ROOT, `public/static/images/features/screens/${slug}-dark-1600.webp`)
-const file = (locale, name) => path.join(OUT, locale === 'zh' ? 'zh' : '', `${name}.png`)
-const host = (locale, p) =>
-  `openlit.io${locale === 'zh' ? (p === '/' ? '/zh' : `/zh${p}`) : p === '/' ? '' : p}`
+const file = (locale, name) => path.join(OUT, locale === 'en' ? '' : locale, `${name}.png`)
+const host = (locale, p) => `openlit.io${locale === 'en' ? '' : `/${locale}`}${p === '/' ? '' : p}`
 
-for (const locale of ['en', 'zh']) {
-  const e = OG_EYEBROW[locale]
+// Every language, or those named: node scripts/og-images.mjs ko ja
+const ALL = ['en', 'zh', 'vi', 'ko', 'ja', 'es', 'ar', 'ur']
+const only = process.argv.slice(2).filter((a) => ALL.includes(a))
+for (const locale of only.length ? only : ALL) {
+  const t = await wordsIn(locale)
+  const e = t.shell.dests
   for (const base of FEATURES) {
-    const f = locale === 'zh' ? { ...base, ...FEATURES_ZH[base.slug] } : base
+    const f = { ...base, ...t.features[base.slug] }
     await card({
       out: file(locale, `features-${f.slug}`),
       locale,
@@ -438,36 +486,33 @@ for (const locale of ['en', 'zh']) {
       shot: screen(f.slug),
     })
   }
-  const home = locale === 'zh' ? HOME_HERO_ZH : HOME_HERO
   await card({
     out: file(locale, 'home'),
     locale,
-    eyebrow: e.home,
-    line: home.line,
-    pixel: home.pixel,
-    sub: locale === 'zh' ? HOME_DEFINITION_ZH : HOME_DEFINITION,
+    eyebrow: t.home,
+    line: t.HOME_HERO.line,
+    pixel: t.HOME_HERO.pixel,
+    sub: t.HOME_DEFINITION,
     url: host(locale, '/'),
     shot: screen('roi'),
   })
-  const pricing = locale === 'zh' ? PRICING_ZH : PRICING
   await card({
     out: file(locale, 'pricing'),
     locale,
     eyebrow: e.pricing,
-    line: pricing.hero.line,
-    pixel: pricing.hero.pixel,
-    sub: pricing.hero.sub,
+    line: t.PRICING.hero.line,
+    pixel: t.PRICING.hero.pixel,
+    sub: t.PRICING.hero.sub,
     url: host(locale, '/pricing'),
     mark: '$0',
   })
-  const about = locale === 'zh' ? ABOUT_ZH : ABOUT
   await card({
     out: file(locale, 'about-us'),
     locale,
     eyebrow: e.about,
-    line: about.hero.line,
-    pixel: about.hero.pixel,
-    sub: about.hero.sub,
+    line: t.ABOUT.hero.line,
+    pixel: t.ABOUT.hero.pixel,
+    sub: t.ABOUT.hero.sub,
     url: host(locale, '/about-us'),
     mark: 'ROI',
   })

@@ -2,53 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { SpriteG } from '@/components/home/pixel-critters'
-import { messages } from 'lib/i18n/config'
+import { words } from 'lib/i18n/words'
+import en from '@/locales/en/ui/alerts'
 import { numbers, type Numbers } from 'lib/i18n/numbers'
 import { Bubble, Btn, GROUND, Panel, Stage, T, rand, textWidth, useStage, useTick } from './kit'
 import type { SceneProps } from '.'
 
-const COPY = messages({
-  en: {
-    raise: 'Raise line',
-    lower: 'Lower line',
-    spike: 'Cause a spike',
-    spikeSoon: 'A spend spike is on its way.',
-    lineAt: (v: string) => `Alert line moved to ${v} an hour.`,
-    fired: (x: string) => `Alert sent to #ai-cost: checkout spend ${x}x normal.`,
-    card: (x: string) => `checkout spend ${x}x normal`,
-    grouped: (v: string) => `${v} checks over the line, 1 message`,
-    resolved: 'Resolved: spend is back under the line.',
-    firing: 'FIRING',
-    ok: 'RESOLVED',
-    now: 'now',
-    app: 'APP',
-    spend: 'SPEND',
-    line: 'LINE',
-    alertAt: (v: string) => `ALERT ${v}`,
-    otterFire: 'Spend jumped. One message sent.',
-    otterCalm: 'Back under the line.',
-  },
-  zh: {
-    raise: '抬高警戒线',
-    lower: '降低警戒线',
-    spike: '制造一次飙升',
-    spikeSoon: '花费马上要飙升。',
-    lineAt: (v: string) => `警戒线调到每小时 ${v}。`,
-    fired: (x: string) => `已发到 #ai-cost：结账花费是平时的 ${x} 倍。`,
-    card: (x: string) => `结账花费是平时的 ${x} 倍`,
-    grouped: (v: string) => `超线 ${v} 次，只发 1 条`,
-    resolved: '已恢复：花费回到线下。',
-    firing: '告警中',
-    ok: '已恢复',
-    now: '刚刚',
-    app: '应用',
-    spend: '花费',
-    line: '警戒线',
-    alertAt: (v: string) => `告警 ${v}`,
-    otterFire: '花费飙升，已发 1 条消息。',
-    otterCalm: '回到线下了。',
-  },
-})
+const COPY = words('alerts', en)
 type Copy = (typeof COPY)['en']
 
 /*

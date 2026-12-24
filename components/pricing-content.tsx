@@ -9,7 +9,7 @@ import {
   type Plan,
   type PlanLink,
 } from '@/data/pricing'
-import { PRICING_COMPARE_ZH, PRICING_FAQ_ZH, PRICING_ZH } from '@/data/pricing.zh'
+import { pageWords } from 'lib/i18n/words'
 import siteMetadata from '@/data/siteMetadata'
 import { WaitlistButton } from '@/components/shell/waitlist'
 import { Block, Frame, SectionHead } from '@/components/ui/section'
@@ -25,7 +25,7 @@ import { pixelFont } from '@/components/home/pixel-font'
 import CfCta from '@/components/home/cf-cta'
 import PlanSwitch from '@/components/pricing/plan-switch'
 import { Emblem } from '@/components/pricing/emblem'
-import { localePath, type Locale } from 'lib/i18n/config'
+import { hasPixelFont, localePath, type Locale } from 'lib/i18n/config'
 import { numbers } from 'lib/i18n/numbers'
 import { ui } from 'lib/i18n/ui'
 import { cn } from 'lib/utils'
@@ -35,14 +35,14 @@ import { cn } from 'lib/utils'
  * (the plans as a staircase), then one framed column of blocks: the big
  * Cloud | Self-hosted switch with each side's plans, the comparison table,
  * questions, and the closing call. Every word comes from data/pricing.ts
- * (or its Chinese twin).
+ * (or its translation).
  */
 
 const LevelsScene = dynamic(() => import('@/components/pricing/levels-scene'))
 
-const DATA = {
-  en: { t: PRICING, compare: PRICING_COMPARE, faq: PRICING_FAQ },
-  zh: { t: PRICING_ZH, compare: PRICING_COMPARE_ZH, faq: PRICING_FAQ_ZH },
+function data(locale: Locale) {
+  const w = pageWords(locale, 'pricing', { PRICING, PRICING_COMPARE, PRICING_FAQ })
+  return { t: w.PRICING, compare: w.PRICING_COMPARE, faq: w.PRICING_FAQ }
 }
 
 const GAP = 'pt-[clamp(3.5rem,7cqi,6.5rem)]'
@@ -107,9 +107,9 @@ function PlanCard({
   i: number
   wide?: boolean
 }) {
-  const { t } = DATA[locale]
+  const { t } = data(locale)
   const n = numbers(locale)
-  const latin = locale === 'en'
+  const latin = hasPixelFont(locale)
   const price = typeof p.price === 'number' ? n.usd(p.price) : p.price
   const tone = TONE[p.id]
   const buttons = (
@@ -274,13 +274,13 @@ function CellMark({ v, yes, no, pro }: { v: Cell; yes: string; no: string; pro?:
 
 /** The table for one side of the switch, with only that side's columns. */
 function CompareTable({ locale, side }: { locale: Locale; side: 'cloud' | 'self' }) {
-  const { t, compare } = DATA[locale]
+  const { t, compare } = data(locale)
   const cols = PLAN_COLUMNS.flatMap((col, i) =>
     (side === 'self') === (col === 'self') || col === 'enterprise' ? [{ col, i }] : []
   )
   const c = t.compare
-  const latin = locale === 'en'
-  const sticky = 'sticky left-0 z-10 bg-fp-bg'
+  const latin = hasPixelFont(locale)
+  const sticky = 'sticky start-0 z-10 bg-fp-bg'
   return (
     <div data-compare={side}>
       <p className="px-5 pt-8 text-center text-[13px] text-fp-ink3 sm:hidden" aria-hidden="true">
@@ -342,7 +342,7 @@ function CompareTable({ locale, side }: { locale: Locale; side: 'cloud' | 'self'
               >
                 <span
                   className={cn(
-                    'text-(--px-orange) sticky left-5 sm:left-8',
+                    'text-(--px-orange) sticky start-5 sm:start-8',
                     latin
                       ? `${pixelFont.className} text-[10px] uppercase leading-none`
                       : 'text-[14px] font-bold'
@@ -393,8 +393,8 @@ function CompareTable({ locale, side }: { locale: Locale; side: 'cloud' | 'self'
 }
 
 export default function PricingContent({ locale = 'en' }: { locale?: Locale }) {
-  const { t, faq } = DATA[locale]
-  const latin = locale === 'en'
+  const { t, faq } = data(locale)
+  const latin = hasPixelFont(locale)
   return (
     <div className="cv bg-fp-bg text-fp-ink">
       {/* Hero: the words and the way in, then the plans' staircase to play with. */}

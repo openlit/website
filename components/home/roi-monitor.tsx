@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { ButtonBase } from 'components/ui/button'
 import { SpriteG } from './pixel-critters'
-import { messages, type Locale } from 'lib/i18n/config'
+import { hasPixelFont, type Locale } from 'lib/i18n/config'
+import { words } from 'lib/i18n/words'
+import en from '@/locales/en/ui/roi-monitor'
 import { numbers } from 'lib/i18n/numbers'
 import { pixelFont } from './pixel-font'
 
@@ -16,94 +18,18 @@ import { pixelFont } from './pixel-font'
  */
 
 const CHANNELS = ['Trace', 'Spend', 'ROI'] as const
-type Channel = (typeof CHANNELS)[number]
+export type Channel = (typeof CHANNELS)[number]
 const AUTO_MS = 9000
 
-const EN = numbers('en')
-const ZH = numbers('zh')
-
 /** The monitor's words. Model, store, tool and agent names stay as they are. */
-const COPY = messages({
-  en: {
-    channels: { Trace: 'Trace', Spend: 'Spend', ROI: 'ROI' } as Record<Channel, string>,
-    ch: 'CH',
-    channelList: 'Monitor channel',
-    readsFrom: 'Reads from',
-    request: 'request',
-    ask: '“where’s my refund?”',
-    kinds: ['model', 'store', 'tool', 'agent'],
-    metas: [
-      '',
-      `812 tok · ${EN.usd(0.0031, 4)}`,
-      `6 docs · ${EN.ms(42)}`,
-      EN.ms(120),
-      EN.usd(0.0002, 4),
-      `${EN.compact(1100)} tok · ${EN.usd(0.004, 4)}`,
-    ],
-    byProvider: 'SPEND BY PROVIDER · THIS MONTH',
-    whereToSave: 'WHERE TO SAVE',
-    perMonth: '/MO',
-    fixes: [
-      ['gpt-4o → gpt-4o-mini on yes/no checks', EN.per(EN.usdSigned(-2140), 'mo')],
-      ['cache kb.refunds lookups', EN.per(EN.usdSigned(-1320), 'mo')],
-      [`trim ${EN.compact(8000)}-token system prompt`, EN.per(EN.usdSigned(-850), 'mo')],
-    ],
-    stats: [
-      { label: 'COST BEFORE AI', note: 'per month, by hand' },
-      { label: 'COST WITH AI', note: `${EN.usd(12_840)} AI + review` },
-      { label: 'ROI', note: 'saved ÷ AI spend' },
-    ],
-    weeks: 'BEFORE AI VS WITH AI · 12 WK',
-    before: 'BEFORE',
-    withAi: 'WITH AI',
-    byAgent: 'ROI BY AGENT',
-    saved: 'SAVED THIS MONTH:',
-    agents: '3 agents',
-  },
-  zh: {
-    channels: { Trace: '链路', Spend: '花费', ROI: 'ROI' },
-    ch: '频道',
-    channelList: '监视器频道',
-    readsFrom: '数据来源',
-    request: '请求',
-    ask: '“我的退款到哪了？”',
-    kinds: ['模型', '存储', '工具', '智能体'],
-    metas: [
-      '',
-      `812 token · ${ZH.usd(0.0031, 4)}`,
-      `6 篇文档 · ${ZH.ms(42)}`,
-      ZH.ms(120),
-      ZH.usd(0.0002, 4),
-      `${ZH.compact(1100)} token · ${ZH.usd(0.004, 4)}`,
-    ],
-    byProvider: '各供应商花费 · 本月',
-    whereToSave: '可以省在哪',
-    perMonth: '/月',
-    fixes: [
-      ['是/否判断从 gpt-4o 换成 gpt-4o-mini', ZH.per(ZH.usdSigned(-2140), 'mo')],
-      ['缓存 kb.refunds 查询', ZH.per(ZH.usdSigned(-1320), 'mo')],
-      [`精简 ${ZH.compact(8000)} token 的系统提示词`, ZH.per(ZH.usdSigned(-850), 'mo')],
-    ],
-    stats: [
-      { label: '用 AI 之前的成本', note: '每月，全靠人工' },
-      { label: '用 AI 之后的成本', note: `${ZH.usd(12_840)} AI + 人工复核` },
-      { label: 'ROI', note: '节省 ÷ AI 花费' },
-    ],
-    weeks: '用 AI 前后对比 · 12 周',
-    before: '之前',
-    withAi: '用 AI',
-    byAgent: '各智能体 ROI',
-    saved: '本月节省：',
-    agents: '3 个智能体',
-  },
-})
+const COPY = words('roi-monitor', en)
 type Copy = (typeof COPY)['en']
 
 /** Small screen labels: the pixel font, or a bold one (a touch bigger) for scripts it lacks. */
 const tiny = (locale: Locale) =>
-  locale === 'zh'
-    ? 'font-bold text-[clamp(7px,1.15cqi,10px)]'
-    : `${pixelFont.className} text-[clamp(5px,0.9cqi,7px)]`
+  hasPixelFont(locale)
+    ? `${pixelFont.className} text-[clamp(5px,0.9cqi,7px)]`
+    : 'font-bold text-[clamp(7px,1.15cqi,10px)]'
 
 /** keep: show the logo in its own colours (its file has a filled backdrop). */
 type Src = { name: string; logo?: string; keep?: boolean }
@@ -150,7 +76,7 @@ function Logo({ s }: { s: Src }) {
 
 export default function RoiMonitor({ locale = 'en' }: { locale?: Locale }) {
   const t = COPY[locale]
-  const px = locale === 'zh' ? 'font-bold' : pixelFont.className
+  const px = hasPixelFont(locale) ? pixelFont.className : 'font-bold'
   const [ch, setCh] = useState<Channel>('Trace')
   const [held, setHeld] = useState(false)
   const box = useRef<HTMLDivElement>(null)
@@ -373,13 +299,14 @@ function TraceScreen({ t }: { t: Copy }) {
         ))}
         {HOPS.map((h, i) => ({ ...h, meta: t.metas[i] }))
           .filter((h) => h.node !== null)
-          .map((h, i) => (
+          .map((h, i, metas) => (
             <text
               key={i}
               x={NX + 190}
               y={NODES[h.node as number].y + 13}
               textAnchor="end"
-              className="ar-meta"
+              // A call to the same node comes later: with motion off, only the last one shows.
+              className={`ar-meta ${metas.slice(i + 1).some((m) => m.node === h.node) ? 'motion-reduce:hidden' : ''}`}
               style={{ fill: KIND[h.kind], animationDelay: `${h.at + 0.7}s` }}
             >
               {h.meta}

@@ -2,47 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { SpriteG, type SpriteName } from '@/components/home/pixel-critters'
-import { messages } from 'lib/i18n/config'
+import { words } from 'lib/i18n/words'
+import en from '@/locales/en/ui/toolkit'
 import { Bubble, Btn, GROUND, Mover, Panel, Stage, T, useStage, useTick } from './kit'
 import type { SceneProps } from '.'
 
-const COPY = messages({
-  en: {
-    give: ['Hand out skill', 'Hand out prompt', 'Hand out rules', 'Hand out MCP server'],
-    names: ['SKILL', 'PROMPT', 'RULES', 'MCP'],
-    spoken: ['The skill', 'The prompt', 'The rules', 'The MCP server list'],
-    same: [
-      'Same skill, every agent.',
-      'Same prompt, every agent.',
-      'Same rules, every agent.',
-      'Same MCP servers, every agent.',
-    ],
-    publish: (v: number) => `Publish v${v}`,
-    board: (v: number) => `TOOLKIT v${v} · PRODUCTION`,
-    served: 'SERVED OVER MCP',
-    handed: (what: string, v: number) => `${what}, v${v}, served over MCP to all three agents.`,
-    published: (v: number) => `v${v} is production. All agents updated.`,
-    publishedStatus: (v: number) =>
-      `Published v${v} with the production label. All three agents now use v${v}.`,
-  },
-  zh: {
-    give: ['分发技能', '分发提示词', '分发规则', '分发 MCP 服务器'],
-    names: ['技能', '提示词', '规则', 'MCP'],
-    spoken: ['技能', '提示词', '规则', 'MCP 服务器列表'],
-    same: [
-      '同一个技能，每个智能体都有。',
-      '同一个提示词，人人一致。',
-      '同一套规则，人人遵守。',
-      '同一组 MCP 服务器，人人可用。',
-    ],
-    publish: (v: number) => `发布 v${v}`,
-    board: (v: number) => `工具箱 v${v} · PRODUCTION`,
-    served: '经 MCP 提供',
-    handed: (what: string, v: number) => `${what} v${v} 已经 MCP 发给全部三个智能体。`,
-    published: (v: number) => `v${v} 已上线，所有智能体同步。`,
-    publishedStatus: (v: number) => `已发布 v${v} 并标为 production，三个智能体都已用上 v${v}。`,
-  },
-})
+const COPY = words('toolkit', en)
 
 /*
  * Toolkit: a workbench. The pegboard holds the project's skills, prompts,

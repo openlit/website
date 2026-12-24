@@ -5,11 +5,13 @@
  * plugin's nav section, so the website's sidebar groups them as the app does.
  *
  * Every word on a feature page comes from here (English) and from
- * data/features.zh.ts (Chinese, same shape, keyed by slug). Titles stay
+ * locales/<code>/pages/features.ts (same shape, keyed by slug). Titles stay
  * short; there are no eyebrows; copy reads like a person wrote it.
  */
 
 import type { StatItem } from '@/components/ui/stat'
+import type { Locale } from '../lib/i18n/config'
+import { pageWords } from '../lib/i18n/words'
 
 export type FeatureSection = 'main' | 'monitor' | 'evaluate' | 'develop'
 type Tone = 'lime' | 'jade' | 'lapis' | 'amethyst' | 'sand' | 'ember'
@@ -1580,6 +1582,12 @@ export const FEATURE_SECTIONS: { key: Exclude<FeatureSection, 'main'>; label: st
   { key: 'evaluate', label: 'Evaluate' },
   { key: 'develop', label: 'Develop' },
 ]
+
+/** The features' words in a language, by slug (locales/<code>/pages/features.ts); none for English. */
+export function featureWords(locale: Locale) {
+  return pageWords(locale, 'features', { FEATURE_WORDS: {} as Record<string, FeatureCopy> })
+    .FEATURE_WORDS
+}
 
 export function getFeature(slug: string) {
   return FEATURES.find((f) => f.slug === slug)

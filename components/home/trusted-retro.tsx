@@ -1,4 +1,6 @@
-import { messages, type Locale } from 'lib/i18n/config'
+import { hasPixelFont, type Locale } from 'lib/i18n/config'
+import { words } from 'lib/i18n/words'
+import en from '@/locales/en/ui/trusted-retro'
 import { pixelFont } from './pixel-font'
 
 /**
@@ -73,10 +75,7 @@ function Row({ logos, reverse, seconds }: { logos: Logo[]; reverse?: boolean; se
   )
 }
 
-const COPY = messages({
-  en: { title: 'Trusted by teams at' },
-  zh: { title: '这些团队都在用' },
-})
+const COPY = words('trusted-retro', en)
 
 export default function TrustedRetro({ locale = 'en' }: { locale?: Locale }) {
   const half = Math.ceil(LOGOS.length / 2)
@@ -88,7 +87,7 @@ export default function TrustedRetro({ locale = 'en' }: { locale?: Locale }) {
       <div className="mx-auto max-w-[1400px]">
         <h2
           id="trusted-title"
-          className={`${locale === 'zh' ? 'font-bold' : pixelFont.className} pixel-shadow text-center text-[clamp(0.875rem,1.6cqi,1.25rem)] uppercase leading-none tracking-normal text-fp-ink`}
+          className={`${hasPixelFont(locale) ? pixelFont.className : 'font-bold'} pixel-shadow text-center text-[clamp(0.875rem,1.6cqi,1.25rem)] uppercase leading-none tracking-normal text-fp-ink`}
         >
           {COPY[locale].title}
         </h2>

@@ -4,10 +4,10 @@ import { useContext } from 'react'
 import { GithubContext } from 'contexts/github'
 import siteMetadata from '@/data/siteMetadata'
 import { ABOUT } from '@/data/about'
-import { ABOUT_ZH } from '@/data/about.zh'
+import { pageWords } from 'lib/i18n/words'
 import { StatBand } from '@/components/ui/stat'
 import { pixelFont } from '@/components/home/pixel-font'
-import type { Locale } from 'lib/i18n/config'
+import { hasPixelFont, type Locale } from 'lib/i18n/config'
 import { numbers } from 'lib/i18n/numbers'
 
 /*
@@ -16,7 +16,7 @@ import { numbers } from 'lib/i18n/numbers'
  * tiny and scaled up with hard edges).
  */
 
-const copy = (locale: Locale) => (locale === 'zh' ? ABOUT_ZH : ABOUT)
+const copy = (locale: Locale) => pageWords(locale, 'about', { ABOUT }).ABOUT
 
 export function AboutNumbers({ locale }: { locale: Locale }) {
   const t = copy(locale).numbers
@@ -102,7 +102,9 @@ export function Contributors({ locale }: { locale: Locale }) {
                 <span
                   aria-hidden="true"
                   className={
-                    locale === 'en' ? `${pixelFont.className} text-[10px]` : 'text-[13px] font-bold'
+                    hasPixelFont(locale)
+                      ? `${pixelFont.className} text-[10px]`
+                      : 'text-[13px] font-bold'
                   }
                 >
                   {t.you}

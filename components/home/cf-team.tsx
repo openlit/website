@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react'
 import { reveal } from '@/components/ui/reveal'
 import { Cube, D1, D2, D3, DitherIcon as Icon, flow, INK } from '@/components/ui/dither'
-import { messages, type Locale } from 'lib/i18n/config'
+import { type Locale } from 'lib/i18n/config'
+import { words } from 'lib/i18n/words'
+import en from '@/locales/en/ui/cf-team'
 
 /*
  * "Tailored to your team": one big dithered scene (spend goes in, an ROI
@@ -201,80 +203,7 @@ const ICONS: ReactNode[] = [
 
 /* ─── The words ─────────────────────────────────────────────────────────── */
 
-const COPY = messages({
-  en: {
-    cells: [
-      {
-        title: 'Cost per run',
-        body: 'Every call priced to the cent, by model, agent, team and customer.',
-      },
-      {
-        title: 'Value per outcome',
-        body: 'Tie each run to what it did: a ticket closed, an hour saved, a deal moved.',
-      },
-      {
-        title: 'ROI per agent',
-        body: 'Spend against value for every agent, so you know which ones pay off.',
-      },
-      {
-        title: 'Before AI, and with it',
-        body: 'Set what a task cost done by people against the same task done by AI.',
-      },
-      {
-        title: 'Where to save',
-        body: 'Cheaper models with the same answers, caching, runaway loops: found and priced.',
-      },
-      {
-        title: 'Budgets and alerts',
-        body: 'A budget for each agent or team, and a heads-up before it runs over.',
-      },
-      {
-        title: 'Reports finance trusts',
-        body: 'Monthly ROI by team and agent, ready for the budget review.',
-      },
-      {
-        title: 'Your data stays yours',
-        body: 'Self-host it, or read where your data already lives. Nothing leaves your infra.',
-      },
-    ],
-    steps: [
-      '1. an agent runs',
-      '2. we price the call',
-      '3. tie it to an outcome',
-      '4. ROI per agent',
-    ],
-    bring: 'You bring',
-    data: 'Your data.',
-    dataBody: 'Wherever your AI calls already land. Nothing to move, nothing to rewrite:',
-    sdk: 'Or one line of the OpenLIT SDK',
-  },
-  zh: {
-    cells: [
-      { title: '每次运行的成本', body: '每次调用精确到分，可按模型、智能体、团队和客户拆分。' },
-      {
-        title: '每个结果的价值',
-        body: '把每次运行和它的成果挂钩：关掉一张工单、省下一小时、推进一笔交易。',
-      },
-      { title: '每个智能体的 ROI', body: '每个智能体的花费对照价值，哪些值回票价，一目了然。' },
-      { title: '用 AI 之前与之后', body: '同一项任务，人工做花多少，AI 做花多少，放在一起比。' },
-      {
-        title: '哪里能省',
-        body: '答案相同的更便宜模型、缓存、失控的循环：一一找出，算好价格。',
-      },
-      { title: '预算与告警', body: '为每个智能体或团队设定预算，超支之前就提醒你。' },
-      { title: '财务信得过的报告', body: '按团队和智能体出月度 ROI，直接用于预算评审。' },
-      {
-        title: '数据始终归你',
-        body: '自行部署，或在数据现有的位置直接读取。数据不会离开你的基础设施。',
-      },
-    ],
-    steps: ['1. 智能体运行', '2. 我们为调用定价', '3. 关联到成果', '4. 每个智能体的 ROI'],
-    bring: '你只需提供',
-    data: '你的数据。',
-    dataBody: 'AI 调用记录在哪里，就从哪里读。不用迁移，不用改代码：',
-    sdk: '或者接入一行 OpenLIT SDK',
-  },
-})
+const COPY = words('cf-team', en)
 
 /* ─── What you bring ────────────────────────────────────────────────────── */
 
@@ -326,7 +255,7 @@ export default function CfTeam({ locale = 'en' }: { locale?: Locale }) {
           </div>
         </div>
       </div>
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-px bg-fp-line md:grid-cols-[1.5fr_1fr]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-px bg-fp-line lg:grid-cols-[1.5fr_1fr]">
         {/* The scene. */}
         <div className="flex flex-col bg-fp-bg">
           <div className="flex flex-1 items-center px-6 py-10 sm:px-12" {...reveal(0)}>

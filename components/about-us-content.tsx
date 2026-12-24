@@ -2,7 +2,7 @@ import dynamic from 'next/dynamic'
 import type { ReactNode } from 'react'
 import { BookOpenIcon, StarIcon } from 'lucide-react'
 import { ABOUT } from '@/data/about'
-import { ABOUT_ZH } from '@/data/about.zh'
+import { pageWords } from 'lib/i18n/words'
 import siteMetadata from '@/data/siteMetadata'
 import { DOCS_URL } from '@/components/shell/links'
 import { Block, Frame, SectionHead } from '@/components/ui/section'
@@ -17,7 +17,7 @@ import { pixelFont } from '@/components/home/pixel-font'
 import CfCta from '@/components/home/cf-cta'
 import { AboutNumbers, Contributors } from '@/components/about/live'
 import { PixelArt } from '@/components/pricing/emblem'
-import type { Locale } from 'lib/i18n/config'
+import { hasPixelFont, type Locale } from 'lib/i18n/config'
 import { ui } from 'lib/i18n/ui'
 
 /*
@@ -127,8 +127,8 @@ const VALUE_ART = [
 ]
 
 export default function AboutUsContent({ locale = 'en' }: { locale?: Locale }) {
-  const t = locale === 'zh' ? ABOUT_ZH : ABOUT
-  const latin = locale === 'en'
+  const t = pageWords(locale, 'about', { ABOUT }).ABOUT
+  const latin = hasPixelFont(locale)
   return (
     <div className="cv bg-fp-bg text-fp-ink">
       {/* Hero: the words and the way in, then the town to play with. */}

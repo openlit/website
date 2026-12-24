@@ -8,8 +8,10 @@ import { GET_STARTED_URL } from '@/components/shell/links'
 import { WaitlistButton } from '@/components/shell/waitlist'
 import { Button } from '@/components/ui/button'
 import { HOME_CTA } from '@/data/home'
-import { HOME_CTA_ZH } from '@/data/home.zh'
-import { messages, type Locale } from 'lib/i18n/config'
+import { pageWords } from 'lib/i18n/words'
+import { type Locale } from 'lib/i18n/config'
+import { words } from 'lib/i18n/words'
+import en from '@/locales/en/ui/cv-hero-bits'
 import { numbers } from 'lib/i18n/numbers'
 import { AGENTS, AgentLogo } from './agent-logos'
 
@@ -33,24 +35,7 @@ const ONBOARD_PROMPT = `Connect this app's AI calls to OpenLIT, so OpenLIT can m
 
 Docs: ${GET_STARTED_URL}`
 
-const COPY = messages({
-  en: {
-    onboard: 'Onboard your agent to OpenLIT',
-    onboardTitle:
-      'Copies a prompt for Claude Code, Codex or another coding agent that connects your app to OpenLIT',
-    copied: 'Prompt copied. Paste it into your coding agent.',
-    stars: 'GitHub stars',
-    noCount: '—',
-  },
-  zh: {
-    onboard: '让你的编程智能体接入 OpenLIT',
-    onboardTitle:
-      '复制一段提示词，交给 Claude Code、Codex 等编程智能体，即可把你的应用接入 OpenLIT',
-    copied: '提示词已复制，粘贴给你的编程智能体即可。',
-    stars: 'GitHub 星标',
-    noCount: '…',
-  },
-})
+const COPY = words('cv-hero-bits', en)
 
 /**
  * "Onboard your agent to OpenLIT" with the agents' logos, as on the platform's home.
@@ -124,9 +109,9 @@ export function HeroStars({ locale = 'en' }: { locale?: Locale }) {
 
 /** The hero's two ways in: run it yourself, or let us run it. */
 export function HeroCtas({ locale = 'en' }: { locale?: Locale }) {
-  const C = locale === 'zh' ? HOME_CTA_ZH : HOME_CTA
+  const C = pageWords(locale, 'home', { HOME_CTA }).HOME_CTA
   return (
-    <WaitlistButton variant="outline" size="lg" className="cta-line w-44 text-fp-ink">
+    <WaitlistButton variant="outline" size="lg" className="cta-line min-w-44 text-fp-ink">
       {C.waitlist}
     </WaitlistButton>
   )

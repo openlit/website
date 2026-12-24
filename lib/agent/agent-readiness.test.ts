@@ -70,7 +70,7 @@ test('homepage markdown negotiation leaves HTML and machine routes alone', () =>
   assert.equal(isHtmlOnlyPath('/terms'), true)
   // Chinese pages exist as HTML only: an agent gets the page, not a 404.
   assert.equal(
-    decideNegotiation({ pathname: '/zh/pricing', wantsMarkdown: true, hasMarkdown: false }),
+    decideNegotiation({ pathname: '/ko/pricing', wantsMarkdown: true, hasMarkdown: false }),
     'next'
   )
   assert.equal(isMachinePath('/api/v1/pricing'), true)

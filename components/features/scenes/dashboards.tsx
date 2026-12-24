@@ -2,53 +2,13 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { SpriteG } from '@/components/home/pixel-critters'
-import { messages } from 'lib/i18n/config'
+import { words } from 'lib/i18n/words'
+import en from '@/locales/en/ui/dashboards'
 import { numbers, type Numbers } from 'lib/i18n/numbers'
 import { Bubble, Btn, Coin, GROUND, Panel, Stage, T, useStage, sceneActive } from './kit'
 import type { SceneProps } from '.'
 
-const COPY = messages({
-  en: {
-    filters: ['All agents', 'support-agent', 'checkout'],
-    change: 'Change chart',
-    spend: (days: string) => `AI SPEND · ${days.toUpperCase()}`,
-    byAgent: 'SPEND BY AGENT',
-    tokens: (days: string) => `TOKENS · ${days.toUpperCase()}`,
-    byModel: 'SPEND BY MODEL',
-    peak: (v: string) => `PEAK ${v}`,
-    delta: (v: string) => `${v} VS LAST WEEK`,
-    says: [
-      (p: string) => `Spend is down ${p} this week.`,
-      (p: string) => `Support spend is down ${p}.`,
-      (p: string) => `Checkout is up ${p}. Hmm.`,
-    ],
-    showing: (f: string, spend: string, up: boolean, p: string) =>
-      `Every screen now shows ${f}: ${spend} this week, ${up ? 'up' : 'down'} ${p}.`,
-    modes: ['bars', 'rows', 'a table'],
-    newChart: 'Same numbers, new chart.',
-    changed: (mode: string) => `Spend by agent is now drawn as ${mode}.`,
-  },
-  zh: {
-    filters: ['全部智能体', 'support-agent', 'checkout'],
-    change: '换个图表',
-    spend: (days: string) => `AI 花费 · ${days}`,
-    byAgent: '按智能体看花费',
-    tokens: (days: string) => `TOKEN · ${days}`,
-    byModel: '按模型看花费',
-    peak: (v: string) => `峰值 ${v}`,
-    delta: (v: string) => `比上周 ${v}`,
-    says: [
-      (p: string) => `本周花费降了 ${p}。`,
-      (p: string) => `客服花费降了 ${p}。`,
-      (p: string) => `checkout 涨了 ${p}，留意。`,
-    ],
-    showing: (f: string, spend: string, up: boolean, p: string) =>
-      `所有屏幕已切到 ${f}：本周 ${spend}，${up ? '涨了' : '降了'} ${p}。`,
-    modes: ['柱状图', '条形图', '表格'],
-    newChart: '数据没变，换了个图。',
-    changed: (mode: string) => `按智能体看花费，现在是${mode}。`,
-  },
-})
+const COPY = words('dashboards', en)
 
 type Copy = (typeof COPY)['en']
 
