@@ -50,7 +50,7 @@ The videos pages are built from the YouTube channel on each deploy, so a new upl
 
 openlit.io is moving to this Worker from a Cloudflare Pages project. To finish the move:
 
-1. **Waitlist:** turn on Email Routing for openlit.io, with `contact@openlit.io` as a verified address. Sign-ups are emailed there.
+1. **Waitlist:** sign-ups are emailed to `contact@openlit.io`. In Cloudflare's Email Service, add it as a destination address and verify it, then add openlit.io to Email Sending. Set the DMARC record it creates to `p=none` until mail sent from Zoho is known to pass. Don't turn on Email Routing: it replaces the Zoho mail records, and the inbox would stop receiving.
 2. **Worker:** run `yarn deploy`. To deploy on every push instead, import the repository in Cloudflare with the build command `npx opennextjs-cloudflare build` and the deploy command `npx opennextjs-cloudflare deploy`. Add `YOUTUBE_API_KEY` as a build variable there: the videos are read only during the build.
 3. **Switch:** move the domain from the Pages project to the Worker `website`, then delete the Pages project.
 

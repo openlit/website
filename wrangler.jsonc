@@ -14,8 +14,8 @@
   },
   "send_email": [
     {
-      // Waitlist sign-ups (app/api/waitlist/route.ts). Needs Email Routing on
-      // openlit.io with contact@openlit.io as a verified destination.
+      // Waitlist sign-ups (app/api/waitlist/route.ts). Needs openlit.io in Email
+      // Sending and contact@openlit.io as a verified destination (README.md).
       "name": "WAITLIST_EMAIL",
       "destination_address": "contact@openlit.io",
     },
