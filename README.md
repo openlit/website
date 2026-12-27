@@ -46,12 +46,13 @@ yarn preview    # build the Worker and run it here
 yarn deploy     # build it and deploy it
 ```
 
+The videos pages are built from the YouTube channel on each deploy, so a new upload shows up after the next one.
+
 openlit.io is moving to this Worker from a Cloudflare Pages project. To finish the move:
 
-1. **Page cache:** create its bucket with `npx wrangler r2 bucket create website-opennext-cache`.
-2. **Waitlist:** turn on Email Routing for openlit.io, with `contact@openlit.io` as a verified address. Sign-ups are emailed there.
-3. **Worker:** run `yarn deploy`. To deploy on every push instead, import the repository in Cloudflare with the build command `npx opennextjs-cloudflare build` and the deploy command `npx opennextjs-cloudflare deploy`.
-4. **Switch:** move the domain and `YOUTUBE_API_KEY` from the Pages project to the Worker `website`, then delete the Pages project.
+1. **Waitlist:** turn on Email Routing for openlit.io, with `contact@openlit.io` as a verified address. Sign-ups are emailed there.
+2. **Worker:** run `yarn deploy`. To deploy on every push instead, import the repository in Cloudflare with the build command `npx opennextjs-cloudflare build` and the deploy command `npx opennextjs-cloudflare deploy`.
+3. **Switch:** move the domain and `YOUTUBE_API_KEY` from the Pages project to the Worker `website`, then delete the Pages project.
 
 ## Get involved
 

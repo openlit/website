@@ -1,4 +1,4 @@
-import { youtubeShortsUrl, YOUTUBE_REVALIDATE_SECONDS } from './config'
+import { youtubeShortsUrl } from './config'
 
 /**
  * Confirm whether a video is served as a YouTube Short by checking that
@@ -9,7 +9,6 @@ async function isYoutubeShortByUrl(id: string): Promise<boolean | null> {
     const response = await fetch(youtubeShortsUrl(id), {
       method: 'HEAD',
       redirect: 'follow',
-      next: { revalidate: YOUTUBE_REVALIDATE_SECONDS },
       headers: {
         'User-Agent':
           'Mozilla/5.0 (compatible; OpenLITBot/1.0; +https://openlit.io) AppleWebKit/537.36',
@@ -23,7 +22,6 @@ async function isYoutubeShortByUrl(id: string): Promise<boolean | null> {
       const response = await fetch(youtubeShortsUrl(id), {
         method: 'GET',
         redirect: 'follow',
-        next: { revalidate: YOUTUBE_REVALIDATE_SECONDS },
         headers: {
           'User-Agent':
             'Mozilla/5.0 (compatible; OpenLITBot/1.0; +https://openlit.io) AppleWebKit/537.36',
@@ -39,7 +37,7 @@ async function isYoutubeShortByUrl(id: string): Promise<boolean | null> {
 
 /**
  * Enrich RSS items that lack a clear #shorts signal by probing /shorts/{id}.
- * Caps concurrent checks to keep ISR fetches snappy.
+ * Caps concurrent checks to keep the build quick.
  */
 export async function enrichShortFlags<
   T extends { id: string; title: string; description: string; isShort: boolean },

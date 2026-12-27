@@ -4,7 +4,6 @@ import {
   youtubeEmbedUrl,
   youtubeThumbnailUrl,
   youtubeWatchUrl,
-  YOUTUBE_REVALIDATE_SECONDS,
 } from './config'
 
 function channelBaseUrl(channelId: string) {
@@ -66,11 +65,9 @@ export async function fetchYoutubeViaChannelPages(): Promise<YoutubeVideo[]> {
   const [videosHtml, shortsHtml] = await Promise.all([
     fetch(`${base}/videos`, {
       headers,
-      next: { revalidate: YOUTUBE_REVALIDATE_SECONDS },
     }).then(async (res) => (res.ok ? res.text() : '')),
     fetch(`${base}/shorts`, {
       headers,
-      next: { revalidate: YOUTUBE_REVALIDATE_SECONDS },
     }).then(async (res) => (res.ok ? res.text() : '')),
   ])
 
@@ -219,7 +216,6 @@ export async function fetchChannelPlaylistIds(): Promise<string[]> {
           'Mozilla/5.0 (compatible; OpenLITBot/1.0; +https://openlit.io) AppleWebKit/537.36 (KHTML, like Gecko)',
         'Accept-Language': 'en-US,en;q=0.9',
       },
-      next: { revalidate: YOUTUBE_REVALIDATE_SECONDS },
     })
     if (!response.ok) return []
     const html = await response.text()

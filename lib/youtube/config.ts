@@ -45,6 +45,3 @@ export function youtubeEmbedUrl(id: string, opts?: { autoplay?: boolean; mute?: 
 export function youtubeThumbnailUrl(id: string) {
   return `https://i.ytimg.com/vi/${id}/hqdefault.jpg`
 }
-
-/** Hourly ISR / fetch revalidation. */
-export const YOUTUBE_REVALIDATE_SECONDS = 3600

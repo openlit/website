@@ -10,9 +10,6 @@ import {
 import { getYoutubeCatalog, getYoutubeChannelUrl } from 'lib/youtube'
 import siteMetadata from 'data/siteMetadata'
 
-// Route segment config must be a literal: keep in step with YOUTUBE_REVALIDATE_SECONDS.
-export const revalidate = 3600
-
 const TITLE = 'OpenLIT Shorts: Quick Agent Observability Tips'
 const DESCRIPTION =
   'Short OpenLIT videos with quick tips on AI agent cost, ROI, tracing, evals and prompt management. Swipe like YouTube Shorts; plays count on YouTube.'

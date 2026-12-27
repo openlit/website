@@ -11,21 +11,20 @@ import {
 import {
   durationForSchema,
   getVideoById,
-  getYoutubeCatalog,
+  getVideoParams,
   youtubeEmbedUrl,
   youtubeWatchUrl,
 } from 'lib/youtube'
 
-// Route segment config must be a literal: keep in step with YOUTUBE_REVALIDATE_SECONDS.
-export const revalidate = 3600
+// Built once per deploy. A video the build did not see is a 404.
+export const dynamicParams = false
 
 type PageProps = {
   params: Promise<{ id: string }>
 }
 
-export async function generateStaticParams() {
-  const catalog = await getYoutubeCatalog()
-  return catalog.videos.map((video) => ({ id: video.id }))
+export function generateStaticParams() {
+  return getVideoParams()
 }
 
 export async function generateMetadata(props: PageProps): Promise<Metadata> {
