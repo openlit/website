@@ -19,6 +19,8 @@ const words: typeof en = {
   allDown: 'كل المزوّدين متوقفون!',
   fellBack: (from: string, to: string) => rtl(`توقف ${from}. انتقلنا إلى ${to}.`),
   another: 'استدعاء آخر...',
+  play: 'لعب',
+  playLabel: 'لعب لعبة حامي الميزانية',
 }
 
 export default words

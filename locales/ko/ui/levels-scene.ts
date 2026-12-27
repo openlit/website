@@ -10,9 +10,9 @@ const words: typeof en = {
     'Max: 가장 넉넉해요.',
     'Enterprise: 회사 전체가 함께!',
   ],
-  start: '눌러서 레벨 업!',
-  next: '레벨 업',
-  home: '처음으로',
+  tracks: (n: string) => `월 ${n} 토큰`,
+  play: '▶ 시작',
+  playLabel: '요금 페이지 게임, 요금제 핀볼 하기',
 }
 
 export default words

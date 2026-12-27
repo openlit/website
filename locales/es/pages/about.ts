@@ -23,7 +23,7 @@ export const ABOUT: typeof En_ABOUT = {
     line: 'Ayudamos a ver cuánto vale la IA.',
     pixel: 'Es OpenLIT',
     sub: 'OpenLIT es la plataforma de costo y ROI de la IA: cuánto cuesta cada agente, cuánto valen sus resultados y dónde ahorrar. La construyen en público un equipo y una comunidad de colaboradores.',
-    play: 'Construye el pueblo',
+    play: 'Pesca con las nutrias',
   },
   mission: {
     title: 'Nuestra misión',

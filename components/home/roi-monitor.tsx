@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { ButtonBase } from 'components/ui/button'
+import { prefersReducedMotion, useOnScreen } from 'lib/motion'
+import { Tabs, TabsList, TabsPanel, TabsTab } from 'components/ui/tabs'
 import { SpriteG } from './pixel-critters'
 import { hasPixelFont, type Locale } from 'lib/i18n/config'
 import { words } from 'lib/i18n/words'
@@ -80,19 +81,12 @@ export default function RoiMonitor({ locale = 'en' }: { locale?: Locale }) {
   const [ch, setCh] = useState<Channel>('Trace')
   const [held, setHeld] = useState(false)
   const box = useRef<HTMLDivElement>(null)
-  const [seen, setSeen] = useState(false)
+  const seen = useOnScreen(box)
 
   // Flip channels by itself while on screen, until someone picks one.
   useEffect(() => {
-    const el = box.current
-    if (!el) return
-    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting))
-    io.observe(el)
-    return () => io.disconnect()
-  }, [])
-  useEffect(() => {
     if (held || !seen) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (prefersReducedMotion()) return
     const id = window.setInterval(
       () => setCh((c) => CHANNELS[(CHANNELS.indexOf(c) + 1) % CHANNELS.length]),
       AUTO_MS
@@ -127,7 +121,12 @@ export default function RoiMonitor({ locale = 'en' }: { locale?: Locale }) {
         </div>
 
         <div className="lm-body">
-          <div className="lm-case">
+          <Tabs
+            value={ch}
+            onValueChange={(v) => v && pick(v as Channel)}
+            orientation="vertical"
+            className="lm-case"
+          >
             <div className="lm-frame">
               <div className="lm-screen">
                 <div
@@ -144,39 +143,34 @@ export default function RoiMonitor({ locale = 'en' }: { locale?: Locale }) {
                 {/* All three share one cell, so the screen keeps its size. */}
                 <div className="grid grid-cols-[minmax(0,1fr)]">
                   {CHANNELS.map((c) => (
-                    <div
-                      key={c === ch ? `${c}-on` : c}
-                      role="tabpanel"
-                      aria-label={t.channels[c]}
-                      aria-hidden={c === ch ? undefined : true}
-                      inert={c !== ch}
-                      className={`col-start-1 row-start-1 min-w-0 ${c === ch ? 'lm-switch' : 'invisible'}`}
+                    <TabsPanel
+                      key={c}
+                      value={c}
+                      keepSpace
+                      className="col-start-1 row-start-1 min-w-0"
                     >
-                      {c === 'Trace' && <TraceScreen t={t} />}
-                      {c === 'Spend' && <SpendScreen t={t} locale={locale} />}
-                      {c === 'ROI' && <RoiScreen t={t} locale={locale} />}
-                    </div>
+                      {/* A new key starts its motion again; the ones behind hold still. */}
+                      <div key={String(c === ch)} className={c === ch ? 'lm-switch' : 'why-off'}>
+                        {c === 'Trace' && <TraceScreen t={t} />}
+                        {c === 'Spend' && <SpendScreen t={t} locale={locale} />}
+                        {c === 'ROI' && <RoiScreen t={t} locale={locale} />}
+                      </div>
+                    </TabsPanel>
                   ))}
                 </div>
               </div>
             </div>
             {/* The channel buttons, on the case's side. */}
-            <div role="tablist" aria-label={t.channelList} className="lm-buttons">
+            <TabsList aria-label={t.channelList} className="lm-buttons">
               {CHANNELS.map((c, i) => (
-                <ButtonBase
-                  key={c}
-                  role="tab"
-                  aria-selected={c === ch}
-                  onClick={() => pick(c)}
-                  className={`lm-btn ${px}`}
-                >
+                <TabsTab key={c} value={c} className={`lm-btn ${px}`}>
                   <span className="lm-btn-n">{i + 1}</span>
                   {t.channels[c]}
-                </ButtonBase>
+                </TabsTab>
               ))}
               <span aria-hidden="true" className="lm-knob" />
-            </div>
-          </div>
+            </TabsList>
+          </Tabs>
           <div aria-hidden="true" className="lm-base">
             <span className="lm-grille" />
             {/* The maker's name, where a TV puts its brand. */}

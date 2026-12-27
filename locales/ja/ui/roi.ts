@@ -8,10 +8,10 @@ const words: typeof en = {
   roi: 'ROI',
   times: (r: string) => `${r}倍`,
   on: (a: string, c: string, v: string) => `${a} · コスト${c} · 価値${v}`,
-  off: (a: string) => `${a}をはかりから下ろしました。`,
-  empty: 'エージェントをはかりに載せよう。',
   cheer: '元が取れてる！',
   poor: '価値よりコストが上です。',
+  play: '▶ プレイ',
+  playLabel: 'ROIページのゲーム「バランスポイント」で遊ぶ',
 }
 
 export default words

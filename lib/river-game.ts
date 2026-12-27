@@ -9,7 +9,7 @@
 
 /** Where the otter hovers, just over the water. */
 export const GROUND = 304
-export const OTTER = { w: 46, h: 78 }
+const OTTER = { w: 46, h: 78 }
 /** One press is always the whole boost, three times the tallest call. It falls faster than it rises: crisp, not floaty. */
 const JUMP = 1100
 const RISE = 3000
@@ -25,8 +25,8 @@ export const STEP = 1 / 120
 /** Tokens measured a second, for each measuring technique held (and one to start). */
 const RATE = 600
 /** Kinds of call, and of each sort of technique (their labels are the drawing's). */
-export const CALLS = 5
-export const TECHNIQUES = 4
+const CALLS = 5
+const TECHNIQUES = 4
 /** How high techniques float: in the otter's way, or over a call. */
 const LOW = 44
 const HIGH = 215

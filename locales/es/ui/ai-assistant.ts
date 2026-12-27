@@ -3,35 +3,43 @@ import type { Numbers } from 'lib/i18n/numbers'
 
 /** Same shape as locales/en/ui/ai-assistant.ts. */
 const words: typeof en = {
-  title: 'ASISTENTE OPENLIT',
-  hello: 'Pregúntame lo que sea. También lo hago.',
+  play: '▶ JUGAR',
+  playLabel: 'Jugar a Robot Demoledor, el juego del Asistente de IA',
   approve: 'Aprobar',
   approved: 'APROBADO',
-  asked: (q: string) => `Preguntaste: ${q}`,
   waiting: 'Nada cambia hasta que lo apruebes.',
-  perAnswer: (c: string) => `${c} / RESPUESTA`,
-  days: ['Lun', 'Mar', 'Mié', 'Jue'],
-  qs: (n: Numbers) => [
-    {
-      ask: 'Pon un presupuesto a soporte',
-      answer: 'support-agent es la mitad del gasto semanal.',
-      propose: `¿Alertar si support-agent pasa de ${n.per(n.usd(50), 'day')}?`,
-      done: `Alerta activa. Aviso al llegar a ${n.usd(50)}.`,
-      made: `Aprobado. Una alerta de presupuesto de ${n.usd(50)} al día vigila ahora support-agent.`,
-    },
+  panels: {
+    dashboard: 'DASHBOARD',
+    budget: 'PRESUPUESTO',
+    evaluation: 'EVALUACIÓN',
+    alert: 'ALERTA',
+    dataset: 'DATASET',
+    experiment: 'EXPERIMENTO',
+  },
+  asks: (n: Numbers) => [
     {
       ask: '¿Por qué subió el gasto?',
-      answer: 'Martes: los reintentos de gpt-4o, x2 en tokens.',
-      propose: '¿Añadir a Gasto un panel de reintentos por modelo?',
-      done: 'Panel añadido a tu dashboard.',
-      made: 'Aprobado. El dashboard Gasto ya tiene un panel de reintentos por modelo.',
+      answer: 'Reintentos el martes. ¿Lo grafico?',
+      done: 'Ahora sí lo veo.',
+      made: 'Aprobado. El dashboard ya está en su sitio.',
+    },
+    {
+      ask: 'Que soporte no se pase',
+      answer: `¿Tope de ${n.per(n.usd(50), 'day')}?`,
+      done: 'Se acabaron las sorpresas.',
+      made: `Aprobado. El presupuesto de ${n.usd(50)} al día ya está en su sitio.`,
+    },
+    {
+      ask: '¿Qué agente falla más?',
+      answer: 'El de pagos. ¿Pongo una alerta?',
+      done: 'Me enteraré primero.',
+      made: 'Aprobado. La alerta ya está en su sitio.',
     },
     {
       ask: 'Prueba un modelo más barato',
-      answer: 'Lo breve de gpt-4o podría ir a gpt-4o-mini.',
-      propose: `¿Guardar ${n.int(200)} respuestas y lanzar un experimento?`,
-      done: 'Dataset guardado. Ahora, a probarlo.',
-      made: `Aprobado. ${n.int(200)} respuestas cortas guardadas como dataset.`,
+      answer: '¿Un experimento primero?',
+      done: 'Que decidan los números.',
+      made: 'Aprobado. El experimento ya está en su sitio.',
     },
   ],
 }

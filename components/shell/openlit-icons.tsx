@@ -105,7 +105,7 @@ const BARS: [number, number, number][] = [
 ]
 
 /** The mark as SVG children, in the 0 0 472 472 box. */
-function LogoMark({ uid = 'ol' }: { uid?: string }) {
+export function LogoMark({ uid = 'ol' }: { uid?: string }) {
   const fire = `${uid}-fire`
   const flame = `${uid}-flame`
   return (

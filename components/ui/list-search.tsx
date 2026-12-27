@@ -25,7 +25,7 @@ import { cn } from 'lib/utils'
  * filtering. `?q=` and `?category=` open it pre-set. Words come translated.
  */
 
-export type ListCategories = {
+type ListCategories = {
   /** The filter's name. */
   label: string
   /** The choice that shows everything. */

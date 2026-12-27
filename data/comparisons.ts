@@ -1,7 +1,7 @@
 import type { Locale } from 'lib/i18n/config'
 import { pageWords } from '../lib/i18n/words'
 
-export interface ComparisonFeature {
+interface ComparisonFeature {
   category: string
   features: {
     name: string

@@ -23,7 +23,7 @@ export const ABOUT: typeof En_ABOUT = {
     line: 'AI의 가치를 팀이 볼 수 있게.',
     pixel: 'OpenLIT 소개',
     sub: 'OpenLIT은 AI 비용·ROI 플랫폼입니다. 에이전트마다 드는 비용, 결과의 가치, 절감할 곳을 보여 줍니다. 팀과 기여자 커뮤니티가 모두에게 공개된 곳에서 함께 만듭니다.',
-    play: '마을 짓기',
+    play: '수달과 낚시하기',
   },
   mission: {
     title: '우리의 미션',

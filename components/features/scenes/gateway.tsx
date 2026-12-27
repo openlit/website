@@ -1,6 +1,8 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { Door, useDoor } from './game-door'
 import { SpriteG } from '@/components/home/pixel-critters'
 import { words } from 'lib/i18n/words'
 import en from '@/locales/en/ui/gateway'
@@ -11,6 +13,10 @@ import type { SceneProps } from '.'
 /** The time, for the autoplay's pause after a touch (read in handlers only). */
 const now = () => performance.now()
 
+// The game behind the signal box: fetched when someone heads for it, never with the page.
+const loadGame = () => import('./gateway-game')
+const GatewayGame = dynamic(loadGame, { ssr: false })
+
 const COPY = words('gateway', en)
 type Copy = (typeof COPY)['en']
 
@@ -18,7 +24,8 @@ type Copy = (typeof COPY)['en']
  * Gateway: a switchyard at night. Your app (the robot) sends calls down the
  * rails as carts; OpenLIT's signal box routes each to the first provider
  * that's up, answers repeats from its cache for free, and refuses calls past
- * the budget. Take a provider down and watch the next one take the call.
+ * the budget. Take a provider down and watch the next one take the call. The
+ * signal box is also a door: click it to play Budget Defender (gateway-game.tsx).
  */
 
 const PROVIDERS = [
@@ -132,6 +139,12 @@ export default function GatewayScene({ locale, label }: SceneProps) {
     null
   )
   const [status, setStatus] = useState('')
+  const way = useDoor(loadGame, () => {
+    setCarts([])
+    setPops([])
+    setSay(null)
+    setStatus('')
+  })
   const next = useRef(1)
   const answered = useRef(false)
   const touched = useRef(0)
@@ -203,13 +216,17 @@ export default function GatewayScene({ locale, label }: SceneProps) {
   )
 
   // Keeps itself busy: a call every couple of seconds, a repeat now and then.
-  const tick = useTick(2300)
+  const tick = useTick(2300, !way.playing)
   useEffect(() => {
     if (tick === 0 || now() - touched.current < 5000) return
     send(tick % 4 === 3)
     if (tick % 7 === 2) speak('bot', m.another)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tick])
+  const user = (repeat: boolean) => {
+    touched.current = now()
+    send(repeat)
+  }
 
   const toggle = (i: number) => {
     touched.current = now()
@@ -219,15 +236,30 @@ export default function GatewayScene({ locale, label }: SceneProps) {
       return v
     })
   }
-  const user = (repeat: boolean) => {
-    touched.current = now()
-    send(repeat)
-  }
 
   return (
     <Stage
       label={label}
       status={status}
+      playing={way.playing}
+      over={(f) =>
+        way.playing ? (
+          <GatewayGame locale={locale} box={BOX} onExit={way.leave} />
+        ) : (
+          // Over the drawn signal box, down to the ground.
+          <Door
+            way={way}
+            label={m.playLabel}
+            frame={f}
+            at={{
+              x: BOX.x0 - 8,
+              y: BOX.top - 10,
+              w: BOX.x1 - BOX.x0 + 16,
+              h: GROUND - BOX.top + 10,
+            }}
+          />
+        )
+      }
       controls={
         <>
           <Btn onClick={() => user(false)} tone="orange">
@@ -278,7 +310,8 @@ export default function GatewayScene({ locale, label }: SceneProps) {
         />
         <rect x={BOX.x0 + 14} y={BOX.top + 22} width={100} height={22} fill="var(--sc-deep)" />
         <T x={760} y={BOX.top + 38} size={12} fill="#fa7904" anchor="middle">
-          OPENLIT
+          {/* Its sign says what it does when you head for it, and now and then by itself. */}
+          {way.near || tick % 4 > 1 ? m.play : 'OPENLIT'}
         </T>
         <rect
           x={BOX.x0 + 14}

@@ -16,6 +16,8 @@ const words = {
   allDown: 'Every provider is down!',
   fellBack: (from: string, to: string) => `${from} down. Fell back to ${to}.`,
   another: 'Another call...',
+  play: '▶ PLAY',
+  playLabel: 'Play Budget Defender',
 }
 
 export default words

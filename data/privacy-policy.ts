@@ -2,7 +2,7 @@ import type { DocSection } from '@/components/common/rich-text'
 
 const MAIL = { text: 'contact@openlit.io', href: 'mailto:contact@openlit.io' }
 
-/** The words of /privacy-policy. Chinese: data/privacy-policy.zh.ts. */
+/** The words of /privacy-policy. */
 export const PRIVACY = {
   title: 'Privacy Policy',
   description:

@@ -21,6 +21,7 @@ import CfCta from '@/components/home/cf-cta'
 import { hasPixelFont, localePath, type Locale } from 'lib/i18n/config'
 import { ui } from 'lib/i18n/ui'
 import FeatureScene from './scenes'
+import RouteFlow from './route-flow'
 
 /*
  * A feature's page, built as a version of the home page: the hero (the
@@ -176,6 +177,13 @@ export default function FeaturePage({
 
       <DitherDefs />
       <Frame>
+        {f.routing && (
+          <Block className={GAP} labelledBy="routing">
+            <SectionHead id="routing" title={f.routing.title} />
+            <RouteFlow routing={f.routing} className="mt-12" />
+          </Block>
+        )}
+
         <Block className={GAP} labelledBy="in-the-product">
           <SectionHead id="in-the-product" title={f.shot.title} />
           <div className="mx-auto mt-10 max-w-6xl px-5 pb-14 sm:px-8" {...reveal(2)}>

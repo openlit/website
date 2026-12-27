@@ -2,7 +2,7 @@ import { HOME_DEFINITION } from './home'
 
 /**
  * The words of /compare and /compare/<slug> around the comparison data
- * (data/comparisons.ts). Chinese: data/compare.zh.ts.
+ * (data/comparisons.ts).
  */
 export const COMPARE = {
   meta: {

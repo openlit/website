@@ -2,15 +2,19 @@ import type en from '../../en/ui/explore'
 
 /** Same shape as locales/en/ui/explore.ts. */
 const words: typeof en = {
-  replay: '実行を再生',
-  next: '次のステップ',
-  prev: '前のステップ',
-  title: 'トレース · SUPPORT-AGENTの実行',
-  total: '実行コスト',
-  tok: (n: string) => `${n}トークン`,
-  replaying: (n: number, cost: string) => `実行を再生中：全${n}ステップ、合計${cost}。`,
-  step: (i: number, n: number, name: string, detail: string) =>
-    `ステップ${i}/${n}：${name}、${detail}。`,
+  play: '▶ プレイ',
+  playLabel: 'Exploreのゲーム「ゴーストハント」で遊ぶ',
+  next: '次の部屋',
+  nextRun: '次の実行',
+  kinds: { model: 'モデル呼び出し', tool: 'ツール呼び出し', retrieval: '検索' },
+  run: (agent: string) => `${agent}の実行`,
+  finds: [
+    (share: string) => `履歴をまるごと再送信：${share}`,
+    (share: string) => `質問1つに文書40件：${share}`,
+    (share: string) => `同じ検索を9回：${share}`,
+  ],
+  step: (i: number, n: number, kind: string, cost: string) =>
+    `ステップ${i}/${n}：${kind}、${cost}。`,
 }
 
 export default words

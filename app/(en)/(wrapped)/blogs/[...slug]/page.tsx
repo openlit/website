@@ -1,5 +1,4 @@
 import 'css/prism.css'
-import 'katex/dist/katex.css'
 
 import { components } from '@/components/common/mdx-components'
 import { createBlogImage } from '@/components/common/blog-image'
@@ -81,6 +80,7 @@ export async function generateMetadata(props: {
     description: post.summary,
     alternates: {
       canonical: postUrl,
+      types: { 'text/markdown': `${siteMetadata.siteUrl}/${post._raw.flattenedPath}.md` },
     },
     openGraph: {
       title,

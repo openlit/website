@@ -14,7 +14,6 @@ import {
   getYoutubeCatalog,
   youtubeEmbedUrl,
   youtubeWatchUrl,
-  YOUTUBE_REVALIDATE_SECONDS,
 } from 'lib/youtube'
 
 // Route segment config must be a literal: keep in step with YOUTUBE_REVALIDATE_SECONDS.

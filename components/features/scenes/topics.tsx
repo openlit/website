@@ -1,294 +1,228 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import dynamic from 'next/dynamic'
+import { memo, useState } from 'react'
+import { SpriteG } from '@/components/home/pixel-critters'
 import { words } from 'lib/i18n/words'
 import en from '@/locales/en/ui/topics'
-import { numbers, type Numbers } from 'lib/i18n/numbers'
-import { Bubble, Btn, GROUND, Mover, Panel, Stage, T, rand, useStage, useTick } from './kit'
+import { numbers } from 'lib/i18n/numbers'
+import { Door, useDoor } from './game-door'
+import { bubble, COLORS, markOf, NINJA } from './bubbles'
+import { Btn, Bubble, GROUND, Mover, Panel, Stage, T, useStage, useTick } from './kit'
+import { Squares } from './squares'
 import type { SceneProps } from '.'
 
+// The game behind the stacks: fetched when someone heads for it, never with the page.
+const loadGame = () => import('./topics-game')
+const TopicsGame = dynamic(loadGame, { ssr: false })
+
 const COPY = words('topics', en)
-type Copy = (typeof COPY)['en']
 
 /*
- * Topics: a sorting machine. Requests fall from the hopper onto a belt and
- * slide into the bin for what they ask about; nobody wrote the labels first.
- * Each bin fills with its share of traffic; open one to see its share, cost
- * per request and failure rate. Returns fails more than the rest: a hot spot.
+ * Topics: people throw their questions over to the otter, and each lands on
+ * the stack of the ones asking the same thing, so the stacks grow into a chart
+ * of the traffic. The board beside them is the topics table they make: each
+ * one's share, and its cost. Returns fails more than the rest: a hot spot. The
+ * stacks are also a door, into Topic Slash (topics-game.tsx).
  */
 
 const TOPICS = [
-  { x: 530, color: '#fa7904', cost: 0.04, fail: 6, w: 0.31 },
-  { x: 680, color: '#7c8cff', cost: 0.01, fail: 2, w: 0.42 },
-  { x: 920, color: '#ffd166', cost: 0.03, fail: 14, w: 0.19 },
-  { x: 1070, color: '#3fbf8f', cost: 0.02, fail: 3, w: 0.08 },
+  { share: 31, cost: 0.04, fail: 6, high: 4 },
+  { share: 42, cost: 0.01, fail: 2, high: 6 },
+  { share: 19, cost: 0.03, fail: 14, high: 3 },
+  { share: 8, cost: 0.02, fail: 3, high: 1 },
 ]
+/** A question in a stack, and where each stack stands. */
+const TILE = { w: 74, h: 38 }
+const stackAt = (i: number) => 606 + i * 92
+const topOf = (i: number) => GROUND - TOPICS[i].high * TILE.h
 const HOT = 2
-const BIN_W = 120
-const BIN_TOP = 200
-const BELT = 148
-const MOUTH = { x: 800, y: 118 }
+const BOARD = { x: 962, y: 22, w: 180, row: 41 }
+const PEOPLE = [270, 336, 402, 468]
 
-type Letter = { id: number; t: number; delay: number }
-
-function pick(seed: number) {
-  const r = rand(seed)
-  let acc = 0
-  for (let i = 0; i < TOPICS.length; i++) {
-    acc += TOPICS[i].w
-    if (r < acc) return i
-  }
-  return TOPICS.length - 1
-}
-
-function Readout({ total, fail, m, n }: { total: number; fail: number; m: Copy; n: Numbers }) {
-  const { k } = useStage()
-  return (
-    <g transform={`translate(470 20) scale(${k}) translate(-470 -20)`}>
-      <Panel x={470} y={20} w={170} h={58}>
-        <T x={484} y={43} size={12} fill="#b0aaa0">
-          {m.requests}
-        </T>
-        <T x={626} y={43} size={14} anchor="end">
-          {n.int(total)}
-        </T>
-        <T x={484} y={63} size={12} fill="#b0aaa0">
-          {m.avgFail}
-        </T>
-        <T x={626} y={63} size={14} fill="#ff5a4c" anchor="end">
-          {n.pct(Math.round(fail * 10) / 1000)}
-        </T>
-      </Panel>
-    </g>
-  )
-}
-
-function Envelope({ color }: { color: string }) {
-  return (
-    <g>
-      <rect x={-12} y={-9} width={24} height={17} fill="#120c08" />
-      <rect x={-10} y={-7} width={20} height={13} fill="#f6f2ea" />
-      <rect x={-10} y={-7} width={20} height={3} fill={color} />
-      <rect x={-6} y={-4} width={4} height={3} fill={color} />
-      <rect x={2} y={-4} width={4} height={3} fill={color} />
-      <rect x={-2} y={-1} width={4} height={3} fill={color} />
-    </g>
-  )
-}
-
-function Hopper({ m }: { m: Copy }) {
-  const rows: ReactNode[] = []
-  ;[70, 58, 46, 34].forEach((half, i) => {
-    rows.push(
-      <rect
-        key={half}
-        x={MOUTH.x - half}
-        y={36 + i * 16}
-        width={half * 2}
-        height={16}
-        fill="var(--sc-body)"
-      />
-    )
+/** The way each flies: up from the crowd, over the otter, down on its stack. */
+const ARCS = TOPICS.map((_, i) =>
+  Array.from({ length: 9 }, (_, n): [number, number] => {
+    const [f, x, y] = [n / 8, stackAt(i), topOf(i) - TILE.h / 2]
+    const lift = 4 * f * (1 - f) * 90
+    return [Math.round(468 + (x - 468) * f), Math.round(250 + (y - 250) * f - lift)]
   })
+)
+
+/** A question about one topic, its middle at (0, 0). */
+const Question = memo(function Question({ topic }: { topic: number }) {
+  return <Squares of={[...bubble(COLORS[topic], TILE.w, TILE.h), ...markOf(topic, 4)]} />
+})
+
+function Board({ names, title, hot, picked, values }: BoardProps) {
+  const { k } = useStage()
+  const { x, y, w, row } = BOARD
   return (
-    <g>
-      {rows}
-      <rect x={MOUTH.x - 18} y={100} width={36} height={18} fill="var(--sc-body)" />
-      <rect x={MOUTH.x - 74} y={30} width={148} height={8} fill="#fa7904" />
-      <rect x={MOUTH.x - 10} y={112} width={20} height={6} fill="var(--sc-deep)" />
-      <T x={MOUTH.x} y={62} size={12} fill="#fa7904" anchor="middle">
-        {m.sorter}
+    <Panel x={x} y={y} w={w} h={34 + row * TOPICS.length} logo>
+      <T x={x + 14} y={y + 23} size={k > 1 ? 14 : 11} fill="#b0aaa0">
+        {title}
       </T>
-    </g>
+      {TOPICS.map((t, i) => {
+        const top = y + 34 + i * row
+        return (
+          <g key={i}>
+            {picked === i ? (
+              <rect x={x + 6} y={top - 4} width={w - 12} height={row - 2} fill="#2a2a33" />
+            ) : null}
+            <T x={x + 14} y={top + 13} size={k > 1 ? 15 : 12}>
+              {names[i]}
+            </T>
+            {i === HOT ? (
+              <g className="sc-blink">
+                <rect x={x + 13} y={top + 26} width={w - 26} height={3} fill="#ff5a4c" />
+              </g>
+            ) : null}
+            <rect x={x + 14} y={top + 19} width={w - 28} height={7} fill="#1d1d26" />
+            <rect
+              x={x + 14}
+              y={top + 19}
+              width={((w - 28) * t.share) / 50}
+              height={7}
+              fill={COLORS[i][0]}
+            />
+            {/* On phones the name needs the room. */}
+            {k > 1 ? null : (
+              <T
+                x={x + w - 14}
+                y={top + 13}
+                size={11}
+                anchor="end"
+                fill={i === HOT ? '#ff5a4c' : '#b0aaa0'}
+              >
+                {i === HOT ? hot : values[i]}
+              </T>
+            )}
+          </g>
+        )
+      })}
+    </Panel>
   )
+}
+type BoardProps = {
+  names: string[]
+  title: string
+  hot: string
+  picked: number
+  values: string[]
 }
 
 export default function TopicsScene({ locale, label }: SceneProps) {
   const m = COPY[locale]
   const n = numbers(locale)
-  const [counts, setCounts] = useState([12, 17, 8, 3])
-  const [letters, setLetters] = useState<Letter[]>([])
-  const [open, setOpen] = useState<{ i: number; n: number } | null>(null)
+  const [picked, setPicked] = useState({ i: 0, times: 0, tick: 0 })
+  const [landed, setLanded] = useState('')
   const [status, setStatus] = useState('')
-  const next = useRef(1)
-  const seed = useRef(7)
-  const touched = useRef(0)
-  const close = useRef(0)
-  useEffect(() => () => window.clearTimeout(close.current), [])
+  const way = useDoor(loadGame, () => setStatus(''))
+  const tick = useTick(4400 + (picked.times % 2), !way.playing)
+  const at = (picked.i + tick - picked.tick) % TOPICS.length
+  const turn = `${picked.times}-${tick}`
+  const joined = landed === turn ? at : -1
 
-  const total = counts.reduce((a, b) => a + b, 0)
-  const avgFail = counts.reduce((a, c, i) => a + c * TOPICS[i].fail, 0) / Math.max(1, total)
-
-  const drop = useCallback((count: number) => {
-    const add: Letter[] = []
-    for (let i = 0; i < count; i++)
-      add.push({ id: next.current++, t: pick(seed.current++), delay: i * 170 })
-    setLetters((l) => [...l, ...add].slice(-24))
-  }, [])
-
-  const land = useCallback((l: Letter) => {
-    setLetters((ls) => ls.filter((x) => x.id !== l.id))
-    setCounts((c) => c.map((v, i) => (i === l.t ? v + 1 : v)))
-  }, [])
-
-  const show = useCallback(
-    (i: number, byUser = false) => {
-      if (byUser) touched.current = Date.now()
-      const t = TOPICS[i]
-      const share = Math.round((counts[i] / Math.max(1, total)) * 100)
-      const line = m.detail(m.topics[i], n.pct(share / 100), n.usd(t.cost, 2), n.pct(t.fail / 100))
-      setOpen({ i, n: next.current++ })
-      window.clearTimeout(close.current)
-      close.current = window.setTimeout(() => setOpen(null), 5000)
-      setStatus(m.said(line, i === HOT))
-    },
-    [counts, total, m, n]
-  )
-
-  // Keeps itself busy: a request every couple of seconds, the hot spot now and then.
-  const tick = useTick(1800)
-  useEffect(() => {
-    if (tick === 0) return
-    if (Date.now() - touched.current < 5000) return
-    drop(1)
-    if (tick % 7 === 4) show(HOT)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tick])
-
-  const userDrop = () => {
-    touched.current = Date.now()
-    drop(10)
-    setStatus(m.dropped(n.int(10)))
+  const detail = (i: number) => {
+    const { share, cost, fail } = TOPICS[i]
+    return m.detail(m.topics[i], n.pct(share / 100), n.usd(cost, 2), n.pct(fail / 100))
   }
-
-  const shown = open ? TOPICS[open.i] : null
-  const share = open ? Math.round((counts[open.i] / Math.max(1, total)) * 100) : 0
+  const pick = (i: number) => {
+    setPicked((p) => ({ i, times: p.times + 1, tick }))
+    setStatus(m.said(detail(i), i === HOT))
+  }
 
   return (
     <Stage
       label={label}
       status={status}
-      controls={
-        <>
-          <Btn onClick={userDrop} tone="orange">
-            {m.drop(n.int(10))}
-          </Btn>
-          {TOPICS.map((t, i) => (
-            <Btn
-              key={t.x}
-              onClick={() => show(i, true)}
-              pressed={open?.i === i}
-              tone={i === HOT ? 'orange' : 'white'}
-            >
-              {m.open(m.topics[i])}
-            </Btn>
-          ))}
-        </>
+      onTap={() => pick((at + 1) % TOPICS.length)}
+      playing={way.playing}
+      over={(f) =>
+        way.playing ? (
+          <TopicsGame locale={locale} onExit={way.leave} />
+        ) : (
+          <Door
+            way={way}
+            label={m.playLabel}
+            frame={f}
+            at={{ x: 480, y: 16, w: 664, h: GROUND - 16 }}
+          />
+        )
       }
+      controls={TOPICS.map((_, i) => (
+        <Btn
+          key={i}
+          onClick={() => pick(i)}
+          pressed={at === i}
+          tone={i === HOT ? 'orange' : 'white'}
+        >
+          {m.open(m.topics[i])}
+        </Btn>
+      ))}
     >
-      <Readout total={total} fail={avgFail} m={m} n={n} />
-
-      {/* The belt and its legs, between the bins. */}
-      {[605, 800, 995].map((x) => (
-        <rect key={x} x={x - 3} y={BELT + 8} width={6} height={GROUND - BELT - 8} fill="#2a2230" />
-      ))}
-      <rect x={470} y={BELT} width={660} height={8} fill="var(--sc-edge)" />
-      {Array.from({ length: 28 }, (_, i) => (
-        <rect key={i} x={476 + i * 24} y={BELT + 2} width={8} height={4} fill="var(--sc-body)" />
-      ))}
-
-      {letters.map((l) => {
-        const x = TOPICS[l.t].x
-        const len = 22 + Math.abs(x - MOUTH.x) + 96
-        return (
-          <Mover
-            key={l.id}
-            path={[
-              [MOUTH.x, 100],
-              [MOUTH.x, BELT - 8],
-              [x, BELT - 8],
-              [x, BIN_TOP + 36],
-            ]}
-            ms={Math.round(len / 0.32)}
-            delay={l.delay}
-            onDone={() => land(l)}
+      {TOPICS.map((o, i) => (
+        <g key={i} transform={`translate(${stackAt(i)} 0)`}>
+          {/* A fresh key pops it: another has just landed. */}
+          <g
+            key={joined === i ? `in-${turn}` : 'out'}
+            className={joined === i ? 'sc-join' : undefined}
           >
-            <Envelope color={TOPICS[l.t].color} />
-          </Mover>
-        )
-      })}
-
-      <Hopper m={m} />
-
-      {/* The bins, each filling with its share of traffic. */}
-      {TOPICS.map((t, i) => {
-        const x0 = t.x - BIN_W / 2
-        const level = Math.min(1, (counts[i] / Math.max(1, total)) * 1.8)
-        return (
-          <g key={i} onClick={() => show(i, true)} style={{ cursor: 'pointer' }}>
-            <rect
-              x={x0}
-              y={BIN_TOP}
-              width={BIN_W}
-              height={GROUND - BIN_TOP}
-              fill="var(--sc-body)"
-            />
-            <rect x={x0 - 4} y={BIN_TOP - 4} width={BIN_W + 8} height={6} fill={t.color} />
-            <T x={t.x} y={BIN_TOP + 20} size={13} anchor="middle">
-              {n.int(counts[i])}
-            </T>
-            <rect
-              x={x0 + 12}
-              y={BIN_TOP + 28}
-              width={BIN_W - 24}
-              height={64}
-              fill="var(--sc-deep)"
-            />
-            <rect
-              className="sc-grow"
-              x={x0 + 12}
-              y={BIN_TOP + 28}
-              width={BIN_W - 24}
-              height={64}
-              fill={t.color}
-              opacity={0.85}
-              style={{ transform: `scaleY(${level})` }}
-            />
-            <T
-              x={t.x}
-              y={GROUND + 24}
-              size={12}
-              fill={open?.i === i ? t.color : '#b0aaa0'}
-              anchor="middle"
-            >
-              {m.topics[i].toUpperCase()}
-            </T>
-            {i === HOT && (
-              <g className="sc-blink">
-                <rect x={x0 + BIN_W - 46} y={BIN_TOP - 24} width={46} height={18} fill="#ff5a4c" />
-                <T x={x0 + BIN_W - 23} y={BIN_TOP - 11} size={11} fill="#120c08" anchor="middle">
-                  {m.hotTag}
-                </T>
+            {Array.from({ length: o.high }, (_, n) => (
+              <g key={n} transform={`translate(${n % 2 ? 3 : -2} ${GROUND - (n + 0.5) * TILE.h})`}>
+                <Question topic={i} />
               </g>
-            )}
+            ))}
           </g>
-        )
-      })}
-
-      {open && shown && (
-        <Bubble
-          key={open.n}
-          x={shown.x}
-          y={BIN_TOP - 28}
-          text={m.detail(
-            m.topics[open.i],
-            n.pct(share / 100),
-            n.usd(shown.cost, 2),
-            n.pct(shown.fail / 100)
-          )}
-          tone={open.i === HOT ? 'orange' : 'white'}
-        />
+        </g>
+      ))}
+      <g transform={`translate(516 ${GROUND})`}>
+        <SpriteG name="otter" x={0} y={0} px={3} />
+        <Squares of={NINJA} />
+      </g>
+      {landed === turn ? null : (
+        <Mover
+          key={`in-${turn}`}
+          path={ARCS[at]}
+          ms={900}
+          delay={900}
+          onDone={() => setLanded(turn)}
+        >
+          <Question topic={at} />
+        </Mover>
       )}
+
+      <Board
+        names={m.topics}
+        title={m.table}
+        hot={m.hotTag}
+        picked={at}
+        values={TOPICS.map((o) => n.usd(o.cost, 2))}
+      />
+      <Panel x={BOARD.x} y={236} w={BOARD.w} h={48} logo>
+        <T
+          x={BOARD.x + BOARD.w / 2}
+          y={267}
+          size={way.near ? 22 : 20}
+          fill="#fa7904"
+          anchor="middle"
+          weight={700}
+        >
+          {m.play}
+        </T>
+      </Panel>
+
+      {PEOPLE.map((x, i) => (
+        <SpriteG key={x} name={i % 2 ? 'pup' : 'bot'} x={x} y={GROUND} px={4} />
+      ))}
+      <Bubble
+        key={`say-${turn}`}
+        x={468}
+        y={GROUND + 2}
+        text={picked.times && tick === picked.tick ? detail(at) : m.asks[at]}
+        tone={at === HOT ? 'orange' : 'white'}
+        below
+      />
     </Stage>
   )
 }

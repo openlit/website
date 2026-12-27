@@ -1,6 +1,6 @@
 import type { DocSection } from '@/components/common/rich-text'
 
-/** The words of /terms. Chinese: data/terms.zh.ts. */
+/** The words of /terms. */
 export const TERMS = {
   title: 'Terms of Service',
   description:

@@ -18,6 +18,8 @@ const words: typeof en = {
   allDown: '모든 제공업체가 멈췄어요!',
   fellBack: (from: string, to: string) => `${from} 장애. ${to} 쪽으로 전환!`,
   another: '호출이 또 왔어요...',
+  play: '▶ 플레이',
+  playLabel: '예산 지키기 게임 하기',
 }
 
 export default words

@@ -4,8 +4,6 @@ import { usePathname } from 'next/navigation'
 import {
   ArrowRight,
   BookOpen,
-  BookText,
-  Building2,
   Clapperboard,
   Cpu,
   FlaskConical,

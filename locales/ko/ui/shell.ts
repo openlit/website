@@ -30,6 +30,7 @@ const words: typeof en = {
   pinSidebar: '사이드바 고정',
   collapseSidebar: '사이드바 접기',
   switchSection: '섹션 전환',
+  switchPage: '페이지 전환',
   switchProduct: '제품 전환',
   breadcrumb: '현재 위치',
   website: '웹사이트',

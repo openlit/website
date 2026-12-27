@@ -3,35 +3,43 @@ import type { Numbers } from 'lib/i18n/numbers'
 
 /** Same shape as locales/en/ui/ai-assistant.ts. */
 const words: typeof en = {
-  title: 'OPENLIT 助手',
-  hello: '有问题尽管问，活儿也能替你干。',
+  play: '▶ 开始',
+  playLabel: '玩“拆迁机器人”，AI 助手小游戏',
   approve: '批准',
   approved: '已批准',
-  asked: (q: string) => `你问：${q}`,
   waiting: '你批准之前，什么都不会改。',
-  perAnswer: (c: string) => `本次回答 ${c}`,
-  days: ['周一', '周二', '周三', '周四'],
-  qs: (n: Numbers) => [
-    {
-      ask: '给 support 设个预算',
-      answer: 'support-agent 占本周花费的一半。',
-      propose: `给 support-agent 加每天 ${n.usd(50)} 的预算提醒？`,
-      done: `提醒已开，到 ${n.usd(50)} 就响。`,
-      made: `已批准。support-agent 有了每天 ${n.usd(50)} 的预算提醒。`,
-    },
+  panels: {
+    dashboard: '看板',
+    budget: '预算',
+    evaluation: '评估',
+    alert: '告警',
+    dataset: '数据集',
+    experiment: '实验',
+  },
+  asks: (n: Numbers) => [
     {
       ask: '花费为什么突然涨了？',
-      answer: '周二 gpt-4o 重试，token 翻了一倍。',
-      propose: '在花费看板加一个按模型看重试的面板？',
-      done: '面板已加到看板上。',
-      made: '已批准。花费看板多了按模型看重试的面板。',
+      answer: '周二重试太多。做个图表？',
+      done: '这下看清楚了。',
+      made: '已批准。看板已就位。',
+    },
+    {
+      ask: '别让客服超预算',
+      answer: `每天上限 ${n.usd(50)}？`,
+      done: '再也没有意外账单。',
+      made: `已批准。每天 ${n.usd(50)} 的预算已就位。`,
+    },
+    {
+      ask: '哪个智能体最常失败？',
+      answer: '结账智能体。加个告警？',
+      done: '出事我先知道。',
+      made: '已批准。告警已就位。',
     },
     {
       ask: '试试更便宜的模型',
-      answer: 'gpt-4o 的短回复可以换成 gpt-4o-mini。',
-      propose: `把 ${n.int(200)} 条回复存成数据集并跑个实验？`,
-      done: '数据集已存好，下一步测试。',
-      made: `已批准。${n.int(200)} 条短回复已存为数据集。`,
+      answer: '先跑个实验？',
+      done: '让数据说话。',
+      made: '已批准。实验已就位。',
     },
   ],
 }

@@ -9,10 +9,10 @@ const words: typeof en = {
   roi: 'العائد',
   times: (r: string) => `${r}×`,
   on: (a: string, c: string, v: string) => rtl(`${a} · التكلفة ${c} · القيمة ${v}`),
-  off: (a: string) => `نزل ${a} عن الميزان.`,
-  empty: 'ضع وكيلًا على الميزان.',
   cheer: rtl('يستحق!'),
   poor: 'يكلّف أكثر مما يحقق.',
+  play: 'لعب',
+  playLabel: 'العب نقطة التوازن، لعبة صفحة العائد',
 }
 
 export default words

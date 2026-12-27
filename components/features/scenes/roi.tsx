@@ -1,337 +1,223 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import dynamic from 'next/dynamic'
+import { useState } from 'react'
 import { SpriteG } from '@/components/home/pixel-critters'
+import { ARM } from 'lib/roi-game'
 import { words } from 'lib/i18n/words'
 import en from '@/locales/en/ui/roi'
-import { numbers, type Numbers } from 'lib/i18n/numbers'
-import {
-  Bubble,
-  Btn,
-  Coin,
-  Gem,
-  GROUND,
-  Mover,
-  Panel,
-  sceneActive,
-  Stage,
-  T,
-  useReducedMotion,
-  useStage,
-} from './kit'
+import { numbers } from 'lib/i18n/numbers'
+import { BEAM, crate, crateTop, GEM, PIVOT, STAND } from './beam'
+import { Door, useDoor } from './game-door'
+import { Btn, Bubble, GROUND, Mover, Panel, Stage, T, textWidth, useStage, useTick } from './kit'
+import { GOLD, GREEN, LINE, ORANGE, RED } from './paint'
+import { Squares } from './squares'
 import type { SceneProps } from '.'
 
-/** Calls the latest fn every ms while the scene is on screen in a visible tab. */
-function useEvery(ms: number, fn: () => void) {
-  const ref = useRef(fn)
-  useEffect(() => {
-    ref.current = fn
-  })
-  useEffect(() => {
-    const id = window.setInterval(() => {
-      if (sceneActive()) ref.current()
-    }, ms)
-    return () => window.clearInterval(id)
-  }, [ms])
-}
-const now = () => Date.now()
-
-const ratio = (v: number, c: number) => (c ? v / c : 0)
-const fmtRoi = (n: Numbers, m: Copy, r: number) => m.times(r < 10 ? n.dec(r, 1) : n.int(r))
+// The game behind the beam: fetched when someone heads for it, never with the page.
+const loadGame = () => import('./roi-game')
+const RoiGame = dynamic(loadGame, { ssr: false })
 
 const COPY = words('roi', en)
-type Copy = (typeof COPY)['en']
 
 /*
- * ROI: a balance scale. Each agent you put on it drops its cost (coins) into
- * the left pan and the value of its results that held up (gems) into the
- * right. The beam tips by value against cost; one agent costs more than it
- * earns, and the otter notices.
+ * ROI: a balance beam. Agents land on it one at a time, each on a crate as
+ * big as what it costs, with the gems it earned beside it; the otter runs to
+ * the other side to keep it level. One costs more than it earns. The beam is
+ * also a door, into Tipping Point (roi-game.tsx).
  */
 
 const AGENTS = [
-  { cost: 34, value: 1920 },
-  { cost: 21, value: 3439 },
-  { cost: 88, value: 19 },
-  { cost: 27, value: 2610 },
+  { cost: 34, value: 1920, x: -170, weight: 1.1, gems: 2 },
+  { cost: 21, value: 3439, x: 120, weight: 0.8, gems: 3 },
+  { cost: 88, value: 19, x: -140, weight: 1.9, gems: 0 },
+  { cost: 27, value: 2610, x: 150, weight: 0.9, gems: 3 },
 ]
-const coinsOf = (i: number) => Math.ceil(AGENTS[i].cost / 12)
-const gemsOf = (i: number) => Math.ceil(AGENTS[i].value / 700)
-
-const PIVOT = { x: 800, y: 160 }
-const ARM = 230
-const DROP = 60
-const OTTER_X = 880
-const SPIN = 'cubic-bezier(0.34, 1.3, 0.5, 1)'
-// After toggling these in turn the scale is back where it started, and on
-// the way it sits with only the Copywriter on it.
-const AUTO = [2, 1, 3, 0, 1, 3, 2, 0]
-
-/** Degrees the beam tips: positive when value (right) outweighs cost. */
-function tilt(cost: number, value: number) {
-  if (!cost) return 0
-  return Math.max(-12, Math.min(12, Math.log10(value / cost) * 8))
-}
-
-function slot(n: number) {
-  return [-54 + (n % 7) * 18, -11 - Math.floor(n / 7) * 16] as const
-}
-
-function Pan({ label, tone }: { label: string; tone: string }) {
-  return (
-    <>
-      <path d="M-62 0 L0 -60 L62 0" stroke="#8a8f9c" strokeWidth={3} fill="none" />
-      <rect x={-4} y={-64} width={8} height={8} fill="#8a8f9c" />
-      <rect x={-72} y={0} width={144} height={10} fill="var(--sc-edge)" />
-      <rect x={-72} y={0} width={144} height={3} fill={tone} />
-      <rect x={-60} y={10} width={120} height={4} fill="var(--sc-body)" />
-      <T x={0} y={32} size={12} fill={tone} anchor="middle">
-        {label}
-      </T>
-    </>
-  )
-}
-
-function Readout({ cost, value, m, n }: { cost: number; value: number; m: Copy; n: Numbers }) {
-  const { k } = useStage()
-  const r = ratio(value, cost)
-  return (
-    <g transform={`translate(800 14) scale(${k}) translate(-800 -14)`}>
-      <Panel x={680} y={14} w={240} h={86}>
-        <T x={696} y={38} size={13} fill="#b0aaa0">
-          {m.cost}
-        </T>
-        <T x={904} y={38} size={14} fill="#ffd166" anchor="end">
-          {n.usd(cost)}
-        </T>
-        <T x={696} y={58} size={13} fill="#b0aaa0">
-          {m.value}
-        </T>
-        <T x={904} y={58} size={14} fill="#3fbf8f" anchor="end">
-          {n.usd(value)}
-        </T>
-        <T x={696} y={86} size={18} fill="#b0aaa0">
-          {m.roi}
-        </T>
-        <T
-          x={904}
-          y={86}
-          size={20}
-          fill={!cost ? '#85807a' : r >= 1 ? '#c6f24e' : '#ff5a4c'}
-          anchor="end"
-        >
-          {cost ? fmtRoi(n, m, r) : '-'}
-        </T>
-      </Panel>
-    </g>
-  )
-}
+const BOARD = { x: 940, y: 6, w: 202, h: 104 }
+const PLAY = { x: 962, y: 122, w: 180, h: 46 }
 
 export default function RoiScene({ locale, label }: SceneProps) {
   const m = COPY[locale]
-  const n = useMemo(() => numbers(locale), [locale])
-  const reduce = useReducedMotion()
-  // Agents on the scale, in the order they went on; and those whose drop has landed.
-  const [order, setOrder] = useState<number[]>([0])
-  const [landed, setLanded] = useState<number[]>([0])
-  const [gen, setGen] = useState([0, 0, 0, 0])
-  const [say, setSay] = useState<{
-    text: string
-    tone: 'lime' | 'orange' | 'white'
-    n: number
-  } | null>(null)
+  const n = numbers(locale)
+  const [picked, setPicked] = useState({ i: 0, times: 0, tick: 0 })
+  const [landed, setLanded] = useState('')
   const [status, setStatus] = useState('')
-  const touched = useRef(0)
-  const step = useRef(0)
+  const way = useDoor(loadGame, () => setStatus(''))
+  const tick = useTick(4600 + (picked.times % 2), !way.playing)
+  const at = (picked.i + tick - picked.tick) % AGENTS.length
+  const turn = `${picked.times}-${tick}`
+  const down = landed === turn
+  const a = AGENTS[at]
+  const roi = a.value / a.cost
+  const poor = roi < 1
+  const line = m.on(m.agents[at], n.usd(a.cost), n.usd(a.value))
+  const said = !down ? m.agents[at] : poor ? m.poor : m.cheer
 
-  const cost = landed.reduce((s, i) => s + AGENTS[i].cost, 0)
-  const value = landed.reduce((s, i) => s + AGENTS[i].value, 0)
-  const deg = tilt(cost, value)
-  const rad = (deg * Math.PI) / 180
-  const left = { x: PIVOT.x - ARM * Math.cos(rad), y: PIVOT.y - ARM * Math.sin(rad) + DROP }
-  const right = { x: PIVOT.x + ARM * Math.cos(rad), y: PIVOT.y + ARM * Math.sin(rad) + DROP }
-  const ease = reduce ? 'none' : `transform 900ms ${SPIN}`
-  const happy = cost > 0 && value > cost
-
-  const toggle = useCallback(
-    (i: number) => {
-      const name = m.agents[i]
-      if (order.includes(i)) {
-        setOrder((o) => o.filter((x) => x !== i))
-        setLanded((l) => l.filter((x) => x !== i))
-        setSay({ text: m.off(name), tone: 'white', n: now() })
-        setStatus(m.off(name))
-        return
-      }
-      setOrder((o) => [...o, i])
-      setGen((g) => g.map((v, j) => (j === i ? v + 1 : v)))
-      const text = m.on(name, n.usd(AGENTS[i].cost), n.usd(AGENTS[i].value))
-      setSay({ text, tone: AGENTS[i].value > AGENTS[i].cost ? 'lime' : 'orange', n: now() })
-      setStatus(text)
-    },
-    [order, m, n]
-  )
-
-  const land = useCallback((i: number) => {
-    setLanded((l) => (l.includes(i) ? l : [...l, i]))
-  }, [])
-
-  // Once it's settled, the otter has its say about the total.
-  useEffect(() => {
-    if (!landed.length) return
-    const id = window.setTimeout(() => {
-      const c = landed.reduce((s, i) => s + AGENTS[i].cost, 0)
-      const v = landed.reduce((s, i) => s + AGENTS[i].value, 0)
-      if (v < c) {
-        setSay({ text: m.poor, tone: 'orange', n: now() })
-        setStatus(`${m.poor} ${m.roi} ${fmtRoi(n, m, ratio(v, c))}`)
-      }
-    }, 1400)
-    return () => window.clearTimeout(id)
-  }, [landed, m, n])
-
-  useEvery(2600, () => {
-    if (now() - touched.current < 5000) return
-    toggle(AUTO[step.current++ % AUTO.length])
-  })
-
-  const user = (i: number) => {
-    touched.current = now()
-    toggle(i)
+  const pick = (i: number) => {
+    setPicked((p) => ({ i, times: p.times + 1, tick }))
+    const { cost, value } = AGENTS[i]
+    setStatus(m.on(m.agents[i], n.usd(cost), n.usd(value)))
   }
-
-  // Where each agent's coins and gems sit: stacked in the order they went on.
-  const stacks = order.map((i, at) => {
-    const before = order.slice(0, at)
-    return {
-      i,
-      coin0: before.reduce((n, j) => n + coinsOf(j), 0),
-      gem0: before.reduce((n, j) => n + gemsOf(j), 0),
-      down: landed.includes(i),
-    }
-  })
-
-  const items = (side: 'coin' | 'gem') =>
-    stacks.flatMap((s) => {
-      const n = side === 'coin' ? coinsOf(s.i) : gemsOf(s.i)
-      // The side with more to drop finishes last: its last one lands the agent.
-      const lastSide = coinsOf(s.i) > gemsOf(s.i) ? 'coin' : 'gem'
-      const at = side === 'coin' ? s.coin0 : s.gem0
-      return Array.from({ length: n }, (_, j) => {
-        const [x, y] = slot(at + j)
-        const body = side === 'coin' ? <Coin x={0} y={0} /> : <Gem x={0} y={0} />
-        if (s.down) {
-          return (
-            <g key={`${side}${s.i}-${j}`} transform={`translate(${x} ${y})`}>
-              {body}
-            </g>
-          )
-        }
-        return (
-          <Mover
-            key={`${side}${s.i}-${gen[s.i]}-${j}`}
-            path={[
-              [x, y - 300],
-              [x, y],
-            ]}
-            ms={520}
-            delay={j * 110}
-            onDone={j === n - 1 && side === lastSide ? () => land(s.i) : undefined}
-          >
-            {body}
-          </Mover>
-        )
-      })
-    })
 
   return (
     <Stage
       label={label}
       status={status}
-      controls={m.agents.map((a, i) => (
+      onTap={() => pick((at + 1) % AGENTS.length)}
+      playing={way.playing}
+      over={(f) =>
+        way.playing ? (
+          <RoiGame locale={locale} onExit={way.leave} />
+        ) : (
+          <Door
+            way={way}
+            label={m.playLabel}
+            frame={f}
+            at={{ x: PIVOT.x - ARM - 20, y: 0, w: 652, h: GROUND }}
+          />
+        )
+      }
+      controls={AGENTS.map((_, i) => (
         <Btn
-          key={a}
-          onClick={() => user(i)}
-          pressed={order.includes(i)}
+          key={i}
+          onClick={() => pick(i)}
+          pressed={at === i}
           tone={AGENTS[i].value > AGENTS[i].cost ? 'lime' : 'orange'}
         >
-          {a}
+          {m.agents[i]}
         </Btn>
       ))}
     >
-      {/* Side extras: an otter at its laptop and a lantern. */}
-      <SpriteG name="laptop" x={300} y={GROUND} px={4} />
-      <SpriteG name="lantern" x={1320} y={GROUND} px={4} flip />
-
-      {/* The post. */}
-      <rect x={740} y={GROUND - 14} width={120} height={14} fill="var(--sc-edge)" />
-      <rect x={740} y={GROUND - 14} width={120} height={3} fill="#fa7904" />
-      <rect x={790} y={PIVOT.y} width={20} height={GROUND - 14 - PIVOT.y} fill="var(--sc-body)" />
-      <rect x={790} y={PIVOT.y} width={4} height={GROUND - 14 - PIVOT.y} fill="var(--sc-edge)" />
-
-      {/* The beam, tipping about the pivot. */}
-      <g
-        style={{
-          transform: `rotate(${deg}deg)`,
-          transformBox: 'view-box',
-          transformOrigin: `${PIVOT.x}px ${PIVOT.y}px`,
-          transition: ease,
-        }}
-      >
-        <rect
-          x={PIVOT.x - ARM - 6}
-          y={PIVOT.y - 6}
-          width={ARM * 2 + 12}
-          height={12}
-          fill="var(--sc-edge)"
-        />
-        <rect
-          x={PIVOT.x - ARM - 6}
-          y={PIVOT.y - 6}
-          width={ARM * 2 + 12}
-          height={3}
-          fill="#8a8f9c"
-        />
-        {[-ARM, -ARM / 2, ARM / 2, ARM].map((d) => (
-          <rect
-            key={d}
-            x={PIVOT.x + d - 3}
-            y={PIVOT.y - 2}
-            width={6}
-            height={6}
-            fill="var(--sc-deep)"
-          />
-        ))}
-        <rect x={PIVOT.x - 3} y={PIVOT.y - 40} width={6} height={34} fill="#fa7904" />
-      </g>
-      <rect x={PIVOT.x - 12} y={PIVOT.y - 12} width={24} height={24} fill="#fa7904" />
-      <rect x={PIVOT.x - 4} y={PIVOT.y - 4} width={8} height={8} fill="var(--sc-deep)" />
-
-      {/* The pans hang level and follow the beam's ends. */}
-      <g style={{ transform: `translate(${left.x}px, ${left.y}px)`, transition: ease }}>
-        <Pan label={m.cost} tone="#ffd166" />
-        {items('coin')}
-      </g>
-      <g style={{ transform: `translate(${right.x}px, ${right.y}px)`, transition: ease }}>
-        <Pan label={m.value} tone="#3fbf8f" />
-        {items('gem')}
-      </g>
-
-      <Readout cost={cost} value={value} m={m} n={n} />
-
-      {happy ? (
-        <g key={`hop${landed.length}${cost}`} className="rv-hop">
-          <SpriteG name="otter" x={OTTER_X} y={GROUND} px={4} />
+      <Squares of={STAND} />
+      <g transform={`translate(${PIVOT.x} ${PIVOT.y})`}>
+        {/* It dips under the crate; the otter's weight brings most of it back. */}
+        <g
+          className="sc-ease"
+          style={{
+            transform: `rotate(${down ? (Math.sign(a.x) * a.weight * 2.4).toFixed(1) : 0}deg)`,
+          }}
+        >
+          <Squares of={BEAM} />
+          <g className="sc-ease" style={{ transform: `translateX(${down ? -a.x : 20}px)` }}>
+            <SpriteG
+              name={down && poor ? 'stressed' : 'otter'}
+              x={0}
+              y={0}
+              px={poor && down ? 3 : 4}
+            />
+          </g>
+          {down ? (
+            <g transform={`translate(${a.x} 0)`}>
+              <Agent weight={a.weight} poor={poor} tag={m.times(n.dec(roi, roi < 10 ? 1 : 0))} />
+              {Array.from({ length: a.gems }, (_, i) => (
+                <g key={i} transform={`translate(${46 + i * 26} 0)`} className="rv-pop">
+                  <Squares of={GEM} />
+                </g>
+              ))}
+            </g>
+          ) : null}
         </g>
-      ) : (
-        <SpriteG name={cost ? 'stressed' : 'otter'} x={OTTER_X + 10} y={GROUND} px={cost ? 3 : 4} />
-      )}
+        {down ? null : (
+          <Mover
+            key={turn}
+            path={[
+              [a.x, -330],
+              [a.x, 0],
+            ]}
+            ms={620}
+            delay={700}
+            onDone={() => setLanded(turn)}
+          >
+            <Agent weight={a.weight} poor={poor} />
+          </Mover>
+        )}
+      </g>
 
-      {say ? (
-        <Bubble key={say.n} x={OTTER_X} y={GROUND - 80} text={say.text} tone={say.tone} />
-      ) : (
-        <Bubble x={OTTER_X} y={GROUND - 80} text={happy ? m.cheer : m.empty} tone="lime" />
-      )}
+      <Board
+        rows={[
+          [m.cost, n.usd(a.cost), GOLD],
+          [m.value, n.usd(a.value), GREEN],
+          [m.roi, m.times(n.dec(roi, roi < 10 ? 1 : 0)), poor ? RED : '#c6f24e'],
+        ]}
+      />
+      <Panel {...PLAY} logo>
+        <T
+          x={PLAY.x + PLAY.w / 2}
+          y={PLAY.y + 30}
+          size={way.near ? 22 : 20}
+          fill={ORANGE}
+          anchor="middle"
+          weight={700}
+        >
+          {m.play}
+        </T>
+      </Panel>
+
+      <SpriteG name="laptop" x={330} y={GROUND} px={4} />
+      <SpriteG name="lantern" x={1290} y={GROUND} px={4} flip />
+      <Bubble
+        key={`say-${turn}-${down}`}
+        x={PIVOT.x + a.x}
+        y={GROUND + 2}
+        text={picked.times && tick === picked.tick ? line : said}
+        tone={poor ? 'orange' : 'lime'}
+        below
+      />
     </Stage>
+  )
+}
+
+/** An agent on the crate it costs, its foot on (0, 0), and what it earns for each dollar. */
+function Agent({ weight, poor, tag }: { weight: number; poor: boolean; tag?: string }) {
+  const { k } = useStage()
+  const size = k > 1 ? 19 : 15
+  const top = -crateTop(weight)
+  const w = tag ? textWidth(tag, size) + 10 : 0
+  return (
+    <>
+      <Squares of={crate(weight, poor)} />
+      <SpriteG name="bot" x={0} y={top} px={3} />
+      {tag ? (
+        <>
+          <rect x={-w / 2 - 3} y={top - 56 - size} width={w + 6} height={size + 11} fill={LINE} />
+          <rect
+            x={-w / 2}
+            y={top - 53 - size}
+            width={w}
+            height={size + 5}
+            fill={poor ? RED : '#c6f24e'}
+          />
+          <T x={0} y={top - 53} size={size} anchor="middle" fill={LINE} weight={700}>
+            {tag}
+          </T>
+        </>
+      ) : null}
+    </>
+  )
+}
+
+/** Cost, value and what they make: the table on the ROI page, for whoever is on the beam. */
+function Board({ rows }: { rows: [label: string, value: string, fill: string][] }) {
+  const { k } = useStage()
+  const { x, y, w, h } = BOARD
+  return (
+    <Panel x={x} y={y} w={w} h={h} logo>
+      {rows.map(([name, value, fill], i) => (
+        <g key={i}>
+          <T x={x + 14} y={y + 28 + i * 30} size={k > 1 ? 16 : 13} fill="#b0aaa0">
+            {name}
+          </T>
+          <T
+            x={x + w - 14}
+            y={y + 28 + i * 30}
+            size={(k > 1 ? 17 : 14) + (i === 2 ? 3 : 0)}
+            fill={fill}
+            anchor="end"
+          >
+            {value}
+          </T>
+        </g>
+      ))}
+    </Panel>
   )
 }

@@ -6,13 +6,10 @@ const words: typeof en = {
   connect: (s: string) => `توصيل ${s}`,
   signals: ['التتبعات', 'المقاييس', 'السجلات'],
   copies: 'النسخ المنشأة',
-  connected: 'متصل',
-  zero: rtl('لا نسخ'),
   reading: (s: string) => rtl(`نقرأ ${s} في مكانه، دون نسخ أي شيء.`),
-  readingStatus: (s: string, n: number) =>
-    `تم توصيل ${s} وقراءته في مكانه. المخازن المتصلة: ${n} من 4. النسخ المنشأة: 0.`,
-  closed: (s: string, n: number) => `تم فصل ${s}. المخازن المتصلة: ${n} من 4. النسخ المنشأة: 0.`,
-  closedSay: (s: string) => rtl(`أُغلق صمام ${s}.`),
+  readingStatus: (s: string) => `تم توصيل ${s} وقراءته في مكانه. النسخ المنشأة: 0.`,
+  play: 'لعب',
+  playLabel: 'العب وصل الأنابيب، لعبة صفحة مصادر البيانات',
 }
 
 export default words

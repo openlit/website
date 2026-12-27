@@ -73,11 +73,10 @@
 
 /* A touch target of at least 44 by 44px on touch screens, without
    changing what is drawn: an invisible box centred on the control. The
-   control needs position: relative (Button has it). Not on .cta-line, whose
-   ::before draws its moving outline. */
+   control needs position: relative (Button has it). */
 @utility hit {
   @media (pointer: coarse) {
-    &:not(.cta-line)::before {
+    &::before {
       content: '';
       position: absolute;
       top: 50%;
@@ -207,10 +206,6 @@
     @apply no-underline;
   }
 
-  .csl-entry {
-    @apply my-5;
-  }
-
   /* https://stackoverflow.com/questions/61083813/how-to-avoid-internal-autofill-selected-style-to-be-applied */
   input:-webkit-autofill,
   input:-webkit-autofill:focus {
@@ -269,10 +264,6 @@
   }
   [dir='rtl'] :is(.lucide-arrow-right, .lucide-arrow-left, .lucide-chevron-right) {
     scale: -1 1;
-  }
-
-  .katex-display {
-    overflow: auto hidden;
   }
 
   .content-header-link {
@@ -437,12 +428,6 @@
   line-gap-override: 0%;
 }
 
-@property --cta-line-angle {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
-}
-
 /* Site styles sit in the components layer, so utilities (lg:hidden, mt-6…) still win over them. */
 @layer components {
   /* ─── Feature pages ───────────────────────────────────────────────────────
@@ -507,6 +492,44 @@
     }
   }
 
+  /* A call travelling a route (features/route-flow.tsx): down on phones, across from sm. */
+  .rt-panel[inert] .rt-packet {
+    animation: none;
+  }
+  .rt-packet {
+    inset: 0;
+    height: 8px;
+    animation: rt-down 1.6s linear infinite;
+  }
+  @keyframes rt-down {
+    from {
+      transform: translateY(-8px);
+    }
+    to {
+      transform: translateY(28px);
+    }
+  }
+  @keyframes rt-across {
+    from {
+      transform: translateX(-10px);
+    }
+    to {
+      transform: translateX(48px);
+    }
+  }
+  @media (min-width: 640px) {
+    .rt-packet {
+      width: 10px;
+      height: auto;
+      animation-name: rt-across;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rt-packet {
+      display: none;
+    }
+  }
+
   /* ─── Caveman type and spacing scale ──────────────────────────────────────
    Measured from caveman.so: sizes are fluid with the page's width. Here they
    follow the content column (a size container), so the sidebar doesn't skew
@@ -539,7 +562,8 @@
    their own --x and nothing moves. */
   .rv-log {
     transform: translateX(var(--x, 0px));
-    animation: rv-drift linear infinite;
+    /* Its pace and beat come from river-scene.tsx, as the ripples' do. */
+    animation: rv-drift infinite;
   }
   @keyframes rv-drift {
     from {
@@ -562,11 +586,11 @@
     }
   }
   .rv-ripple {
-    animation: rv-ripple linear infinite;
+    animation: rv-ripple infinite;
   }
   @keyframes rv-ripple {
     to {
-      stroke-dashoffset: -240;
+      transform: translateX(-240px);
     }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -654,6 +678,7 @@
    Parts drawn for one only (sun or moon, kites or stars) carry rv-day or
    rv-night. */
   :root {
+    --rt-out: #b91c1c;
     --rv-far: #c9d6e2;
     --rv-far-top: #e2eaf2;
     --rv-near: #8fb86a;
@@ -666,6 +691,7 @@
     --rv-shadow: oklch(0.87 0 0);
   }
   .dark {
+    --rt-out: #ff8f85;
     --rv-far: #121722;
     --rv-far-top: #222a3a;
     --rv-near: #11180f;
@@ -838,14 +864,32 @@
       opacity: 0;
     }
   }
-  .sc-grow {
+  /* A stack of questions on the Topics page taking one more. */
+  .sc-join {
+    animation: sc-join 0.45s var(--ease-out);
     transform-box: fill-box;
     transform-origin: 50% 100%;
-    transition: transform 500ms var(--ease-out);
+  }
+  @keyframes sc-join {
+    30% {
+      transform: scale(1.1, 0.88);
+    }
+    65% {
+      transform: scale(0.96, 1.05);
+    }
   }
   .sc-ease {
     transition: transform 600ms cubic-bezier(0.77, 0, 0.175, 1);
     transform-box: view-box;
+  }
+  /* A scene making way for its game, and coming back. */
+  .sc-back,
+  .sc-away {
+    transition: opacity 0.25s ease-out;
+  }
+  .sc-away {
+    opacity: 0;
+    pointer-events: none;
   }
   .sc-fade {
     transition: opacity 300ms var(--ease-out);
@@ -855,30 +899,60 @@
       transition: none;
     }
   }
-  .sc-beam {
-    transform-box: fill-box;
-    transform-origin: 0% 50%;
-    animation: sc-beam 1.6s steps(6, jump-none) infinite;
+  /* A sprite's step, while something else carries it along. */
+  .sc-walk {
+    animation: sc-walk 0.3s steps(2, jump-none) infinite alternate;
   }
-  @keyframes sc-beam {
-    0%,
-    100% {
-      opacity: 0.15;
+  @keyframes sc-walk {
+    to {
+      transform: translateY(-5px);
     }
-    50% {
-      opacity: 0.85;
+  }
+  /* A load on a crane, about the point it hangs from (0, 0 of its group). */
+  .sc-sway {
+    animation: sc-sway 1.9s ease-in-out infinite alternate;
+  }
+  @keyframes sc-sway {
+    from {
+      transform: rotate(-3deg);
     }
+    to {
+      transform: rotate(3deg);
+    }
+  }
+  /* A big wheel about its hub, and its cabins, which turn back to hang straight. */
+  .sc-wheel {
+    animation: sc-wheel 40s linear infinite;
+  }
+  .sc-wheel-back {
+    animation-direction: reverse;
+  }
+  @keyframes sc-wheel {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .sc-tint {
+    transition:
+      fill 0.5s var(--ease-out),
+      opacity 0.5s var(--ease-out);
   }
   @media (prefers-reduced-motion: reduce) {
+    .sc-walk,
+    .sc-wheel,
+    .sc-sway {
+      animation: none;
+    }
     .sc-blink,
-    .sc-rise,
-    .sc-beam {
+    .sc-join,
+    .sc-rise {
       animation: none;
     }
     .sc-rise {
       opacity: 0;
     }
-    .sc-grow,
+    .sc-back,
+    .sc-away,
     .sc-ease {
       transition: none;
     }
@@ -905,37 +979,54 @@
   .rv-paused *::after {
     animation-play-state: paused !important;
   }
+  /* Not a hero's entrance, which plays once: a page opened in a background tab
+     is all there when you get to it. */
+  .rv-paused .fp-rise {
+    animation-play-state: running !important;
+  }
 
-  /* The Cloud button's ring: the platform's chat-box line, a soft brand gradient
-   cut to 1px that slowly goes round. */
-  .cta-line::before {
-    content: '';
+  /* The Cloud button's ring (Button's `ring`): the platform's chat-box line, a
+   soft brand gradient cut to 1px that slowly goes round. The gradient is a
+   square that turns behind the cut-out, so the graphics chip does it alone. */
+  .cta-ring {
     position: absolute;
     inset: -1px;
     padding: 1px;
     border-radius: inherit;
+    overflow: hidden;
+    opacity: 0.8;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    pointer-events: none;
+  }
+  .cta-ring::before {
+    content: '';
+    position: absolute;
+    left: -5%;
+    top: 50%;
+    width: 110%;
+    aspect-ratio: 1;
     background: conic-gradient(
-      from var(--cta-line-angle),
       var(--shell-brand),
       oklch(0.78 0.13 70) 90deg,
       color-mix(in oklch, var(--shell-brand) 15%, var(--shell-border)) 180deg,
       oklch(0.66 0.16 20) 270deg,
       var(--shell-brand) 360deg
     );
-    opacity: 0.8;
-    mask:
-      linear-gradient(#000 0 0) content-box exclude,
-      linear-gradient(#000 0 0);
-    animation: cta-line 6s linear infinite;
-    pointer-events: none;
+    transform: translateY(-50%);
+    animation: cta-ring 6s linear infinite;
   }
-  @keyframes cta-line {
+  @keyframes cta-ring {
+    from {
+      transform: translateY(-50%) rotate(0deg);
+    }
     to {
-      --cta-line-angle: 360deg;
+      transform: translateY(-50%) rotate(360deg);
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .cta-line::before {
+    .cta-ring::before {
       animation: none;
     }
   }
@@ -1725,6 +1816,11 @@
 
   /* Closing call (cf-cta.tsx): the box leans towards the pointer, dithered
    orange with a warm glow, icon tiles drifting, a strip scrolling past. */
+  .cta-web {
+    /* The web's margin round the box, from the section's own width. */
+    --gx: clamp(1.25rem, 10cqi - 0.75rem, 8rem);
+    --gy: calc(var(--gx) + 1.5rem);
+  }
   .cta-box {
     transform: translate3d(0, 0, 0);
     transition: transform 0.5s var(--ease-out);

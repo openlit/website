@@ -14,7 +14,6 @@ const words: typeof en = {
   hideAnswer: '收起答案',
   answer: '答案',
   measures: 'OpenLIT 衡量什么',
-  playScene: '和场景互动',
   agentConfirm: (what: string) => `一个 AI 智能体想要：${what}。允许吗？`,
 }
 

@@ -1,5 +1,5 @@
 # Fast checks (a few seconds). The full gate, with the production build, is
-# `yarn verify`: run it before you push (AGENTS.md, "Before you commit").
+# `yarn verify`: run it before you push (AGENTS.md).
 npx --no-install lint-staged
 node scripts/check-i18n.mjs
 yarn test

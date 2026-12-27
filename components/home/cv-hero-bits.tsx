@@ -2,7 +2,6 @@
 
 import { useContext, useEffect, useState } from 'react'
 import { CheckIcon } from 'lucide-react'
-import Link from 'next/link'
 import { GithubContext } from 'contexts/github'
 import { GET_STARTED_URL } from '@/components/shell/links'
 import { WaitlistButton } from '@/components/shell/waitlist'
@@ -111,7 +110,7 @@ export function HeroStars({ locale = 'en' }: { locale?: Locale }) {
 export function HeroCtas({ locale = 'en' }: { locale?: Locale }) {
   const C = pageWords(locale, 'home', { HOME_CTA }).HOME_CTA
   return (
-    <WaitlistButton variant="outline" size="lg" className="cta-line min-w-44 text-fp-ink">
+    <WaitlistButton variant="outline" size="lg" ring className="min-w-44 text-fp-ink">
       {C.waitlist}
     </WaitlistButton>
   )

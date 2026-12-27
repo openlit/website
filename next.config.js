@@ -77,6 +77,8 @@ module.exports = () => {
       // faster repeat visits. A changed picture needs a new file name.
       minimumCacheTTL: 604800,
       remotePatterns: [
+        // The videos page's lead thumbnail (components/videos/video-card.tsx).
+        { protocol: 'https', hostname: '*.ytimg.com', pathname: '/vi/**' },
         {
           protocol: 'https',
           hostname: 'github.com',
@@ -134,6 +136,7 @@ module.exports = () => {
         },
         { source: '/.well-known/api-catalog', destination: '/oauth/api-catalog' },
         { source: '/index.md', destination: '/markdown' },
+        { source: '/blogs/:slug.md', destination: '/markdown/blogs/:slug' },
         { source: '/features.md', destination: '/markdown/features' },
         { source: '/features/:slug.md', destination: '/markdown/features/:slug' },
         { source: '/pricing.md', destination: '/markdown/pricing' },

@@ -5,7 +5,6 @@ import { usePathname } from 'next/navigation'
 import { useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 import {
   ArrowUpRightIcon,
-  Building2Icon,
   ChevronRightIcon,
   ChevronsUpDownIcon,
   ClapperboardIcon,
@@ -65,7 +64,8 @@ export type Dest = {
   match: (path: string) => boolean
 }
 
-const under = (prefix: string) => (path: string) => path === prefix || path.startsWith(`${prefix}/`)
+export const under = (prefix: string) => (path: string) =>
+  path === prefix || path.startsWith(`${prefix}/`)
 
 /** A feature's destination; its name is already in the page's language (nav data). */
 const featureDest = (f: NavFeature): Dest => ({
@@ -150,7 +150,7 @@ const ALL_COMPARISONS: Dest = {
   match: (p) => p === '/compare',
 }
 
-const ALL_FEATURES: Dest = {
+export const ALL_FEATURES: Dest = {
   key: 'features-all',
   href: '/features',
   label: EN.dests['features-all'],

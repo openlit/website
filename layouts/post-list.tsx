@@ -63,7 +63,7 @@ export const BLOG_CATEGORIES = [
   },
 ] as const
 
-export type BlogCategory = (typeof BLOG_CATEGORIES)[number]['value']
+type BlogCategory = (typeof BLOG_CATEGORIES)[number]['value']
 
 export function categoriesOf(post: CoreContent<Blog>): BlogCategory[] {
   const text = [post.slug, post.title, ...(post.tags ?? [])].join(' ').toLowerCase()

@@ -11,7 +11,7 @@ import { pageWords } from '../lib/i18n/words'
  * number costs more trust than it earns. Bump `updated` on every review.
  */
 
-export type GuideTool = {
+type GuideTool = {
   name: string
   url: string
   /** One-line "best for" label used in the TL;DR and table. */

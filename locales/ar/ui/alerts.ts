@@ -6,22 +6,17 @@ const words: typeof en = {
   raise: 'رفع الحد',
   lower: 'خفض الحد',
   spike: 'إحداث قفزة',
-  spikeSoon: 'قفزة في الإنفاق في الطريق.',
   lineAt: (v: string) => `انتقل حد التنبيه إلى ${v} في الساعة.`,
-  fired: (x: string) =>
-    `أُرسل تنبيه إلى قناة \u200e#ai-cost: إنفاق checkout أعلى من المعتاد ${x} مرات.`,
-  card: (x: string) => rtl(`إنفاق checkout: ${x}× المعتاد`),
-  grouped: (v: string) => rtl(`فحوص فوق الحد: ${v}، برسالة واحدة`),
-  resolved: 'انتهى التنبيه: عاد الإنفاق تحت الحد.',
+  fired: (name: string, x: string) =>
+    `أُرسل تنبيه إلى قناة \u200e#ai-cost: إنفاق ${name} أعلى من المعتاد ${x} مرات.`,
+  card: (x: string) => rtl(`${x}× المعتاد`),
   firing: 'تنبيه نشط',
-  ok: 'انتهى',
-  now: 'الآن',
-  app: 'تطبيق',
-  spend: 'الإنفاق',
-  line: 'الحد',
   alertAt: (v: string) => `تنبيه عند ${v}`,
-  otterFire: 'قفز الإنفاق. أُرسلت رسالة واحدة.',
-  otterCalm: 'عاد تحت الحد.',
+  otterFire: 'تجاوز الخط. أُرسلت رسالة واحدة.',
+  otterDone: 'عاد الإنفاق إلى المعتاد.',
+  otterCalm: 'الإنفاق يرتفع.',
+  play: 'لعب',
+  playLabel: 'العب اضرب القفزة، لعبة صفحة التنبيهات',
 }
 
 export default words

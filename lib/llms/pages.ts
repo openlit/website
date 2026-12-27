@@ -1,3 +1,4 @@
+import { postLinks, type Post } from './blog'
 import competitors, { compareFaq, type Competitor } from 'data/comparisons'
 import BEST_GUIDES, {
   alternativesShortAnswer,
@@ -471,6 +472,9 @@ function featureMarkdown(f: Feature) {
   const steps = f.ways.map((w, i) => `${i + 1}. **${w.title}**: ${w.body}`).join('\n')
   const stats = f.stats.map((s) => `- **${s.value}** ${s.label}`).join('\n')
   const caps = f.capabilities.map((c) => `- **${c.title}**: ${c.body}`).join('\n')
+  const routing = f.routing
+    ? `\n## ${f.routing.title}\n\n${f.routing.modes.map((m) => `- **${m.tab}: ${m.title}**. ${m.body}${m.plans ? ` (${m.plans})` : ''}`).join('\n')}\n`
+    : ''
   const library = f.library
     ? `\n## ${f.library.title}\n\n${f.library.groups.map((g) => `- **${g.name}**: ${g.items.join(', ')}`).join('\n')}\n`
     : ''
@@ -492,7 +496,7 @@ ${f.cloud ? '- Availability: OpenLIT Cloud and Enterprise\n' : ''}
 ${f.hero.line} ${f.hero.pixel}.
 
 ${f.sub}
-
+${routing}
 ## How it works
 
 ${steps}
@@ -678,7 +682,7 @@ const LLMS_KEY_PAGES: { label: string; href: string; note?: string }[] = [
   { label: 'vs Helicone', href: `${SITE}/compare/openlit-vs-helicone` },
 ]
 
-export function buildLlmsTxt() {
+export function buildLlmsTxt(posts: Post[]) {
   const keyPages = LLMS_KEY_PAGES.map(
     (page) => `- [${page.label}](${page.href})${page.note ? `: ${page.note}` : ''}`
   ).join('\n')
@@ -711,6 +715,10 @@ ${HOME_DEFINITION}
 ## Key pages
 
 ${keyPages}
+
+## Blog posts (Markdown)
+
+${postLinks(posts)}
 
 ## Optional
 

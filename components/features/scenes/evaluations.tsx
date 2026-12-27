@@ -1,131 +1,83 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import dynamic from 'next/dynamic'
+import { useEffect, useState } from 'react'
+import { useReducedMotion } from 'lib/motion'
 import { SpriteG } from '@/components/home/pixel-critters'
 import { words } from 'lib/i18n/words'
 import en from '@/locales/en/ui/evaluations'
-import { numbers, type Numbers } from 'lib/i18n/numbers'
-import {
-  Bubble,
-  Btn,
-  GROUND,
-  Mover,
-  Panel,
-  Stage,
-  T,
-  useReducedMotion,
-  useStage,
-  sceneActive,
-} from './kit'
+import { numbers } from 'lib/i18n/numbers'
+import { BOARD, CARD, cardOf, COURT, FAIL, mark, WAYS, wig } from './court'
+import { Door, useDoor } from './game-door'
+import { Btn, Bubble, GROUND, Mover, Panel, Stage, T, useStage, useTick } from './kit'
+import { RED } from './paint'
+import { Squares } from './squares'
 import type { SceneProps } from '.'
 
-/** Calls the latest fn every ms while the scene is on screen in a visible tab. */
-function useEvery(ms: number, fn: () => void) {
-  const ref = useRef(fn)
-  useEffect(() => {
-    ref.current = fn
-  })
-  useEffect(() => {
-    const id = window.setInterval(() => {
-      if (sceneActive()) ref.current()
-    }, ms)
-    return () => window.clearInterval(id)
-  }, [ms])
-}
-const now = () => Date.now()
+// The game behind the courthouse: fetched when someone heads for it, never with the page.
+const loadGame = () => import('./evaluations-game')
+const EvaluationsGame = dynamic(loadGame, { ssr: false })
 
 const COPY = words('evaluations', en)
-type Copy = (typeof COPY)['en']
 
 /*
- * Evaluations: a judge's bench over a conveyor. Answers roll in on cards,
- * stop under the stamp, and get a hidden relevance score revealed and a
- * PASS or FAIL by the bar you set. Moving the bar saves a new version of the
- * score, and the pass rate of the same recent answers changes with it.
+ * Evaluations: a courthouse for answers. The otter, in its wig, judges them
+ * one at a time: each gets a score, then a tick or a cross by the bar you
+ * set, and the failed ones go to the shredder. Moving the bar saves a new
+ * version of the score, and the pass rate of the same recent answers changes
+ * with it. The courthouse is also a door, into You Be the Judge
+ * (evaluations-game.tsx).
  */
 
-const SCORES = [0.92, 0.81, 0.74, 0.42, 0.12, 0.88, 0.58, 0.77, 0.33, 0.95]
 const BARS = [0.5, 0.7, 0.85]
-const BELT = GROUND - 24
-const STOP = 800
-const MARK = 76
-const CARD_W = 260
-const CARD_H = 72
-const PUNCH = 54
+const ANSWERS = [
+  { score: 0.92, asked: 0, about: 0, polite: true, source: true, coins: 1 },
+  { score: 0.12, asked: 3, about: 1, polite: false, source: false, coins: 3 },
+  { score: 0.81, asked: 2, about: 2, polite: true, source: true, coins: 3 },
+  { score: 0.42, asked: 1, about: 2, polite: true, source: false, coins: 1 },
+  { score: 0.95, asked: 3, about: 3, polite: true, source: true, coins: 1 },
+  { score: 0.58, asked: 0, about: 0, polite: true, source: false, coins: 3 },
+  { score: 0.74, asked: 1, about: 1, polite: true, source: false, coins: 1 },
+  { score: 0.33, asked: 2, about: 0, polite: false, source: true, coins: 1 },
+]
+/** Milliseconds each answer is up, and how long before the stamp comes down. */
+const TURN_MS = 3000
+const STAMP_MS = 1100
+const RATE = { x: 1016, y: 34, w: 134 }
+/** The bar's sign, clear of the numbers beside it. */
+const SIGN = { ...BOARD, x: 590, w: 418 }
+const QUEUE = [270, 340, 410]
+const PEOPLE = [1210, 1270]
 
-type Card = { id: number; a: number; leg: 'in' | 'wait' | 'out'; ok?: boolean }
+const CARDS = ANSWERS.map((a) => <Squares key={a.score} of={cardOf(a)} />)
+const TICK = <Squares of={mark(true, 13, '#1f9d63')} />
+const CROSS = <Squares of={mark(false, 13, RED)} />
+// Only the shredder: the pups' side has the numbers here.
+const SHREDDER = WAYS.filter(([x, y]) => x < CARD.x && y > 225)
 
-function CardBody({ text, card, m, n }: { text: string; card: Card; m: Copy; n: Numbers }) {
-  const s = SCORES[card.a]
-  const tone = card.ok ? '#c6f24e' : '#ff5a4c'
-  return (
-    <Panel x={-CARD_W / 2} y={-CARD_H} w={CARD_W} h={CARD_H} edge="var(--sc-edge)" fill="#f6f2ea">
-      <T x={-CARD_W / 2 + 14} y={-CARD_H + 26} size={11} fill="#120c08">
-        {text}
-      </T>
-      <rect x={-CARD_W / 2 + 14} y={-CARD_H + 34} width={110} height={3} fill="#b0aaa0" />
-      {card.ok !== undefined && (
-        <g className="rv-pop">
-          <T x={-CARD_W / 2 + 14} y={-14} size={14} fill="#120c08">
-            {n.dec(s, 2)}
-          </T>
-          <rect x={MARK - 38} y={-38} width={76} height={28} fill={tone} />
-          <rect x={MARK - 35} y={-35} width={70} height={22} fill="var(--sc-deep)" />
-          <T x={MARK} y={-19} size={13} fill={tone} anchor="middle">
-            {card.ok ? m.pass : m.fail}
-          </T>
-        </g>
-      )}
-    </Panel>
-  )
-}
-
-function Board({
-  v,
-  bar,
-  recent,
-  m,
-  n,
-}: {
-  v: number
-  bar: number
-  recent: number[]
-  m: Copy
-  n: Numbers
-}) {
+/** The pass rate of the last answers, each a square. */
+function Rate({ title, rate, recent }: { title: string; rate: string; recent: boolean[] }) {
   const { k } = useStage()
-  const passed = recent.filter((s) => s >= bar).length
-  const rate = recent.length ? Math.round((passed / recent.length) * 100) : 0
+  const { x, y, w } = RATE
   return (
-    <g transform={`translate(470 20) scale(${k}) translate(-470 -20)`}>
-      <Panel x={470} y={20} w={226} h={98}>
-        <T x={486} y={44} size={13} fill="#3fbf8f">
-          {`${m.score} v${v}`}
-        </T>
-        <T x={486} y={66} size={12} fill="#b0aaa0">
-          {m.passRate}
-        </T>
-        <T x={680} y={66} size={15} fill="#f6f2ea" anchor="end">
-          {n.pct(rate / 100)}
-        </T>
-        <T x={486} y={86} size={12} fill="#b0aaa0">
-          {m.bar}
-        </T>
-        <T x={680} y={86} size={14} fill="#ffd166" anchor="end">
-          {n.dec(bar, 2)}
-        </T>
-        {recent.map((s, i) => (
-          <rect
-            key={i}
-            x={486 + i * 19}
-            y={96}
-            width={15}
-            height={10}
-            fill={s >= bar ? '#c6f24e' : '#ff5a4c'}
-          />
-        ))}
-      </Panel>
-    </g>
+    <Panel x={x} y={y} w={w} h={108} logo>
+      <T x={x + 13} y={y + 25} size={k > 1 ? 14 : 12} fill="#b0aaa0">
+        {title}
+      </T>
+      <T x={x + 13} y={y + 62} size={30} weight={700}>
+        {rate}
+      </T>
+      {recent.map((ok, i) => (
+        <rect
+          key={i}
+          x={x + 12 + i * 14}
+          y={y + 78}
+          width={11}
+          height={14}
+          fill={ok ? '#3fbf8f' : RED}
+        />
+      ))}
+    </Panel>
   )
 }
 
@@ -135,174 +87,124 @@ export default function EvaluationsScene({ locale, label }: SceneProps) {
   const reduce = useReducedMotion()
   const [bar, setBar] = useState(1)
   const [version, setVersion] = useState(3)
-  const [recent, setRecent] = useState<number[]>([0.88, 0.42, 0.95, 0.74, 0.58, 0.81])
-  const [cards, setCards] = useState<Card[]>([])
-  const [down, setDown] = useState(false)
-  const [say, setSay] = useState<{
-    text: string
-    tone: 'lime' | 'orange' | 'white'
-    n: number
-  } | null>(null)
+  const [picked, setPicked] = useState(0)
+  const [stamped, setStamped] = useState('')
   const [status, setStatus] = useState('')
-  const seq = useRef(0)
-  const touched = useRef(0)
-  const timers = useRef<number[]>([])
-  const barRef = useRef(bar)
+  const way = useDoor(loadGame, () => setStatus(''))
+  const tick = useTick(TURN_MS, !way.playing)
+  const at = (picked + tick) % ANSWERS.length
+  const turn = `${picked}-${tick}`
+  const { score } = ANSWERS[at]
+  const ok = score >= BARS[bar]
+  const down = stamped === turn
+
   useEffect(() => {
-    barRef.current = bar
-  }, [bar])
-  useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), [])
-  const later = (fn: () => void, ms: number) => {
-    timers.current.push(window.setTimeout(fn, ms))
-  }
+    const id = window.setTimeout(() => setStamped(turn), STAMP_MS)
+    return () => window.clearTimeout(id)
+  }, [turn])
 
-  const busy = cards.some((c) => c.leg !== 'out')
-
-  const next = useCallback(() => {
-    if (busy) return
-    const id = ++seq.current
-    setCards((c) => [
-      ...c.filter((x) => x.leg === 'out'),
-      { id, a: (id - 1) % SCORES.length, leg: 'in' },
-    ])
-  }, [busy])
-
-  const arrive = (card: Card) => {
-    setCards((c) => c.map((x) => (x.id === card.id ? { ...x, leg: 'wait' } : x)))
-    later(() => setDown(true), 200)
-    later(() => {
-      const t = BARS[barRef.current]
-      const s = SCORES[card.a]
-      const ok = s >= t
-      setCards((c) => c.map((x) => (x.id === card.id ? { ...x, ok } : x)))
-      setRecent((r) => [...r.slice(-9), s])
-      setSay({
-        text: `${n.dec(s, 2)} · ${ok ? m.pass : m.fail}`,
-        tone: ok ? 'lime' : 'orange',
-        n: card.id,
-      })
-      setStatus(m.stamped(n.dec(s, 2), ok, n.dec(t, 2)))
-    }, 480)
-    later(() => setDown(false), 700)
-    later(() => setCards((c) => c.map((x) => (x.id === card.id ? { ...x, leg: 'out' } : x))), 1300)
-  }
-
+  const recent = ANSWERS.map((a) => a.score >= BARS[bar])
+  const passed = recent.filter(Boolean).length
   const pick = (i: number) => {
-    touched.current = now()
     if (i === bar) return
-    const v = version + 1
-    const t = BARS[i]
-    const p = recent.filter((s) => s >= t).length
+    const p = ANSWERS.filter((a) => a.score >= BARS[i]).length
     setBar(i)
-    setVersion(v)
-    setSay({ text: m.barSay(m.bars[i], n.dec(t, 2)), tone: 'white', n: -v })
-    setStatus(m.saved(m.bars[i], v, n.dec(t, 2), p, recent.length))
+    setVersion(version + 1)
+    setStatus(m.saved(m.bars[i], version + 1, n.dec(BARS[i], 2), p, ANSWERS.length))
+  }
+  const next = () => {
+    const s = ANSWERS[(at + 1) % ANSWERS.length].score
+    setPicked(picked + 1)
+    setStatus(m.stamped(n.dec(s, 2), s >= BARS[bar], n.dec(BARS[bar], 2)))
   }
 
-  useEvery(3200, () => {
-    if (now() - touched.current < 5000) return
-    next()
-  })
-
+  const { x, y, w, h } = SIGN
   return (
     <Stage
       label={label}
       status={status}
+      onTap={next}
+      playing={way.playing}
+      over={(f) =>
+        way.playing ? (
+          <EvaluationsGame locale={locale} onExit={way.leave} />
+        ) : (
+          <Door way={way} label={m.playLabel} frame={f} at={{ x, y: -25, w: 560, h: 325 }} />
+        )
+      }
       controls={
         <>
           {m.bars.map((b, i) => (
-            <Btn
-              key={b}
-              onClick={() => pick(i)}
-              pressed={bar === i}
-              tone={i === 0 ? 'lime' : i === 1 ? 'white' : 'orange'}
-            >
+            <Btn key={b} onClick={() => pick(i)} pressed={bar === i} tone="orange">
               {b}
             </Btn>
           ))}
-          <Btn
-            onClick={() => {
-              touched.current = now()
-              next()
-            }}
-            disabled={busy}
-            tone="blue"
-          >
+          <Btn onClick={next} tone="blue">
             {m.next}
           </Btn>
         </>
       }
     >
-      <Board v={version} bar={BARS[bar]} recent={recent} m={m} n={n} />
+      <Squares of={COURT} />
+      <Squares of={SHREDDER} />
 
-      {/* Side extras: a pup waiting for answers, an otter with a lantern. */}
-      <SpriteG name="pup" x={290} y={GROUND} px={4} />
-      <SpriteG name="lantern" x={1330} y={GROUND} px={4} flip />
+      {/* Who judges, and by what bar. */}
+      <SpriteG name="otter" x={CARD.x} y={y - 2} px={3} />
+      <Squares of={wig(CARD.x, y - 53)} />
+      <Panel x={x} y={y} w={w} h={h} logo>
+        <T x={x + 20} y={y + 37} size={19} fill="#3fbf8f" weight={700}>
+          {`${m.score} v${version}`}
+        </T>
+        <T x={x + w - 20} y={y + 37} size={19} fill="#ffd166" anchor="end" weight={700}>
+          {`≥ ${n.dec(BARS[bar], 2)}`}
+        </T>
+      </Panel>
 
-      {/* The bench's legs, behind everything. */}
-      <rect x={700} y={170} width={14} height={BELT - 170} fill="var(--sc-body)" />
-      <rect x={886} y={170} width={14} height={BELT - 170} fill="var(--sc-body)" />
-
-      {/* The conveyor. */}
-      <rect x={340} y={BELT} width={920} height={8} fill="var(--sc-edge)" />
-      <rect x={340} y={BELT} width={920} height={3} fill="#8a8f9c" />
-      {Array.from({ length: 24 }, (_, i) => (
-        <rect key={i} x={356 + i * 38} y={BELT + 10} width={12} height={12} fill="var(--sc-body)" />
-      ))}
-      <rect x={340} y={BELT + 8} width={920} height={2} fill="var(--sc-deep)" />
-
-      {cards.map((c) => (
-        <Mover
-          key={`${c.id}${c.leg === 'out' ? 'o' : 'i'}`}
-          path={
-            c.leg === 'out'
-              ? [
-                  [STOP, BELT],
-                  [1320, BELT],
-                ]
-              : [
-                  [260, BELT],
-                  [STOP, BELT],
-                ]
-          }
-          ms={c.leg === 'out' ? 1500 : 1700}
-          onDone={
-            c.leg === 'in'
-              ? () => arrive(c)
-              : c.leg === 'out'
-                ? () => setCards((all) => all.filter((x) => x.id !== c.id))
-                : undefined
-          }
-        >
-          <CardBody text={m.answers[c.a]} card={c} m={m} n={n} />
-        </Mover>
-      ))}
-
-      {/* The stamp: its rod hides behind the bench, its head punches down. */}
-      <g
-        style={{
-          transform: `translateY(${down ? PUNCH : 0}px)`,
-          transition: reduce
-            ? 'none'
-            : `transform ${down ? 160 : 260}ms ${down ? 'cubic-bezier(0.5, 0, 1, 1)' : 'ease-out'}`,
-        }}
+      {/* The answer being judged: stamped, then off to people or to the shredder. */}
+      <Mover
+        key={turn}
+        path={[[CARD.x, CARD.y], reduce ? [CARD.x, CARD.y] : [ok ? 1240 : FAIL.x, ok ? 120 : 230]]}
+        ms={420}
+        delay={STAMP_MS + 900}
       >
-        <rect x={STOP + MARK - 5} y={130} width={10} height={60} fill="#8a8f9c" />
-        <rect x={STOP + MARK - 20} y={176} width={40} height={10} fill="#fa7904" />
-        <rect x={STOP + MARK - 38} y={186} width={76} height={14} fill="var(--sc-edge)" />
-        <rect x={STOP + MARK - 38} y={196} width={76} height={4} fill="#fa7904" />
-      </g>
+        <g className="rv-pop">{CARDS[at]}</g>
+        {down ? (
+          <g transform="rotate(-8)">
+            <g className="sc-join">{ok ? TICK : CROSS}</g>
+          </g>
+        ) : null}
+      </Mover>
 
-      {/* The judge's bench, with the judge on top. */}
-      <rect x={684} y={146} width={232} height={30} fill="var(--sc-edge)" />
-      <rect x={684} y={146} width={232} height={4} fill="#fa7904" />
-      <rect x={STOP + MARK - 12} y={176} width={24} height={8} fill="var(--sc-body)" />
-      <T x={740} y={167} size={11} fill="#f6f2ea" anchor="middle">
-        {`v${version}`}
-      </T>
-      <SpriteG name="bot" x={STOP - 20} y={146} px={4} />
+      <Rate title={m.passRate} rate={n.pct(passed / ANSWERS.length)} recent={recent} />
+      <Panel x={RATE.x} y={160} w={RATE.w} h={48} logo>
+        <T
+          x={RATE.x + RATE.w / 2}
+          y={191}
+          size={way.near ? 21 : 19}
+          fill="#fa7904"
+          anchor="middle"
+          weight={700}
+        >
+          {m.play}
+        </T>
+      </Panel>
 
-      {say && <Bubble key={say.n} x={STOP - 20} y={88} text={say.text} tone={say.tone} />}
+      {QUEUE.map((qx) => (
+        <SpriteG key={qx} name="bot" x={qx} y={GROUND} px={4} />
+      ))}
+      {PEOPLE.map((px) => (
+        <SpriteG key={px} name="pup" x={px} y={GROUND} px={4} flip />
+      ))}
+      {down ? (
+        <Bubble
+          key={`say-${turn}`}
+          x={CARD.x}
+          y={GROUND + 2}
+          text={`${n.dec(score, 2)} · ${ok ? m.pass : m.fail}`}
+          tone={ok ? 'lime' : 'orange'}
+          below
+        />
+      ) : null}
     </Stage>
   )
 }

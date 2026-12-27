@@ -17,7 +17,7 @@ type GithubInformation = {
   subscribers_count: number
 }
 
-export type GithubContributor = {
+type GithubContributor = {
   login: string
   id: number
   avatar_url: string

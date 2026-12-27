@@ -1,4 +1,4 @@
-export type ApiErrorBody = {
+type ApiErrorBody = {
   error: {
     code: string
     message: string

@@ -43,6 +43,10 @@ function handle(request: NextRequest) {
     hasMarkdown: Boolean(markdown),
   })
 
+  if (decision === 'post') {
+    return NextResponse.rewrite(new URL(`/markdown${pathname}`, request.url))
+  }
+
   if (decision === 'next' || !markdown) {
     if (decision === 'not-found') {
       return new NextResponse(markdownNotFoundBody(pathname), {

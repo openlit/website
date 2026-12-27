@@ -14,13 +14,48 @@ const WHERE = {
 export const FEATURE_WORDS: Record<string, FeatureCopy> = {
   gateway: {
     name: 'Gateway',
-    title: 'AI gateway nhanh nhất, rẻ nhất: giảm 50% chi phí',
+    title: 'AI gateway: định tuyến LLM, cache và ngân sách',
     summary:
-      'AI gateway nhanh nhất, rẻ nhất: một endpoint tương thích OpenAI và Anthropic, giảm tới 50% chi tiêu AI nhờ cache, ngân sách và tự động chuyển dự phòng.',
-    line: 'AI gateway nhanh nhất, rẻ nhất. Giảm tới 50% chi tiêu AI.',
-    hero: { line: 'AI gateway nhanh nhất.', pixel: 'Nửa chi phí' },
-    sub: 'Trỏ client OpenAI hoặc Anthropic của bạn tới OpenLIT. Cache, ngân sách và dự phòng giảm tới 50% chi tiêu, gần như không thêm độ trễ.',
+      'AI gateway cho định tuyến LLM, dự phòng, cache, ngân sách và guardrail. Một endpoint tương thích OpenAI và Anthropic, giảm tới 50% chi tiêu AI.',
+    line: 'Một AI gateway cho model, công cụ và agent. Định tuyến, cache và đặt trần để giảm tới 50% chi tiêu AI.',
+    hero: { line: 'Model. Công cụ. Agent.', pixel: 'Một AI gateway' },
+    sub: 'Đưa lượt gọi model và công cụ MCP của agent qua một gateway. Định tuyến, cache, ngân sách và dự phòng giảm tới 50% chi tiêu AI.',
     play: 'Gửi yêu cầu và cho nhà cung cấp sập để xem Gateway chuyển dự phòng và dùng cache.',
+    routing: {
+      title: 'Định tuyến LLM theo quy tắc của bạn',
+      app: 'Ứng dụng của bạn',
+      modes: [
+        {
+          tab: 'Theo độ khó',
+          title: 'Lượt gọi đơn giản dùng model rẻ hơn',
+          body: 'Xếp model từ rẻ nhất. Câu hỏi ngắn bắt đầu ở model rẻ nhất; prompt dài, code và suy luận bắt đầu ở bậc cao hơn. Câu trả lời không stream mà trống hoặc bị cắt sẽ được chuyển lên một bậc.',
+          plans: 'Pro, Max và Enterprise',
+          call: 'Đơn hàng của tôi đâu rồi?',
+          targets: ['Lượt gọi đơn giản', 'Lượt gọi dài hơn', 'Code và suy luận'],
+        },
+        {
+          tab: 'Theo tỷ trọng',
+          title: 'Chia lưu lượng giữa các model',
+          body: 'Gửi 80% lượt gọi tới một model và 20% tới model khác, rồi so sánh chi phí. Gắn ID phiên cho cuộc trò chuyện để nó luôn dùng một model.',
+          call: 'Tóm tắt ticket này',
+          targets: ['80% lượt gọi', '20% lượt gọi', 'Dự phòng'],
+        },
+        {
+          tab: 'Khi có lỗi',
+          title: 'Nhà cung cấp kế tiếp trả lời',
+          body: 'Khi một nhà cung cấp quá thời gian, giới hạn tần suất hoặc trả về lỗi máy chủ, lượt gọi chuyển xuống mục tiếp theo. Bản ghi cho biết ai đã trả lời.',
+          call: 'Dịch email này',
+          targets: ['Bị giới hạn', 'Trả lời', 'Kế tiếp'],
+        },
+        {
+          tab: 'Khi hết ngân sách',
+          title: 'Vượt trần, lượt gọi rẻ hơn',
+          body: 'Đặt trần chi tiêu theo key, người dùng, tag hoặc dự án. Vượt trần, lượt gọi chuyển sang model rẻ hơn hoặc dừng kèm lỗi rõ ràng.',
+          call: 'Soạn thư trả lời',
+          targets: ['Hết ngân sách', 'Tiếp quản'],
+        },
+      ],
+    },
     shot: {
       title: 'Lượt gọi nào cũng có giá',
       alt: 'Trang phân tích Gateway của OpenLIT với số yêu cầu, chi phí, khoản tiết kiệm nhờ cache và lỗi theo thời gian',
@@ -56,7 +91,7 @@ export const FEATURE_WORDS: Record<string, FeatureCopy> = {
       },
       {
         title: 'Ngân sách',
-        body: 'Đặt trần chi tiêu và số yêu cầu theo key, dự án và kỳ. Lượt gọi vượt trần bị từ chối kèm lỗi rõ ràng.',
+        body: 'Đặt trần chi tiêu và số yêu cầu theo key, dự án và kỳ. Vượt trần, lượt gọi dừng kèm lỗi rõ ràng hoặc chuyển sang model rẻ hơn.',
       },
       {
         title: 'Cache',
@@ -65,6 +100,22 @@ export const FEATURE_WORDS: Record<string, FeatureCopy> = {
       {
         title: 'Guardrail',
         body: 'Kiểm tra prompt và câu trả lời khi đi qua, chặn những gì không đạt.',
+      },
+      {
+        title: 'Theo dõi sử dụng',
+        body: 'Xem token, chi phí, độ trễ và nhà cung cấp của từng yêu cầu, theo key, người dùng và tag.',
+      },
+      {
+        title: 'Nén prompt',
+        body: 'Rút ngắn kết quả công cụ, file và log dài trước khi model đọc. Model có thể xin lại bản gốc.',
+      },
+      {
+        title: 'MCP gateway',
+        body: 'Cho agent dùng mọi công cụ MCP của bạn tại một endpoint, với cùng key, ngân sách và guardrail.',
+      },
+      {
+        title: 'Key được niêm phong',
+        body: 'Key của nhà cung cấp được mã hóa trong OpenLIT. Mỗi ứng dụng có một key dự án mà bạn có thể thu hồi.',
       },
     ],
     code: {
@@ -78,7 +129,16 @@ export const FEATURE_WORDS: Record<string, FeatureCopy> = {
       groups: [
         {
           name: 'Nhà cung cấp',
-          items: ['OpenAI', 'Anthropic', 'Google Gemini', 'Amazon Bedrock', 'Key của bạn'],
+          items: [
+            'OpenAI',
+            'Anthropic',
+            'Google Gemini',
+            'Google Vertex AI',
+            'Amazon Bedrock',
+            'Azure OpenAI',
+            'API tương thích OpenAI',
+            'Key của bạn',
+          ],
         },
         {
           name: 'API',
@@ -121,7 +181,19 @@ export const FEATURE_WORDS: Record<string, FeatureCopy> = {
     faqs: [
       {
         q: 'AI gateway là gì?',
-        a: 'Là một endpoint nằm giữa ứng dụng và các nhà cung cấp AI. Mọi lượt gọi đều đi qua đó, nên cache, ngân sách, dự phòng và theo dõi chi phí có tác dụng ở mọi nơi mà không phải sửa từng ứng dụng.',
+        a: 'Là một endpoint nằm giữa ứng dụng và các nhà cung cấp AI. Mọi lượt gọi đều đi qua đó, nên cache, ngân sách, dự phòng và theo dõi chi phí có tác dụng ở mọi nơi mà không phải sửa từng ứng dụng. Một số đội gọi nó là LLM gateway hoặc LLM proxy.',
+      },
+      {
+        q: 'Định tuyến LLM là gì?',
+        a: 'Là chọn model hoặc nhà cung cấp trả lời từng lượt gọi. OpenLIT định tuyến theo độ khó, theo tỷ trọng, khi nhà cung cấp lỗi và khi hết ngân sách.',
+      },
+      {
+        q: 'Tôi dùng được những model và nhà cung cấp nào?',
+        a: 'OpenAI, Anthropic, Google Gemini, Vertex AI, Amazon Bedrock, Azure OpenAI và mọi nhà cung cấp có API tương thích OpenAI.',
+      },
+      {
+        q: 'Gói nào có định tuyến tự động?',
+        a: 'Định tuyến theo độ khó và cache ngữ nghĩa có trong Pro, Max và Enterprise. Route theo tỷ trọng, dự phòng, ngân sách và cache chính xác có trong mọi gói.',
       },
       {
         q: 'Gateway có làm lượt gọi chậm đi không?',
@@ -145,7 +217,7 @@ export const FEATURE_WORDS: Record<string, FeatureCopy> = {
       },
       {
         q: 'Hết ngân sách thì sao?',
-        a: 'Lượt gọi vượt mức bị từ chối kèm lỗi nêu rõ ngân sách nào, để ứng dụng của bạn xử lý.',
+        a: 'Bạn chọn: lượt gọi vượt mức chuyển sang model rẻ hơn, hoặc dừng kèm lỗi nêu rõ ngân sách nào, để ứng dụng của bạn xử lý.',
       },
     ],
   },
@@ -294,7 +366,7 @@ export const FEATURE_WORDS: Record<string, FeatureCopy> = {
     line: 'Tìm ra bước tốn kém trong bất kỳ lượt chạy nào chỉ trong vài giây.',
     hero: { line: 'Mọi lượt chạy. Từng cent.', pixel: 'Tìm ra ngay' },
     sub: 'Phiên, trace, log và metric liên kết với nhau, kèm token và chi phí của từng bước. Từ cú tăng vọt đến nguyên nhân chỉ mất vài giây.',
-    play: 'Phát lại một lượt chạy và chọn một bước để xem nó tốn bao nhiêu.',
+    play: 'Đi qua từng phòng của một lượt chạy agent và tìm xem tiền đã đi đâu.',
     shot: {
       title: 'Bước nào cũng có giá',
       alt: 'Trang Khám phá của OpenLIT liệt kê trace với model, dịch vụ, đầu vào, đầu ra và biểu đồ lưu lượng',
@@ -414,7 +486,7 @@ export const FEATURE_WORDS: Record<string, FeatureCopy> = {
     line: 'Cái nhìn rõ nhất về chi phí và chất lượng AI, sẵn sàng trong vài phút.',
     hero: { line: 'Từng đồng cho AI, một màn hình.', pixel: 'Vài phút' },
     sub: 'Chi phí, token, độ trễ và chất lượng, lọc theo agent hoặc model, cho một dự án hoặc cả tổ chức. Dashboard dựng sẵn, thiết lập trong vài phút.',
-    play: 'Lọc bức tường màn hình theo agent và nhấp vào một màn hình để đổi biểu đồ.',
+    play: 'Chọn một agent và xem cả khu hội chợ biểu đồ dựng lại theo.',
     shot: {
       title: 'Chi tiêu theo agent, trực tiếp',
       alt: 'Dashboard OpenLIT tổng quan điều hành của Shop AI với lượt chạy agent, chi tiêu AI và chi tiêu theo agent, model',
@@ -532,7 +604,7 @@ export const FEATURE_WORDS: Record<string, FeatureCopy> = {
     line: 'Người dùng hỏi AI điều gì và mỗi loại câu hỏi tốn bao nhiêu, không cần thiết lập.',
     hero: { line: 'Biết người dùng hỏi gì.', pixel: 'Và chi phí' },
     sub: 'Yêu cầu tự gom thành chủ đề, mỗi chủ đề kèm tỷ trọng lưu lượng, chi phí, lỗi và chất lượng. Không gắn thẻ, không thiết lập.',
-    play: 'Thả yêu cầu vào máy phân loại rồi mở một ngăn để xem chủ đề đó tốn bao nhiêu.',
+    play: 'Xem câu hỏi xếp chồng theo chủ đề, rồi chơi Chém Chủ Đề.',
     shot: {
       title: 'Chi phí theo chủ đề',
       alt: 'Bảng Chủ đề của OpenLIT với tỷ trọng lưu lượng, lỗi và chi phí của từng chủ đề',
@@ -633,7 +705,7 @@ export const FEATURE_WORDS: Record<string, FeatureCopy> = {
     line: 'Khoản tiết kiệm lớn nhất trước, xếp theo số tiền mỗi cách sửa giảm được mỗi tháng.',
     hero: { line: 'Tìm ra lãng phí.', pixel: 'Cắt ngay' },
     sub: 'Mỗi phát hiện nêu rõ cần đổi gì, trace nào cho thấy điều đó và tiết kiệm bao nhiêu mỗi tháng. OpenLIT thử trước, rồi đo lại khoản tiết kiệm.',
-    play: 'Nhổ những đám cỏ chi tiêu lãng phí và xem khoản tiết kiệm hằng tháng tăng dần.',
+    play: 'Xem rái cá vá các chỗ rò chi tiêu, chỗ tốn nhất trước, rồi chơi Đội vá rò rỉ.',
     shot: {
       title: 'Khoản tiết kiệm, có xếp hạng',
       alt: 'Các phát hiện trong mục Cải thiện của OpenLIT như prompt cache và đổi model, kèm mức tiết kiệm hằng tháng và độ tin cậy',
@@ -749,7 +821,7 @@ export const FEATURE_WORDS: Record<string, FeatureCopy> = {
     line: 'Biết chi tiêu tăng vọt trong vài giây, không phải đợi hóa đơn cuối tháng.',
     hero: { line: 'Biết ngay khi chi tiêu vọt.', pixel: 'Vài giây' },
     sub: 'Quy tắc về chi phí, lỗi và chất lượng. Mỗi vấn đề một tin nhắn, trong vài giây, gửi tới Slack, Teams, PagerDuty, email và nhiều kênh khác.',
-    play: 'Di chuyển ngưỡng cảnh báo, rồi tạo một cú tăng vọt và xem ngọn hải đăng báo động.',
+    play: 'Xem chi tiêu vượt ngưỡng cảnh báo và một tin được gửi đi, rồi chơi Đập Cú Tăng Vọt.',
     shot: {
       title: 'Mỗi vấn đề một thông báo',
       alt: 'Danh sách cảnh báo của OpenLIT với các cảnh báo chi phí, lỗi và độ trễ đang bật theo mức độ',
@@ -835,7 +907,7 @@ export const FEATURE_WORDS: Record<string, FeatureCopy> = {
     line: 'ROI rõ ràng nhất cho từng agent: chi phí, kết quả đứng vững và giá trị của chúng.',
     hero: { line: 'Mỗi agent kiếm được gì.', pixel: 'ROI thật' },
     sub: 'Chi phí, kết quả đứng vững, giá trị của chúng và mức sinh lời của từng AI agent, từ dữ liệu của chính bạn.',
-    play: 'Đặt agent lên cân để so chi phí với những gì nó kiếm được.',
+    play: 'Xem các agent đáp xuống xà thăng bằng, so chi phí với giá trị, rồi chơi Điểm cân bằng.',
     shot: {
       title: 'Mức sinh lời từng agent',
       alt: 'Bảng ROI của OpenLIT với chi tiêu AI, số lượt chạy, kết quả tốt, chi phí mỗi kết quả tốt và giá trị ròng của từng agent',
@@ -949,7 +1021,7 @@ export const FEATURE_WORDS: Record<string, FeatureCopy> = {
     line: 'Chấm mọi câu trả lời nhanh và rẻ, bằng kiểm tra, LLM giám khảo và con người.',
     hero: { line: 'Chấm mọi câu trả lời.', pixel: 'Nhanh + rẻ' },
     sub: 'Kiểm tra tự động, LLM giám khảo, so lượt gọi công cụ, code và điểm do người chấm, từ 42 mẫu có sẵn, lưu theo phiên bản.',
-    play: 'Chỉnh độ khắt khe của giám khảo và đóng dấu từng câu trả lời chạy qua.',
+    play: 'Chỉnh độ khắt khe của giám khảo, xem từng câu trả lời bị đóng dấu, rồi chơi Bạn Là Giám Khảo.',
     shot: {
       title: 'Điểm số đáng tin',
       alt: 'Trang Đánh giá của OpenLIT với các điểm như độ liên quan, độ chính xác và độ trung thực của câu trả lời',
@@ -1101,7 +1173,7 @@ export const FEATURE_WORDS: Record<string, FeatureCopy> = {
     line: 'Tìm model đáng tiền nhất trước khi phát hành.',
     hero: { line: 'Thử trước khi thay đổi.', pixel: 'Chọn bản tốt' },
     sub: 'Chạy prompt, ứng dụng hoặc agent trên bộ dữ liệu đã ghim, chấm điểm so với mốc chuẩn kèm chi phí, và dùng kết quả làm chốt chặn CI.',
-    play: 'Cho bốn model đua trên một bộ dữ liệu và xem model nào thắng về chất lượng so với số tiền.',
+    play: 'Cho bốn model đua trên một bộ dữ liệu xem model nào đáng tiền nhất, rồi chơi Đua Model.',
     shot: {
       title: 'Các lượt chạy cạnh nhau',
       alt: 'Các lượt thử nghiệm của OpenLIT với bộ dữ liệu, trạng thái, tỷ lệ đạt và chi phí',
@@ -1221,7 +1293,7 @@ export const FEATURE_WORDS: Record<string, FeatureCopy> = {
     line: 'Bộ kiểm thử từ traffic thật bằng một cú nhấp, lưu theo phiên bản.',
     hero: { line: 'Traffic thật, được lưu lại.', pixel: 'Một cú nhấp' },
     sub: 'Đầu vào, đầu ra mong đợi và metadata từ production, từ file hoặc nhập tay, lưu theo phiên bản.',
-    play: 'Đóng trace vào thùng rồi lưu thành phiên bản mới trên kệ.',
+    play: 'Xem mẫu từ production được xếp vào thùng, rồi chơi Xếp Thùng.',
     shot: {
       title: 'Bộ dữ liệu có phiên bản',
       alt: 'Danh sách bộ dữ liệu của OpenLIT với số mục, phiên bản và người tạo của từng bộ',
@@ -1337,7 +1409,7 @@ export const FEATURE_WORDS: Record<string, FeatureCopy> = {
     line: 'Cập nhật skill, prompt và quy tắc của mọi agent cùng lúc, có phiên bản.',
     hero: { line: 'Một bộ cho mọi agent.', pixel: 'Cùng lúc' },
     sub: 'Skill, prompt, quy tắc và MCP server mà các agent dùng chung, đều có phiên bản và nhãn, cấp qua MCP.',
-    play: 'Phát công cụ cho các agent rồi phát hành phiên bản mới cho tất cả.',
+    play: 'Xem cùng một công cụ tới tay mọi agent, rồi chơi Ném Đồ Nghề.',
     shot: {
       title: 'Mọi skill ở một nơi',
       alt: 'Toolkit của OpenLIT liệt kê các skill của agent như rà soát chi phí, gateway và đánh giá',
@@ -1404,7 +1476,7 @@ export const FEATURE_WORDS: Record<string, FeatureCopy> = {
     line: 'Đọc chi phí và chất lượng AI ngay tại chỗ. Không bản sao, không thêm phí lưu trữ.',
     hero: { line: 'Dữ liệu ở yên tại chỗ.', pixel: '0 bản sao' },
     sub: 'OpenLIT đọc ClickHouse, Tempo, Prometheus và Loki ngay tại chỗ, nên không có gì bị sao chép hay di chuyển.',
-    play: 'Mở van để kết nối các kho và xem bộ đếm bản sao vẫn đứng ở số không.',
+    play: 'Xem đường ống nối từng kho tới OpenLIT, rồi chơi Nối Ống.',
     shot: {
       title: 'Kết nối một kho',
       alt: 'Trang Nguồn dữ liệu của OpenLIT với kết nối ClickHouse, Loki, Tempo, Prometheus và Phoenix',

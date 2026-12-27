@@ -1,19 +1,13 @@
 'use client'
 
-import {
-  memo,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { prefersReducedMotion, useTyped } from 'lib/motion'
 import dynamic from 'next/dynamic'
 import { type Locale } from 'lib/i18n/config'
 import { words } from 'lib/i18n/words'
 import en from '@/locales/en/ui/river-scene'
 import { cn } from 'lib/utils'
+import { LogoMark } from '@/components/shell/openlit-icons'
 import { numbers } from 'lib/i18n/numbers'
 import { ButtonBase } from '@/components/ui/button'
 import { SpriteG, type SpriteName } from './pixel-critters'
@@ -23,14 +17,6 @@ import { FAR, H, NARROW_VW, NARROW_VX, NEAR, peak, VW, VX, W, WATER } from './ri
 const loadGame = () => import('./river-game')
 const RiverGame = dynamic(loadGame, { ssr: false })
 const preloadGame = () => void loadGame().catch(() => {})
-
-const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
-const prefersReducedMotion = () => window.matchMedia(REDUCED_MOTION).matches
-function subscribeReducedMotion(fn: () => void) {
-  const mq = window.matchMedia(REDUCED_MOTION)
-  mq.addEventListener('change', fn)
-  return () => mq.removeEventListener('change', fn)
-}
 
 /*
  * The home hero's scene, about AI ROI: same agent, smaller bill.
@@ -55,6 +41,12 @@ function subscribeReducedMotion(fn: () => void) {
 const GX = 800 // the gate's centre
 const DRIFT_S = 40
 const SPEED = (W + 360) / DRIFT_S
+// The river moves on one beat, about 12 a second: a log goes a pixel (4 units)
+// each time. Smooth motion, or each part on its own beat, would redraw the
+// scene 60 times a second, most of a slow phone's processor.
+const DRIFT_STEPS = (W + 360) / 4
+const BEAT_S = DRIFT_S / DRIFT_STEPS
+const onBeat = (s: number) => Math.round(s / BEAT_S) * BEAT_S
 const MAX_SENT = 12
 const SCALE = 100 // the bills count each call a hundred times: a busy agent
 
@@ -278,8 +270,44 @@ function FloatingLog({ f, part }: { f: Floating; part: 'before' | 'after' | 'rid
   )
 }
 
+/**
+ * The mark on the gate, alive: it wakes, looks round and blinks. The still mark
+ * shows first; once the river is awake the animated file takes its place, stepped
+ * on the river's beat, since an SVG left to play itself redraws 60 times a second.
+ */
+function LiveMark({ awake }: { awake: boolean }) {
+  const at = useRef<SVGGElement>(null)
+  const [face, setFace] = useState('')
+  useEffect(() => {
+    if (!awake || face || prefersReducedMotion()) return
+    const stop = new AbortController()
+    fetch('/static/images/openlit-logo-animated.svg', { signal: stop.signal })
+      .then((r) => (r.ok ? r.text() : ''))
+      .then((svg) => setFace(svg.replace(/^<svg[^>]*>|<\/svg>\s*$/g, '')))
+      .catch(() => {})
+    return () => stop.abort()
+  }, [awake, face])
+  useEffect(() => {
+    const svg = at.current?.ownerSVGElement
+    if (!svg || !face) return
+    svg.pauseAnimations()
+    if (!awake) return
+    const id = window.setInterval(
+      () => svg.setCurrentTime(svg.getCurrentTime() + BEAT_S),
+      BEAT_S * 1000
+    )
+    return () => window.clearInterval(id)
+  }, [awake, face])
+  return (
+    <g ref={at} transform={`translate(${GX - 32} 128) scale(${64 / 472})`}>
+      {/* Our own file, so its markup is safe to put in the page. */}
+      {face ? <g dangerouslySetInnerHTML={{ __html: face }} /> : <LogoMark uid="gate" />}
+    </g>
+  )
+}
+
 /** OpenLIT across the river: a lock house that measures every call's cost and value, the animated mark on top. */
-function Gate({ sign }: { sign: string }) {
+function Gate({ sign, awake }: { sign: string; awake: boolean }) {
   const x0 = GX - 70
   const w = 140
   return (
@@ -318,13 +346,7 @@ function Gate({ sign }: { sign: string }) {
       </text>
       <rect x={x0 + 10} y={260} width={10} height={10} fill="#c6f24e" opacity={0.8} />
       <rect x={x0 + w - 20} y={260} width={10} height={10} fill="#c6f24e" opacity={0.8} />
-      <image
-        href="/static/images/openlit-logo-animated.svg"
-        x={GX - 32}
-        y={128}
-        width={64}
-        height={64}
-      />
+      <LiveMark awake={awake} />
     </g>
   )
 }
@@ -395,7 +417,6 @@ const TONE = {
   gripe: { edge: LOGO.mid, ink: '#ffd2bd' },
   cheer: { edge: LOGO.mid, ink: '#ffe6c2' },
 }
-const TYPE_MS = 28
 
 function Bubble({
   x,
@@ -416,17 +437,7 @@ function Bubble({
   maxX?: number
 }) {
   const line = text.toUpperCase()
-  // Reduced motion: the whole line at once, no typing.
-  const reduce = useSyncExternalStore(subscribeReducedMotion, prefersReducedMotion, () => false)
-  const [typed, setShown] = useState(0)
-  const shown = reduce ? line.length : typed
-  // The timer stops once the line is out, instead of ticking for nothing.
-  const typedAll = typed >= line.length
-  useEffect(() => {
-    if (reduce || typedAll) return
-    const id = window.setInterval(() => setShown((n) => (n >= line.length ? n : n + 1)), TYPE_MS)
-    return () => window.clearInterval(id)
-  }, [line, reduce, typedAll])
+  const shown = useTyped(line)
   const { edge, ink } = TONE[tone]
   // Wide (CJK) characters take about one and a half of the monospace cells.
   const w = Math.round(
@@ -622,14 +633,16 @@ const Foreground = memo(function Foreground({
   pull,
   locale,
   sign,
+  awake,
 }: {
   pull: number
   locale: Locale
   sign: string
+  awake: boolean
 }) {
   return (
     <>
-      <Gate sign={sign} />
+      <Gate sign={sign} awake={awake} />
       <g transform={pull ? `translate(${pull} 0)` : undefined}>
         <Bank x0={-400} x1={310} top={270} />
         <Inflows locale={locale} />
@@ -732,7 +745,7 @@ export default function RiverScene({ locale = 'en' }: { locale?: Locale }) {
   // One tick: the next critter speaks, and the bills move on by a call or two.
   useEffect(() => {
     if (!awake || playing) return
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const still = prefersReducedMotion()
     let i = 0
     const id = window.setInterval(() => {
       setTurn((t) => t + 1)
@@ -768,7 +781,7 @@ export default function RiverScene({ locale = 'en' }: { locale?: Locale }) {
       after: b.after + pair.afterCost * SCALE,
     }))
     setSplash({ id, x, y: ly })
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (prefersReducedMotion()) {
       setTimeout(() => drop(id), 4000)
     }
   }
@@ -784,7 +797,8 @@ export default function RiverScene({ locale = 'en' }: { locale?: Locale }) {
         motion: {
           '--x': `${START_X[i]}px`,
           animationDuration: `${DRIFT_S}s`,
-          animationDelay: `${-(DRIFT_S / PAIRS.length) * i - 2}s`,
+          animationTimingFunction: `steps(${DRIFT_STEPS})`,
+          animationDelay: `${onBeat(-(DRIFT_S / PAIRS.length) * i - 2)}s`,
         } as React.CSSProperties,
       })),
       ...sent.map((s) => ({
@@ -797,6 +811,8 @@ export default function RiverScene({ locale = 'en' }: { locale?: Locale }) {
           '--from': `${s.from}px`,
           '--x': `${s.from}px`,
           animationDuration: `${Math.max(2, (W + 40 - s.from) / SPEED)}s`,
+          // The logs' own pace: a pixel (4 units) at a time.
+          animationTimingFunction: `steps(${Math.max(1, Math.round((W + 40 - s.from) / 4))})`,
         } as React.CSSProperties,
         onEnd: () => drop(s.id),
       })),
@@ -832,10 +848,14 @@ export default function RiverScene({ locale = 'en' }: { locale?: Locale }) {
       <line
         key={r}
         x1={0}
-        x2={W}
+        x2={W + 240}
         y1={y}
         y2={y}
-        style={{ stroke: 'var(--rv-edge)', animationDuration: `${6 + r * 2}s` }}
+        style={{
+          stroke: 'var(--rv-edge)',
+          animationDuration: `${onBeat(6 + r * 2)}s`,
+          animationTimingFunction: `steps(${Math.round((6 + r * 2) / BEAT_S)})`,
+        }}
         strokeOpacity={0.5 - r * 0.06}
         strokeWidth={3}
         strokeDasharray={`${18 + r * 6} ${102 - r * 6}`}
@@ -939,6 +959,7 @@ export default function RiverScene({ locale = 'en' }: { locale?: Locale }) {
             pull={narrow ? NARROW.pull : 0}
             locale={locale}
             sign={near ? t.play : 'OPENLIT'}
+            awake={awake && !playing}
           />
 
           {/* The right bank's otters are the game's once it starts. */}

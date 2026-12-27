@@ -8,10 +8,10 @@ const words: typeof en = {
   roi: 'ROI',
   times: (r: string) => `${r}배`,
   on: (a: string, c: string, v: string) => `${a} · 비용 ${c} · 가치 ${v}`,
-  off: (a: string) => `저울에서 내림: ${a}.`,
-  empty: '저울에 에이전트를 올려 보세요.',
   cheer: '제값을 해요!',
   poor: '버는 것보다 더 써요.',
+  play: '▶ 플레이',
+  playLabel: 'ROI 페이지 게임, 균형점 플레이하기',
 }
 
 export default words

@@ -43,8 +43,6 @@ const API_SCOPES = [
   },
 ] as const
 
-type ApiScopeName = (typeof API_SCOPES)[number]['name']
-
 export function scopeMap(): Record<string, string> {
   return Object.fromEntries(API_SCOPES.map((scope) => [scope.name, scope.description]))
 }

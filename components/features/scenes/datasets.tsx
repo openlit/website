@@ -1,387 +1,284 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import dynamic from 'next/dynamic'
+import { memo, useMemo, useState } from 'react'
 import { SpriteG } from '@/components/home/pixel-critters'
+import { BELT, CELL, COLS, CRATE, SMALL } from 'lib/datasets-game'
 import { words } from 'lib/i18n/words'
 import en from '@/locales/en/ui/datasets'
-import { numbers, type Numbers } from 'lib/i18n/numbers'
-import { Bubble, Btn, GROUND, Mover, Panel, Stage, T, useStage, useTick } from './kit'
+import { numbers } from 'lib/i18n/numbers'
+import { Door, useDoor } from './game-door'
+import { Bubble, Btn, GROUND, Mover, Panel, Stage, T, useTick } from './kit'
+import { CREAM, LINE } from './paint'
+import {
+  BELT_PARTS,
+  BIN_PARTS,
+  box,
+  CRATE_PARTS,
+  HIGH,
+  LIP,
+  page,
+  SHELF_PARTS,
+  SLOTS,
+  WIDE,
+} from './packing'
+import { Squares } from './squares'
 import type { SceneProps } from '.'
+
+// The game behind the crate: fetched when someone heads for it, never with the page.
+const loadGame = () => import('./datasets-game')
+const DatasetsGame = dynamic(loadGame, { ssr: false })
 
 const COPY = words('datasets', en)
 
 /*
- * Datasets: a packing room. Production traces fly in through the door as
- * page cards; the otter packs them into the draft crate on the table. Save
- * and the crate goes onto the shelf as the next version; pin one and every
- * experiment runs on exactly that crate.
+ * Datasets: a packing hall. Examples from production ride in on a belt; the
+ * otter fits the good ones into a crate, and the cracked ones ride on into
+ * the bin. A full crate goes on the shelf as the next version, and one of
+ * them is pinned for experiments. The crate is also a door, into Pack It
+ * (datasets-game.tsx).
  */
 
-const CRATE_X = 735
-const TABLE_Y = 244
-const OTTER_X = 588
-const SHELF = { x0: 900, x1: 1140, rows: [180, 260] }
-const PER_ADD = 4
-const PER_CARD = 10
+/** How the crate fills: a letter for each example, a number where it starts full. */
+const PLAN = ['aabbbcdd', 'aeebcccd', 'aeeffffd', '00011222', '03314424', '33014444']
+/** What comes down the belt, in turn; `x` is a cracked one. */
+const TURNS = ['f', 'e', 'a', 'x', 'c', 'b', 'd']
+const GAP = 112
+/** Where the belt is when the otter takes one: over the crate. */
+const TAKE = 800
 
-type Version = { v: number; items: number }
-type Card = { id: number; delay: number }
-type Say = { at: 'otter' | 'crate' | 'shelf'; text: string; n: number }
+type Cell = readonly [col: number, row: number]
+const cellsOf = (of: string): Cell[] =>
+  PLAN.flatMap((line, r) => [...line].flatMap((ch, c): Cell[] => (ch === of ? [[c, r]] : [])))
 
-const slotOf = (i: number) => ({ x: 940 + (i % 3) * 80, y: SHELF.rows[i < 3 ? 0 : 1] })
+/** Each example: its cells from its own corner, its size, and where it goes. */
+const EXAMPLES = Object.fromEntries(
+  TURNS.map((of, i) => {
+    const cells = of === 'x' ? ([[0, 0], [1, 0], [1, 1]] as Cell[]) : cellsOf(of) // prettier-ignore
+    const [c0, r0] = [Math.min(...cells.map(([c]) => c)), Math.min(...cells.map(([, r]) => r))]
+    const own = cells.map(([c, r]): Cell => [c - c0, r - r0])
+    const [w, h] = [Math.max(...own.map(([c]) => c)) + 1, Math.max(...own.map(([, r]) => r)) + 1]
+    return [of, { cells: own, w, h, c0, r0, paint: i % 5, broken: of === 'x' }]
+  })
+)
 
-function Readout({
-  draft,
-  items,
-  pinned,
-  m,
-  n,
-}: {
-  draft: number
-  items: number
-  pinned: number | null
-  m: typeof COPY.en
-  n: Numbers
-}) {
-  const { k } = useStage()
+/** An example, its middle at (0, 0). */
+const Example = memo(function Example({ of, s }: { of: string; s: number }) {
+  const { cells, w, h, paint, broken } = EXAMPLES[of]
   return (
-    <g transform={`translate(470 26) scale(${k}) translate(-470 -26)`}>
-      <Panel x={470} y={26} w={200} h={64}>
-        <T x={486} y={50} fill="#b0aaa0">
-          {m.draft}
-        </T>
-        <T x={654} y={50} size={14} fill="#ffd166" anchor="end">
-          v{draft} · {n.int(items)}
-        </T>
-        <T x={486} y={72} fill="#b0aaa0">
-          {m.pinnedLabel}
-        </T>
-        <T x={654} y={72} size={14} fill="#c6f24e" anchor="end">
-          {pinned ? `v${pinned}` : '-'}
-        </T>
-      </Panel>
-    </g>
+    <Squares
+      of={cells.flatMap(([c, r]) => page((c - w / 2) * s, (r - h / 2) * s, s, paint, broken))}
+    />
   )
-}
+})
 
-/** A wooden crate, its bottom middle at (0, 0). */
-function Crate({
-  w,
-  h,
-  label,
-  sub,
-  pages = 0,
-}: {
-  w: number
-  h: number
-  label: string
-  sub?: string
-  pages?: number
-}) {
-  const tops: ReactNode[] = []
-  for (let i = 0; i < pages; i++)
-    tops.push(
-      <rect
-        key={i}
-        x={-w / 2 + 12 + i * ((w - 30) / 5)}
-        y={-h - 8 + (i % 2) * 3}
-        width={12}
-        height={10}
-        fill="#f6f2ea"
-      />
-    )
+function Version({ n, x, y }: { n: number; x: number; y: number }) {
   return (
     <g>
-      {tops}
-      <rect x={-w / 2} y={-h} width={w} height={h} fill="#2a1a0e" />
-      <rect x={-w / 2 + 3} y={-h + 3} width={w - 6} height={h - 6} fill="#8a5a2a" />
-      <rect x={-w / 2 + 3} y={-h + 3 + (h - 6) / 3} width={w - 6} height={3} fill="#6b4a1e" />
-      <rect x={-w / 2 + 3} y={-h + 3 + ((h - 6) * 2) / 3} width={w - 6} height={3} fill="#6b4a1e" />
-      <rect x={-w / 2 + 3} y={-h + 3} width={6} height={h - 6} fill="#5f3519" />
-      <rect x={w / 2 - 9} y={-h + 3} width={6} height={h - 6} fill="#5f3519" />
-      <rect
-        x={-w / 2 + 14}
-        y={-h / 2 - 10}
-        width={w - 28}
-        height={sub ? 22 : 18}
-        fill="var(--sc-deep)"
-      />
-      <T
-        x={sub ? -w / 2 + 18 : 0}
-        y={-h / 2 + 4}
-        size={sub ? 11 : 12}
-        fill="#ffd166"
-        anchor={sub ? 'start' : 'middle'}
-      >
-        {label}
+      <Squares of={box(x, y)} />
+      <T x={x} y={y - 13} size={14} anchor="middle" fill={LINE} weight={700}>
+        v{n}
       </T>
-      {sub && (
-        <T x={w / 2 - 18} y={-h / 2 + 4} size={11} fill="#f6f2ea" anchor="end">
-          {sub}
-        </T>
-      )}
     </g>
   )
 }
 
-function Page() {
-  return (
-    <g>
-      <rect x={-10} y={-13} width={20} height={26} fill="#120c08" />
-      <rect x={-8} y={-11} width={16} height={22} fill="#f6f2ea" />
-      <rect x={-5} y={-7} width={10} height={2} fill="#b0aaa0" />
-      <rect x={-5} y={-2} width={8} height={2} fill="#b0aaa0" />
-      <rect x={-5} y={3} width={10} height={2} fill="#b0aaa0" />
-      <rect x={2} y={-11} width={6} height={4} fill="#fa7904" />
-    </g>
-  )
-}
-
-function Flag() {
-  return (
-    <g>
-      <rect x={0} y={-30} width={3} height={30} fill="#d9d4cb" />
-      <rect x={3} y={-30} width={16} height={10} fill="#c6f24e" />
-      <rect x={3} y={-22} width={10} height={4} fill="#c6f24e" />
-    </g>
-  )
-}
+const slotOf = (n: number) => SLOTS[(n - 1) % SLOTS.length]
 
 export default function DatasetsScene({ locale, label }: SceneProps) {
   const m = COPY[locale]
   const n = useMemo(() => numbers(locale), [locale])
-  const [versions, setVersions] = useState<Version[]>([
-    { v: 1, items: 40 },
-    { v: 2, items: 80 },
-  ])
-  const [draft, setDraft] = useState({ v: 3, items: 80, base: 80 })
-  const [cards, setCards] = useState<Card[]>([])
-  const [moving, setMoving] = useState<(Version & { id: number; slot: number }) | null>(null)
-  const [pinned, setPinned] = useState<number | null>(2)
-  const [hop, setHop] = useState(0)
-  const [say, setSay] = useState<Say | null>(null)
+  const [ahead, setAhead] = useState(0)
+  const [pinned, setPinned] = useState({ v: 2, at: -1 })
+  const [landed, setLanded] = useState(-1)
   const [status, setStatus] = useState('')
-  const next = useRef(1)
-  // Ticks to sit out after a touch: about five seconds.
-  const quiet = useRef(0)
+  const way = useDoor(loadGame, () => setStatus(''))
+  const turn = useTick(2300 + (ahead % 2), !way.playing) + ahead
+  const at = turn % TURNS.length
+  const draft = 3 + Math.floor(turn / TURNS.length)
+  const now = EXAMPLES[TURNS[at]]
+  const inside = TURNS.slice(0, landed === turn ? at + 1 : at)
+  const items = (v: number) => n.int(v * 40)
+  const last = draft - 1
 
-  const speak = useCallback((at: Say['at'], text: string, spoken = text) => {
-    setSay({ at, text, n: next.current++ })
-    setStatus(spoken)
-  }, [])
-
-  const add = useCallback(() => {
-    const batch = Array.from({ length: PER_ADD }, (_, i) => ({
-      id: next.current++,
-      delay: i * 220,
-    }))
-    setCards((c) => [...c, ...batch])
-    speak('otter', m.packing, m.adding(draft.v))
-  }, [draft.v, m, speak])
-
-  const land = useCallback(
-    (id: number) => {
-      setCards((c) => c.filter((x) => x.id !== id))
-      setHop((h) => h + 1)
-      setDraft((d) => {
-        const items = d.items + PER_CARD
-        setStatus(m.added(d.v, n.int(items)))
-        return { ...d, items }
-      })
-    },
-    [m, n]
-  )
-
-  const save = useCallback(() => {
-    if (moving) return
-    if (draft.items === draft.base) {
-      speak('crate', m.nothing)
-      return
-    }
-    const slot = Math.min(versions.length, 5)
-    setMoving({ id: next.current++, v: draft.v, items: draft.items, slot })
-    setDraft({ v: draft.v + 1, items: draft.items, base: draft.items })
-    speak(
-      'crate',
-      m.saved(draft.v, n.int(draft.items)),
-      m.savedStatus(draft.v, n.int(draft.items), draft.v + 1)
-    )
-  }, [draft, moving, versions.length, m, n, speak])
-
-  const shelve = useCallback(() => {
-    if (!moving) return
-    setVersions((vs) => [...vs, { v: moving.v, items: moving.items }])
-    setMoving(null)
-  }, [moving])
-
-  const shown = versions.slice(-6)
-  const pin = useCallback(() => {
-    const last = versions[versions.length - 1]
-    setPinned(last.v)
-    speak('shelf', m.pinned(last.v, n.int(last.items)), m.pinnedStatus(last.v, n.int(last.items)))
-  }, [versions, m, n, speak])
-
-  // Keeps itself busy: pack twice, save, pin, rest.
-  const auto = useRef((tick: number) => void tick)
-  useEffect(() => {
-    auto.current = (tick: number) => {
-      const step = tick % 5
-      if (step === 1 || step === 2) add()
-      else if (step === 3) save()
-      else if (step === 4) pin()
-    }
-  })
-  const tick = useTick(2600)
-  useEffect(() => {
-    if (tick === 0) return
-    if (quiet.current > 0) quiet.current--
-    else auto.current(tick)
-  }, [tick])
-
-  const user = (fn: () => void) => {
-    quiet.current = 2
-    fn()
+  const add = () => {
+    setAhead((a) => a + 1)
+    setStatus(m.added(draft, n.int(draft * 40 - 40 + at * 5)))
   }
-
-  const pinSlot = shown.findIndex((v) => v.v === pinned)
-  const lastSlot = slotOf(shown.length - 1)
-  const pages = Math.min(5, Math.round(draft.items / 30))
+  const save = () => {
+    setAhead((a) => a + TURNS.length - at)
+    setStatus(m.savedStatus(draft, items(draft), draft + 1))
+  }
+  const pin = () => {
+    setPinned({ v: last, at: turn })
+    setStatus(m.pinnedStatus(last, items(last)))
+  }
+  const says =
+    pinned.at === turn
+      ? m.pinned(last, items(last))
+      : at === 0 && turn > 0
+        ? m.saved(last, items(last))
+        : now.broken
+          ? m.cracked
+          : m.packing
 
   return (
     <Stage
       label={label}
       status={status}
+      onTap={add}
+      playing={way.playing}
+      over={(f) =>
+        way.playing ? (
+          <DatasetsGame locale={locale} onExit={way.leave} />
+        ) : (
+          <Door
+            way={way}
+            label={m.playLabel}
+            frame={f}
+            at={{ x: 466, y: 14, w: 674, h: GROUND - 14 }}
+          />
+        )
+      }
       controls={
         <>
-          <Btn onClick={() => user(add)} tone="orange">
+          <Btn onClick={add} tone="orange">
             {m.add}
           </Btn>
-          <Btn onClick={() => user(save)} tone="lime" disabled={!!moving}>
+          <Btn onClick={save} tone="lime">
             {m.save}
           </Btn>
-          <Btn onClick={() => user(pin)} tone="blue">
+          <Btn onClick={pin} tone="blue">
             {m.pin}
           </Btn>
         </>
       }
     >
-      {/* Off to the sides: a lantern, spare crates, a flag. */}
       <SpriteG name="lantern" x={330} y={GROUND} px={4} />
-      <g transform={`translate(1290 ${GROUND})`}>
-        <Crate w={64} h={34} label="" />
-      </g>
-      <g transform={`translate(1300 ${GROUND - 34})`}>
-        <Crate w={50} h={28} label="" />
-      </g>
-      <SpriteG name="flag" x={1440} y={GROUND} px={4} flip />
+      <SpriteG name="pup" x={1290} y={GROUND} px={4} flip />
 
-      <Readout draft={draft.v} items={draft.items} pinned={pinned} m={m} n={n} />
-
-      {/* The door production traffic comes through. */}
-      <rect x={462} y={196} width={60} height={GROUND - 196} fill="#fa7904" />
-      <rect x={468} y={202} width={48} height={GROUND - 202} fill="var(--sc-deep)" />
-      <rect x={476} y={214} width={32} height={4} fill="var(--sc-edge)" />
-      <T x={492} y={188} size={12} fill="#fa7904" anchor="middle">
-        {m.prod}
-      </T>
-
-      {/* The work table and the draft crate. */}
-      <rect x={640} y={TABLE_Y} width={196} height={8} fill="#6b4a1e" />
-      <rect x={640} y={TABLE_Y} width={196} height={3} fill="#a8743a" />
-      <rect x={650} y={TABLE_Y + 8} width={8} height={GROUND - TABLE_Y - 8} fill="#4a3424" />
-      <rect x={818} y={TABLE_Y + 8} width={8} height={GROUND - TABLE_Y - 8} fill="#4a3424" />
-      <g key={draft.v} className="rv-pop">
-        <g transform={`translate(${CRATE_X} ${TABLE_Y})`}>
-          <Crate w={112} h={56} label={`v${draft.v} · ${n.int(draft.items)}`} pages={pages} />
-        </g>
-      </g>
-
-      <g key={hop} className={hop ? 'rv-hop' : undefined}>
-        <SpriteG name="otter" x={OTTER_X} y={GROUND} px={4} />
-      </g>
-
-      {/* The shelf of saved versions. */}
-      <T x={1020} y={104} size={11} fill="#b0aaa0" anchor="middle">
-        {m.shelf}
-      </T>
-      <rect x={SHELF.x0} y={112} width={6} height={GROUND - 112} fill="#4a3424" />
-      <rect x={SHELF.x1 - 6} y={112} width={6} height={GROUND - 112} fill="#4a3424" />
-      {SHELF.rows.map((y) => (
-        <rect key={y} x={SHELF.x0} y={y} width={SHELF.x1 - SHELF.x0} height={6} fill="#6b4a1e" />
-      ))}
-      {shown.map((v, i) => {
-        const s = slotOf(i)
+      <Squares of={SHELF_PARTS} />
+      {[2, 1, 0].map((back) => {
+        const v = last - back
+        if (v < 1) return null
+        const [x, y] = slotOf(v)
+        // The newest comes over from the crate.
         return (
-          <g key={v.v} className="sc-ease" style={{ transform: `translate(${s.x}px, ${s.y}px)` }}>
-            <Crate w={68} h={36} label={`v${v.v}`} sub={n.int(v.items)} />
-            {v.v === pinned && (
-              <g key={`p${pinned}`} className="rv-pop">
-                <g transform="translate(22 -36)">
-                  <Flag />
-                </g>
-              </g>
+          <g key={v}>
+            {back === 0 && at === 0 && turn > 0 ? (
+              <Mover
+                path={[
+                  [CRATE.x + WIDE / 2 - x, CRATE.y + HIGH / 2 - y],
+                  [70, CRATE.y - 60 - y],
+                  [0, 0],
+                ]}
+                ms={700}
+              >
+                <Version n={v} x={x} y={y} />
+              </Mover>
+            ) : (
+              <Version n={v} x={x} y={y} />
             )}
+            {v === pinned.v ? <SpriteG name="flag" x={x + 22} y={y - 38} px={1.6} /> : null}
           </g>
         )
       })}
 
-      {cards.map((c) => (
-        <Mover
-          key={c.id}
-          path={[
-            [492, 240],
-            [520, 170],
-            [610, 128],
-            [700, 150],
-            [CRATE_X, TABLE_Y - 40],
-          ]}
-          ms={1100}
-          delay={c.delay}
-          onDone={() => land(c.id)}
-        >
-          <Page />
-        </Mover>
+      <Squares of={BELT_PARTS} />
+      {/* The belt moves on one place each turn; the otter has taken what's gone past the crate, but for the cracked one. */}
+      {[-2, -1, 0, 1, 2, 3].map((k) => {
+        const id = turn + k
+        const of = TURNS[(id + TURNS.length) % TURNS.length]
+        const { broken, h } = EXAMPLES[of]
+        const gone = !broken && k <= 0
+        const x = Math.min(BELT.x1 + 26, TAKE - k * GAP)
+        const y = k < -1 ? BELT.y + 170 : BELT.y - (h * SMALL) / 2
+        if (id < 0 || (gone && k < 0)) return null
+        return (
+          <g
+            key={id}
+            className="sc-ease"
+            style={{ transform: `translate(${x}px, ${y}px)`, opacity: gone ? 0 : 1 }}
+          >
+            <Example of={of} s={SMALL} />
+          </g>
+        )
+      })}
+      <Squares of={BIN_PARTS} />
+
+      <Squares of={CRATE_PARTS} />
+      <CrateFill />
+      {inside.map((of) => {
+        const { broken, c0, r0, w, h } = EXAMPLES[of]
+        if (broken) return null
+        return (
+          <g
+            key={of}
+            transform={`translate(${CRATE.x + (c0 + w / 2) * CELL} ${CRATE.y + (r0 + h / 2) * CELL})`}
+          >
+            <g className={of === TURNS[at] ? 'sc-join' : undefined}>
+              <Example of={of} s={CELL} />
+            </g>
+          </g>
+        )
+      })}
+      <T x={CRATE.x} y={LIP.y + 15} size={14} fill={CREAM} weight={700}>
+        v{draft}
+      </T>
+      {TURNS.filter((of) => of !== 'x').map((of, i) => (
+        <g key={of}>
+          <rect x={CRATE.x + 40 + i * 20} y={LIP.y + 5} width={16} height={10} fill={LINE} />
+          {inside.includes(of) ? (
+            <rect x={CRATE.x + 42 + i * 20} y={LIP.y + 7} width={12} height={6} fill="#ffd166" />
+          ) : null}
+        </g>
       ))}
 
-      {moving && (
+      {now.broken || landed === turn ? null : (
         <Mover
-          key={moving.id}
+          key={turn}
           path={[
-            [CRATE_X, TABLE_Y],
-            [CRATE_X + 40, 120],
-            [slotOf(moving.slot).x, slotOf(moving.slot).y - 50],
-            [slotOf(moving.slot).x, slotOf(moving.slot).y],
+            [TAKE, BELT.y - 20],
+            [CRATE.x + (now.c0 + now.w / 2) * CELL, CRATE.y + (now.r0 + now.h / 2) * CELL],
           ]}
-          ms={1200}
-          onDone={shelve}
+          ms={420}
+          delay={500}
+          onDone={() => setLanded(turn)}
         >
-          <Crate w={68} h={36} label={`v${moving.v}`} sub={n.int(moving.items)} />
+          <Example of={TURNS[at]} s={CELL} />
         </Mover>
       )}
+      <g key={landed} className={landed >= 0 ? 'rv-hop' : undefined}>
+        <SpriteG name="otter" x={986} y={GROUND} px={4} />
+      </g>
 
-      {say && (
-        <Bubble
-          key={say.n}
-          x={
-            say.at === 'otter'
-              ? OTTER_X
-              : say.at === 'crate'
-                ? CRATE_X
-                : pinSlot >= 0
-                  ? slotOf(pinSlot).x
-                  : lastSlot.x
-          }
-          y={
-            say.at === 'otter'
-              ? GROUND - 78
-              : say.at === 'crate'
-                ? TABLE_Y - 72
-                : (pinSlot >= 0 ? slotOf(pinSlot).y : lastSlot.y) - 70
-          }
-          text={say.text}
-          tone={say.at === 'shelf' ? 'lime' : say.at === 'crate' ? 'orange' : 'white'}
-        />
-      )}
+      <Panel x={474} y={240} w={156} h={46} logo>
+        <T x={552} y={270} size={way.near ? 22 : 20} fill="#fa7904" anchor="middle" weight={700}>
+          {m.play}
+        </T>
+      </Panel>
+      <Bubble
+        key={`say-${pinned.at === turn ? 'pin' : turn}`}
+        x={986}
+        y={GROUND + 2}
+        text={says}
+        tone={now.broken ? 'orange' : 'white'}
+        below
+      />
     </Stage>
   )
 }
+
+/** The part of the crate that's packed from the start. */
+const CrateFill = memo(function CrateFill() {
+  return PLAN.flatMap((line, r) =>
+    [...line].map((ch, c) =>
+      ch >= '0' && ch <= '9' && c < COLS ? (
+        <Squares
+          key={`${r}-${c}`}
+          of={page(CRATE.x + c * CELL, CRATE.y + r * CELL, CELL, Number(ch))}
+        />
+      ) : null
+    )
+  )
+})

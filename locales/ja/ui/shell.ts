@@ -30,6 +30,7 @@ const words: typeof en = {
   pinSidebar: 'サイドバーを固定',
   collapseSidebar: 'サイドバーをたたむ',
   switchSection: 'セクションを切り替え',
+  switchPage: 'ページを切り替え',
   switchProduct: '製品を切り替え',
   breadcrumb: 'パンくずリスト',
   website: 'ウェブサイト',

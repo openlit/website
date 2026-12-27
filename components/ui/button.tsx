@@ -61,6 +61,8 @@ type ButtonProps = ComponentProps<typeof ButtonPrimitive> &
     href?: string
     /** Opens the link in a new tab. */
     external?: boolean
+    /** A brand-coloured line that goes slowly round it: the page's one main action. */
+    ring?: boolean
     children?: ReactNode
   }
 
@@ -69,14 +71,27 @@ function linkFor(href: string, external?: boolean): ReactElement {
   return external ? <a href={href} target="_blank" rel="noopener noreferrer" /> : <a href={href} />
 }
 
-function Button({ className, variant, size, href, external, render, ...props }: ButtonProps) {
+function Button({
+  className,
+  variant,
+  size,
+  href,
+  external,
+  render,
+  ring,
+  children,
+  ...props
+}: ButtonProps) {
   return (
     <ButtonPrimitive
       data-slot="button"
       className={cn(buttonVariants({ variant, size }), className)}
       render={href ? linkFor(href, external) : render}
       {...props}
-    />
+    >
+      {ring ? <span aria-hidden="true" className="cta-ring" /> : null}
+      {children}
+    </ButtonPrimitive>
   )
 }
 
@@ -86,4 +101,4 @@ function Button({ className, variant, size, href, external, render, ...props }: 
  */
 const ButtonBase = ButtonPrimitive
 
-export { Button, ButtonBase, buttonVariants }
+export { Button, ButtonBase }

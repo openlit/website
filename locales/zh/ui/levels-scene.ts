@@ -10,9 +10,9 @@ const words: typeof en = {
     'Max：最充足的余量。',
     '企业版：整个公司都用上！',
   ],
-  start: '点一下，升一级！',
-  next: '升一级',
-  home: '回家',
+  tracks: (n: string) => `每月 ${n} token`,
+  play: '▶ 开始',
+  playLabel: '玩套餐弹珠台，定价页的小游戏',
 }
 
 export default words

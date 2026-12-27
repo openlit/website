@@ -11,9 +11,9 @@ const words: typeof en = {
     rtl('خطة Max: أوسع الحدود.'),
     rtl('المؤسسات: الشركة كلها!'),
   ],
-  start: rtl('انقر للصعود!'),
-  next: 'المستوى التالي',
-  home: 'العودة إلى البيت',
+  tracks: (n: string) => rtl(`${n} توكن شهريًا`),
+  play: 'لعب',
+  playLabel: 'العب كرة الخطط، لعبة صفحة الأسعار',
 }
 
 export default words

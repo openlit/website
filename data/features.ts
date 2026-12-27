@@ -51,6 +51,23 @@ export type FeatureCopy = {
   stats: StatItem[]
   capabilities: { title: string; body: string }[]
   faqs: { q: string; a: string }[]
+  /** Optional: how it picks who answers a call, a tab for each way (route-flow.tsx draws them). */
+  routing?: {
+    title: string
+    /** Where the calls come from. */
+    app: string
+    modes: {
+      tab: string
+      title: string
+      body: string
+      /** The plans it comes with, when not all of them. */
+      plans?: string
+      /** A call, in the words of someone using the app. */
+      call: string
+      /** What happens at each target of the example route (route-flow.tsx), in its order. */
+      targets: string[]
+    }[]
+  }
   /** Optional: a short drop-in code example (the change a team makes). */
   code?: { title: string; file: string; body: string; note: string }
   /** Optional: what it covers, grouped (providers, presets, alert types). */
@@ -74,13 +91,48 @@ export const FEATURES: Feature[] = [
     section: 'main',
     icon: 'waypoints',
     tone: 'ember',
-    title: 'The fastest, cheapest AI gateway: cut cost 50%',
+    title: 'AI gateway for LLM routing, caching and budgets',
     summary:
-      'The fastest, cheapest AI gateway: one OpenAI- and Anthropic-compatible endpoint that cuts AI spend by up to 50% with caching, budgets and automatic fallbacks.',
-    line: 'The fastest, cheapest AI gateway. Cuts AI spend by up to 50%.',
-    hero: { line: 'The fastest AI gateway.', pixel: 'Half the cost' },
-    sub: 'Point your OpenAI or Anthropic client at OpenLIT. Caching, budgets and fallbacks cut spend by up to 50%, with almost no added latency.',
+      'AI gateway for LLM routing, fallbacks, caching, budgets and guardrails. One OpenAI- and Anthropic-compatible endpoint that cuts AI spend by up to 50%.',
+    line: 'One AI gateway for models, tools and agents. Routes, caches and caps calls to cut AI spend by up to 50%.',
+    hero: { line: 'Models. Tools. Agents.', pixel: 'One AI gateway' },
+    sub: "Send your agents' model calls and MCP tools through one gateway. Routing, caching, budgets and fallbacks cut AI spend by up to 50%.",
     play: 'Send requests and take providers down to watch the Gateway fall back and cache.',
+    routing: {
+      title: 'LLM routing, by your rules',
+      app: 'Your app',
+      modes: [
+        {
+          tab: 'By complexity',
+          title: 'Simple calls go to a cheaper model',
+          body: 'List your models cheapest first. Short questions start on the cheapest; long prompts, code and reasoning start higher. A non-streamed answer that comes back empty or cut off moves up one model.',
+          plans: 'Pro, Max and Enterprise',
+          call: 'Where is my order?',
+          targets: ['Simple calls', 'Longer calls', 'Code and reasoning'],
+        },
+        {
+          tab: 'By weight',
+          title: 'Split traffic between models',
+          body: 'Send 80% of calls to one model and 20% to another, and compare what each costs. Give a conversation a session ID and it stays on one model.',
+          call: 'Summarize this ticket',
+          targets: ['80% of calls', '20% of calls', 'Fallback'],
+        },
+        {
+          tab: 'On failure',
+          title: 'The next provider answers',
+          body: 'When a provider times out, rate-limits or returns a server error, the call moves down your list. Its record says who answered.',
+          call: 'Translate this email',
+          targets: ['Rate-limited', 'Answers the call', 'Next in line'],
+        },
+        {
+          tab: 'On budget',
+          title: 'Past the cap, calls cost less',
+          body: 'Cap spend per key, user, tag or project. Past the cap, calls move to a cheaper model or stop with a clear error.',
+          call: 'Draft a reply',
+          targets: ['Budget reached', 'Takes over'],
+        },
+      ],
+    },
     shot: {
       title: 'Every call, priced',
       alt: 'OpenLIT Gateway analytics with requests, cost, cost saved by caching and errors over time',
@@ -111,7 +163,7 @@ export const FEATURES: Feature[] = [
       },
       {
         title: 'Budgets',
-        body: 'Cap spend and requests per key, project and period. Calls past the cap are refused with a clear error.',
+        body: 'Cap spend and requests per key, project and period. Past the cap, calls stop with a clear error or move to a cheaper model.',
       },
       {
         title: 'Caching',
@@ -120,6 +172,22 @@ export const FEATURES: Feature[] = [
       {
         title: 'Guardrails',
         body: 'Check prompts and answers on the way through, and block the ones that fail.',
+      },
+      {
+        title: 'Usage tracking',
+        body: 'See tokens, cost, latency and the provider behind every request, by key, user and tag.',
+      },
+      {
+        title: 'Prompt compression',
+        body: 'Shorten long tool output, files and logs before the model reads them. It can ask for the original back.',
+      },
+      {
+        title: 'MCP gateway',
+        body: 'Give agents all your MCP tools at one endpoint, under the same keys, budgets and guardrails.',
+      },
+      {
+        title: 'Sealed keys',
+        body: 'Provider keys stay encrypted in OpenLIT. Each app gets a project key you can revoke.',
       },
     ],
     code: {
@@ -133,7 +201,16 @@ export const FEATURES: Feature[] = [
       groups: [
         {
           name: 'Providers',
-          items: ['OpenAI', 'Anthropic', 'Google Gemini', 'Amazon Bedrock', 'Your own keys'],
+          items: [
+            'OpenAI',
+            'Anthropic',
+            'Google Gemini',
+            'Google Vertex AI',
+            'Amazon Bedrock',
+            'Azure OpenAI',
+            'OpenAI-compatible APIs',
+            'Your own keys',
+          ],
         },
         {
           name: 'APIs',
@@ -176,7 +253,19 @@ export const FEATURES: Feature[] = [
     faqs: [
       {
         q: 'What is an AI gateway?',
-        a: 'One endpoint between your apps and your AI providers. Every call goes through it, so caching, budgets, fallbacks and cost tracking work everywhere without changing each app.',
+        a: 'One endpoint between your apps and your AI providers. Every call goes through it, so caching, budgets, fallbacks and cost tracking work everywhere without changing each app. Some teams call it an LLM gateway or an LLM proxy.',
+      },
+      {
+        q: 'What is LLM routing?',
+        a: 'Choosing which model or provider answers each call. OpenLIT routes by complexity, by weight, when a provider fails and when a budget runs out.',
+      },
+      {
+        q: 'Which models and providers can I use?',
+        a: 'OpenAI, Anthropic, Google Gemini, Vertex AI, Amazon Bedrock, Azure OpenAI and any provider with an OpenAI-compatible API.',
+      },
+      {
+        q: 'Which plans include automatic routing?',
+        a: 'Routing by complexity and semantic caching come with Pro, Max and Enterprise. Weighted routes, fallbacks, budgets and exact caching are in every plan.',
       },
       {
         q: 'Does the gateway slow calls down?',
@@ -200,7 +289,7 @@ export const FEATURES: Feature[] = [
       },
       {
         q: 'What happens when a budget runs out?',
-        a: 'Calls past it are refused with an error that names the budget, so your app can handle it.',
+        a: 'You choose: calls past it move to a cheaper model, or stop with an error that names the budget, so your app can handle it.',
       },
     ],
     related: ['improvements', 'roi', 'explore'],
@@ -363,7 +452,7 @@ export const FEATURES: Feature[] = [
     line: 'Find the costly step in any agent run in seconds.',
     hero: { line: 'Every agent run. Every cent.', pixel: 'Find it fast' },
     sub: 'Sessions, traces, logs and metrics, linked to each other, with the tokens and cost of every step. Go from a spike to its cause in seconds.',
-    play: 'Replay an agent run and pick a step to see what it cost.',
+    play: 'Walk through an agent run room by room and find where the money went.',
     shot: {
       title: 'Every step, priced',
       alt: 'OpenLIT Explore listing traces with model, service, input and output, and a traffic histogram',
@@ -488,7 +577,7 @@ export const FEATURES: Feature[] = [
     line: 'The clearest view of AI cost and quality, ready in minutes.',
     hero: { line: 'Every AI dollar, one screen.', pixel: 'In minutes' },
     sub: 'Cost, tokens, latency and quality, filtered by agent or model, for one project or the whole org. Ready-made boards, set up in minutes.',
-    play: 'Filter the wall of screens by agent and click a screen to change its chart.',
+    play: 'Pick an agent and watch a fairground of charts rebuild itself.',
     shot: {
       title: 'Spend by agent, live',
       alt: 'OpenLIT dashboard Shop AI executive overview with agent runs, AI spend and spend by agent and model',
@@ -603,7 +692,7 @@ export const FEATURES: Feature[] = [
     line: 'What people ask your AI and what each kind of ask costs, with no setup.',
     hero: { line: 'Know what people ask.', pixel: 'And its cost' },
     sub: 'Requests grouped into topics on their own, each with its share of traffic, cost, failures and quality. No tagging, no setup.',
-    play: 'Drop requests into the sorter and open a bin to see what that topic costs.',
+    play: 'See questions stack up by topic, then play Topic Slash.',
     shot: {
       title: 'Cost by topic',
       alt: 'OpenLIT Topics table with each request topic’s share of traffic, failures and cost',
@@ -710,7 +799,7 @@ export const FEATURES: Feature[] = [
     line: 'The biggest AI savings first, ranked by what each fix saves a month.',
     hero: { line: 'Find the waste.', pixel: 'Cut it fast' },
     sub: 'Each finding names the change, the traces behind it and what it saves a month. OpenLIT tests it, then checks the savings.',
-    play: 'Pull the weeds of wasted spend and watch the monthly savings add up.',
+    play: 'Watch the otter patch leaks of wasted spend, costliest first, then play Leak Patrol.',
     shot: {
       title: 'Savings, ranked',
       alt: 'OpenLIT Improvements findings such as prompt caching and model swaps, with monthly savings and confidence',
@@ -835,7 +924,7 @@ export const FEATURES: Feature[] = [
     line: 'Hear about a spend spike in seconds, not on the monthly bill.',
     hero: { line: 'Know when spend jumps.', pixel: 'In seconds' },
     sub: 'Rules on cost, errors and quality. One message per problem, in seconds, sent to Slack, Teams, PagerDuty, email and more.',
-    play: 'Move the alert line, then cause a spend spike and watch the lighthouse fire.',
+    play: 'Watch spend cross the alert line and one message go out, then play Whack-a-Spike.',
     shot: {
       title: 'One page per problem',
       alt: 'OpenLIT Alerts list with firing cost, error and latency alerts by severity',
@@ -926,7 +1015,7 @@ export const FEATURES: Feature[] = [
     line: 'The clearest ROI for every agent: its cost, the results that held up and their value.',
     hero: { line: 'What each agent earns.', pixel: 'Real ROI' },
     sub: 'Cost, the results that held up, what they are worth and the return of every AI agent, from your own data.',
-    play: 'Put agents on the scale to weigh what they cost against what they earn.',
+    play: 'Watch agents land on the balance beam, cost against value, then play Tipping Point.',
     shot: {
       title: 'Return per agent',
       alt: 'OpenLIT ROI agents table with AI spend, runs, good results, cost per good result and net value',
@@ -1040,7 +1129,7 @@ export const FEATURES: Feature[] = [
     line: 'Score every answer fast and cheaply, with checks, judges and people.',
     hero: { line: 'Score every answer.', pixel: 'Fast + cheap' },
     sub: 'Checks, LLM judges, tool-call matching, code and people’s scores, from 42 presets, saved as versions.',
-    play: 'Set how strict the judge is and stamp answers as they roll past.',
+    play: 'Set how strict the judge is, watch answers get stamped, then play You Be the Judge.',
     shot: {
       title: 'Scores you can trust',
       alt: 'OpenLIT Evaluations with scores such as answer relevance, correctness and faithfulness',
@@ -1191,7 +1280,7 @@ export const FEATURES: Feature[] = [
     line: 'Find the best model for the price before it ships.',
     hero: { line: 'Test changes first.', pixel: 'Ship the best' },
     sub: 'Run a prompt, app or agent over a pinned dataset, score it against your baseline with its cost beside it, and gate CI on it.',
-    play: 'Race four models over a dataset and see which wins on quality for the money.',
+    play: 'Race four models over a dataset to see which wins on quality for the money, then play Model Race.',
     shot: {
       title: 'Runs side by side',
       alt: 'OpenLIT Experiments runs with dataset, status, pass rate and cost',
@@ -1287,7 +1376,7 @@ export const FEATURES: Feature[] = [
       },
       { q: 'How many models can I compare?', a: 'Up to four side by side in the playground.' },
     ],
-    related: ['evaluations', 'datasets', 'improvements'],
+    related: ['evaluations', 'datasets', 'toolkit'],
   },
   {
     slug: 'datasets',
@@ -1301,7 +1390,7 @@ export const FEATURES: Feature[] = [
     line: 'Test sets from real traffic in one click, saved as versions.',
     hero: { line: 'Real traffic, saved.', pixel: 'In one click' },
     sub: 'Inputs, expected outputs and metadata from production, files or by hand, kept as versions.',
-    play: 'Pack traces into a crate and save it as a new version on the shelf.',
+    play: 'See production examples packed into a crate, then play Pack It.',
     shot: {
       title: 'Versioned datasets',
       alt: 'OpenLIT Datasets list with each dataset’s items, versions and who created it',
@@ -1419,7 +1508,7 @@ export const FEATURES: Feature[] = [
     line: 'Update every agent’s skills, prompts and rules at once, versioned.',
     hero: { line: 'One kit for every agent.', pixel: 'Ship at once' },
     sub: 'Skills, prompts, rules and MCP servers your agents share, each with versions and labels, served over MCP.',
-    play: 'Hand tools to the agents and publish a new version to all of them.',
+    play: 'See the same tool reach every agent, then play Tool Toss.',
     shot: {
       title: 'Skills in one place',
       alt: 'OpenLIT Toolkit listing agent skills such as cost review, gateway and evaluations',
@@ -1485,7 +1574,7 @@ export const FEATURES: Feature[] = [
     line: 'Read AI cost and quality where it lives. No copies, no extra storage bill.',
     hero: { line: 'Your data stays put.', pixel: 'Zero copies' },
     sub: 'OpenLIT reads ClickHouse, Tempo, Prometheus and Loki where they are, so nothing is copied or moved.',
-    play: 'Open the valves to connect stores and watch the copies counter stay at zero.',
+    play: 'Watch the pipes lead each store to OpenLIT, then play Hook-Up.',
     shot: {
       title: 'Connect a store',
       alt: 'OpenLIT Data sources with ClickHouse, Loki, Tempo, Prometheus and Phoenix connections',
@@ -1625,7 +1714,7 @@ export function featureShot(slug: string, theme: 'dark' | 'light') {
   }
 }
 
-export const FEATURES_UPDATED = '2026-12-13'
+export const FEATURES_UPDATED = '2026-12-24'
 
 /** The /features page's own words. */
 export const FEATURES_INDEX = {

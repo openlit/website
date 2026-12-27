@@ -29,4 +29,4 @@ function Badge({ as: Tag = 'span', className, variant, ...props }: BadgeProps) {
   return <Tag className={cn(badgeVariants({ variant }), className)} {...props} />
 }
 
-export { Badge, badgeVariants }
+export { Badge }

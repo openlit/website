@@ -1,6 +1,6 @@
 import { HOME_DEFINITION } from './home'
 
-/** The words of the 404 page. Chinese: data/not-found.zh.ts. Icons live in the component. */
+/** The words of the 404 page. Icons live in the component. */
 export const NOT_FOUND = {
   metaTitle: 'Page not found | OpenLIT',
   eyebrow: '404 · Page not found',

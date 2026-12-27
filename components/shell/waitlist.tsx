@@ -39,7 +39,7 @@ export function WaitlistProvider({ children }: { children: ReactNode }) {
   )
 }
 
-export function useWaitlist() {
+function useWaitlist() {
   const context = useContext(WaitlistContext)
   if (!context) throw new Error('useWaitlist must be used within WaitlistProvider')
   return context

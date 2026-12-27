@@ -1,301 +1,207 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { SpriteG, type SpriteName } from '@/components/home/pixel-critters'
+import dynamic from 'next/dynamic'
+import { useState } from 'react'
+import { SpriteG } from '@/components/home/pixel-critters'
+import { LANE, LANES, OTTER_X } from 'lib/toolkit-game'
 import { words } from 'lib/i18n/words'
 import en from '@/locales/en/ui/toolkit'
-import { Bubble, Btn, GROUND, Mover, Panel, Stage, T, useStage, useTick } from './kit'
+import { CARD, INK, SHOP, TOOL } from './bench'
+import { Door, useDoor } from './game-door'
+import { Bubble, Btn, GROUND, Mover, Panel, Stage, T, useTick } from './kit'
+import { CREAM, GOLD, LINE, NIGHT, STEEL } from './paint'
+import { Squares } from './squares'
 import type { SceneProps } from '.'
+
+// The game behind the bench: fetched when someone heads for it, never with the page.
+const loadGame = () => import('./toolkit-game')
+const ToolkitGame = dynamic(loadGame, { ssr: false })
 
 const COPY = words('toolkit', en)
 
 /*
- * Toolkit: a workbench. The pegboard holds the project's skills, prompts,
- * rules and MCP servers; hand one out and a copy goes to every agent over
- * MCP. Publish a new version and every agent's tag moves to it at once.
+ * Toolkit: a workshop on four shelves, an agent on each. The otter sends the
+ * same tool along every shelf at once: a skill, a prompt, the rules, the MCP
+ * servers. Then it publishes, and every agent's tag moves to the new version
+ * together. The shelves are also a door, into Tool Toss (toolkit-game.tsx).
  */
 
-const BOARD = { x0: 660, x1: 900, y0: 104, y1: 232 }
-const TOOL_X = [696, 752, 808, 864]
-const TOOL_Y = 150
-const TOOL_INK = ['#c6f24e', '#ffd166', '#7c8cff', '#fa7904']
-const AGENTS: { x: number; sprite: SpriteName; h: number; flip?: boolean }[] = [
-  { x: 530, sprite: 'bot', h: 52 },
-  { x: 1010, sprite: 'laptop', h: 68, flip: true },
-  { x: 1100, sprite: 'bot', h: 52 },
-]
-const tagY = (a: (typeof AGENTS)[number]) => GROUND - a.h - 56
+/** Where each shelf's agent stands. */
+const AGENTS = [620, 540, 700, 580]
+/** A round: each tool in turn, then a new version. */
+const ROUND = TOOL.length + 1
+const TRAY = { x: 1036, y: 50, w: 108, h: 170 }
 
-type Flight = { id: number; tool: number; agent: number; delay: number }
-
-function Tool({ i }: { i: number }) {
-  const c = TOOL_INK[i]
-  const shapes: ReactNode[][] = [
-    [
-      <rect key="a" x={-10} y={-15} width={20} height={9} fill={c} />,
-      <rect key="b" x={-3} y={-15} width={6} height={5} fill="#4a3424" />,
-      <rect key="c" x={-3} y={-6} width={6} height={20} fill={c} />,
-      <rect key="d" x={-5} y={10} width={10} height={5} fill={c} />,
-    ],
-    [
-      <rect key="a" x={-10} y={-10} width={20} height={20} fill="#f6f2ea" />,
-      <rect key="b" x={-12} y={-14} width={24} height={5} fill={c} />,
-      <rect key="c" x={-12} y={9} width={24} height={5} fill={c} />,
-      <rect key="d" x={-6} y={-5} width={12} height={2} fill="#b0aaa0" />,
-      <rect key="e" x={-6} y={0} width={9} height={2} fill="#b0aaa0" />,
-      <rect key="f" x={-6} y={5} width={12} height={2} fill="#b0aaa0" />,
-    ],
-    [
-      <rect key="a" x={-11} y={-13} width={22} height={26} fill={c} />,
-      <rect key="b" x={-11} y={-13} width={5} height={26} fill="#4a55b0" />,
-      <rect key="c" x={8} y={-11} width={3} height={22} fill="#f6f2ea" />,
-      <rect key="d" x={-3} y={-5} width={9} height={3} fill="#f6f2ea" />,
-      <rect key="e" x={-3} y={1} width={6} height={3} fill="#f6f2ea" />,
-    ],
-    [
-      <rect key="a" x={-5} y={-15} width={3} height={9} fill="#ffd166" />,
-      <rect key="b" x={2} y={-15} width={3} height={9} fill="#ffd166" />,
-      <rect key="c" x={-9} y={-7} width={18} height={14} fill={c} />,
-      <rect key="d" x={-2} y={7} width={4} height={8} fill="var(--sc-edge)" />,
-    ],
-  ]
-  return <g>{shapes[i]}</g>
-}
-
-function Tag({
-  x,
-  y,
-  v,
-  held,
-  flash,
-}: {
-  x: number
-  y: number
-  v: number
-  held: boolean[]
-  flash: number
-}) {
-  const { k } = useStage()
-  const by = y + 44
+/** An agent's tag: the version it runs, and a light for each tool it has. */
+function Tag({ v, has }: { v: number; has: number }) {
   return (
-    <g transform={`translate(${x} ${by}) scale(${k}) translate(${-x} ${-by})`}>
-      <g key={flash} className={flash ? 'rv-pop' : undefined}>
-        <Panel x={x - 40} y={y} w={80} h={44} edge={flash ? '#c6f24e' : 'var(--sc-edge)'}>
-          <T x={x} y={y + 20} size={13} fill="#c6f24e" anchor="middle">
-            v{v}
-          </T>
-          {held.map((h, i) => (
-            <rect
-              key={i}
-              x={x - 27 + i * 14}
-              y={y + 27}
-              width={10}
-              height={8}
-              fill={h ? TOOL_INK[i] : 'var(--sc-body)'}
-            />
-          ))}
-        </Panel>
-      </g>
+    <g>
+      <rect x={-31} y={-20} width={62} height={40} fill={LINE} />
+      <rect x={-29} y={-18} width={58} height={36} fill={CREAM} />
+      <rect x={-27} y={-16} width={54} height={32} fill={NIGHT} />
+      <T x={0} y={0} size={15} fill={GOLD} anchor="middle" weight={700}>
+        v{v}
+      </T>
+      {INK.map((ink, i) => (
+        <rect
+          key={i}
+          x={-23 + i * 12}
+          y={6}
+          width={10}
+          height={6}
+          fill={i < has ? ink : '#2b2b36'}
+        />
+      ))}
     </g>
   )
 }
 
 export default function ToolkitScene({ locale, label }: SceneProps) {
   const m = COPY[locale]
-  const [board, setBoard] = useState(1)
-  const [live, setLive] = useState(1)
-  const [flash, setFlash] = useState(0)
-  const [held, setHeld] = useState(() => AGENTS.map(() => [true, false, false, false]))
-  const [flights, setFlights] = useState<Flight[]>([])
-  const [say, setSay] = useState<{ text: string; n: number } | null>(null)
+  const [ahead, setAhead] = useState(0)
+  const [landed, setLanded] = useState(-1)
   const [status, setStatus] = useState('')
-  const next = useRef(1)
-  // Ticks to sit out after a touch: about five seconds.
-  const quiet = useRef(0)
-  const timer = useRef(0)
-  useEffect(() => () => window.clearTimeout(timer.current), [])
+  const way = useDoor(loadGame, () => setStatus(''))
+  const turn = useTick(2800 + (ahead % 2), !way.playing) + ahead
+  const at = turn % ROUND
+  const round = Math.floor(turn / ROUND)
+  const publishing = at === ROUND - 1
+  const version = 1 + round + (publishing ? 1 : 0)
+  // From the second round on they have everything, and get it afresh.
+  const has = round || publishing ? TOOL.length : landed === turn ? at + 1 : at
 
-  const speak = useCallback((text: string, spoken = text) => {
-    setSay({ text, n: next.current++ })
-    setStatus(spoken)
-  }, [])
-
-  const give = useCallback(
-    (tool: number) => {
-      const batch = AGENTS.map((_, agent) => ({
-        id: next.current++,
-        tool,
-        agent,
-        delay: agent * 160,
-      }))
-      setFlights((f) => [...f, ...batch])
-      speak(m.same[tool], m.handed(m.spoken[tool], board))
-    },
-    [board, m, speak]
-  )
-
-  const land = useCallback((f: Flight) => {
-    setFlights((all) => all.filter((x) => x.id !== f.id))
-    setHeld((h) => h.map((row, a) => (a === f.agent ? row.map((x, t) => x || t === f.tool) : row)))
-  }, [])
-
-  const publish = useCallback(() => {
-    const v = board + 1
-    setBoard(v)
-    window.clearTimeout(timer.current)
-    timer.current = window.setTimeout(() => {
-      setLive(v)
-      setFlash((n) => n + 1)
-    }, 500)
-    speak(m.published(v), m.publishedStatus(v))
-  }, [board, m, speak])
-
-  // Keeps itself busy: hand out each tool, then publish.
-  const auto = useRef((tick: number) => void tick)
-  useEffect(() => {
-    auto.current = (tick: number) => {
-      const step = tick % 6
-      if (step >= 1 && step <= 4) give(step - 1)
-      else if (step === 5) publish()
-    }
-  })
-  const tick = useTick(2600)
-  useEffect(() => {
-    if (tick === 0) return
-    if (quiet.current > 0) quiet.current--
-    else auto.current(tick)
-  }, [tick])
-
-  const user = (fn: () => void) => {
-    quiet.current = 2
-    fn()
+  const goTo = (to: number) => {
+    const next = turn + ((to - at + ROUND) % ROUND || ROUND)
+    setAhead((a) => a + next - turn)
+    const v = 1 + Math.floor(next / ROUND)
+    setStatus(to === ROUND - 1 ? m.publishedStatus(v + 1) : m.handed(m.spoken[to], v))
   }
-  const flying = flights.length > 0
 
   return (
     <Stage
       label={label}
       status={status}
+      onTap={() => goTo((at + 1) % ROUND)}
+      playing={way.playing}
+      over={(f) =>
+        way.playing ? (
+          <ToolkitGame locale={locale} onExit={way.leave} />
+        ) : (
+          <Door
+            way={way}
+            label={m.playLabel}
+            frame={f}
+            at={{ x: LANE.x0 - 40, y: 30, w: 770, h: GROUND - 30 }}
+          />
+        )
+      }
       controls={
         <>
           {m.give.map((g, i) => (
             <Btn
               key={g}
-              onClick={() => user(() => give(i))}
+              onClick={() => goTo(i)}
               tone={i === 2 ? 'blue' : i === 0 ? 'lime' : 'orange'}
             >
               {g}
             </Btn>
           ))}
-          <Btn onClick={() => user(publish)} tone="lime">
-            {m.publish(board + 1)}
+          <Btn onClick={() => goTo(ROUND - 1)} tone="lime">
+            {m.publish(version + 1)}
           </Btn>
         </>
       }
     >
-      {/* Off to the sides: a lantern and a pup keeping watch. */}
       <SpriteG name="lantern" x={300} y={GROUND} px={4} />
       <SpriteG name="pup" x={1290} y={GROUND} px={4} flip />
 
-      {/* The workbench and its pegboard. */}
-      <rect x={BOARD.x0 + 16} y={BOARD.y1} width={8} height={GROUND - BOARD.y1} fill="#4a3424" />
-      <rect x={BOARD.x1 - 24} y={BOARD.y1} width={8} height={GROUND - BOARD.y1} fill="#4a3424" />
-      <rect
-        x={BOARD.x0}
-        y={BOARD.y0}
-        width={BOARD.x1 - BOARD.x0}
-        height={BOARD.y1 - BOARD.y0}
-        fill="#2a1d14"
-      />
-      <rect
-        x={BOARD.x0 + 4}
-        y={BOARD.y0 + 4}
-        width={BOARD.x1 - BOARD.x0 - 8}
-        height={BOARD.y1 - BOARD.y0 - 8}
-        fill="#6b4a1e"
-      />
-      {Array.from({ length: 5 }, (_, r) =>
-        Array.from({ length: 11 }, (_, c) => (
-          <rect
-            key={`${r}-${c}`}
-            x={BOARD.x0 + 16 + c * 21}
-            y={BOARD.y0 + 14 + r * 22}
-            width={3}
-            height={3}
-            fill="#4a3424"
-          />
-        ))
-      )}
-      <g key={board} className="rv-pop">
-        <Panel x={BOARD.x0 - 10} y={BOARD.y0 - 40} w={BOARD.x1 - BOARD.x0 + 20} h={32} logo>
-          <T
-            x={(BOARD.x0 + BOARD.x1) / 2}
-            y={BOARD.y0 - 19}
-            size={12}
-            fill="#ffd166"
-            anchor="middle"
-          >
-            {m.board(board)}
-          </T>
-        </Panel>
-      </g>
-      {TOOL_X.map((x, i) => (
-        <g
-          key={i}
-          onClick={() => user(() => give(i))}
-          style={{ cursor: 'pointer' }}
-          pointerEvents="all"
-        >
-          <rect x={x - 2} y={TOOL_Y - 26} width={4} height={8} fill="#d9d4cb" />
-          <g transform={`translate(${x} ${TOOL_Y})`}>
-            <Tool i={i} />
-          </g>
-          <T x={x} y={TOOL_Y + 38} size={10} fill={TOOL_INK[i]} anchor="middle">
-            {m.names[i]}
-          </T>
-        </g>
-      ))}
-      <g className={flying ? 'sc-blink' : undefined}>
-        <T
-          x={(BOARD.x0 + BOARD.x1) / 2}
-          y={BOARD.y1 - 12}
-          size={10}
-          fill={flying ? '#c6f24e' : '#b0aaa0'}
-          anchor="middle"
-        >
-          {m.served}
-        </T>
-      </g>
-
-      {/* The agents, each with the version it runs and the tools it holds. */}
-      {AGENTS.map((a, i) => (
+      <Squares of={SHOP} />
+      {LANES.map((y, i) => (
         <g key={i}>
-          <SpriteG name={a.sprite} x={a.x} y={GROUND} px={4} flip={a.flip} />
-          <Tag x={a.x} y={tagY(a)} v={live} held={held[i]} flash={flash} />
+          <SpriteG name={i % 3 === 2 ? 'laptop' : 'bot'} x={AGENTS[i]} y={y} px={3} />
+          <g transform={`translate(${AGENTS[i] + 66} ${y - 23})`}>
+            <g key={version} className="sc-join">
+              <Tag v={version} has={has} />
+            </g>
+          </g>
         </g>
       ))}
 
-      {flights.map((f) => {
-        const a = AGENTS[f.agent]
-        const sx = TOOL_X[f.tool]
-        return (
-          <Mover
-            key={f.id}
-            path={[
-              [sx, TOOL_Y],
-              [(sx + a.x) / 2, 70],
-              [a.x, tagY(a) + 22],
-            ]}
-            ms={900}
-            delay={f.delay}
-            onDone={() => land(f)}
-          >
-            <Tool i={f.tool} />
-          </Mover>
-        )
-      })}
+      <g className="sc-ease" style={{ transform: `translateY(${LANES[turn % LANES.length]}px)` }}>
+        <SpriteG name="otter" x={OTTER_X + 4} y={4} px={3} />
+      </g>
 
-      {say && <Bubble key={say.n} x={780} y={BOARD.y0 - 48} text={say.text} tone="lime" />}
+      {/* The same tool along every shelf, one just behind the other. */}
+      {publishing
+        ? null
+        : LANES.map((y, i) =>
+            landed === turn ? null : (
+              <Mover
+                key={`${turn}-${i}`}
+                path={[
+                  [LANE.x1 - 10, y - 22],
+                  [AGENTS[i] + 98, y - 22],
+                ]}
+                ms={420}
+                delay={500 + i * 130}
+                onDone={i === LANES.length - 1 ? () => setLanded(turn) : undefined}
+              >
+                <Squares of={TOOL[at]} />
+              </Mover>
+            )
+          )}
+
+      <Panel x={TRAY.x} y={TRAY.y} w={TRAY.w} h={TRAY.h} logo>
+        <g key={version} className="sc-join">
+          <T
+            x={TRAY.x + TRAY.w / 2}
+            y={TRAY.y + 34}
+            size={24}
+            fill={publishing ? GOLD : CREAM}
+            anchor="middle"
+            weight={700}
+          >
+            v{version}
+          </T>
+        </g>
+        {TOOL.map((of, i) => (
+          <g
+            key={i}
+            transform={`translate(${TRAY.x + 31 + (i % 2) * 46} ${TRAY.y + 72 + Math.floor(i / 2) * 54})`}
+          >
+            <Squares
+              of={CARD.map(([x, y, w, h, fill]) => [
+                ...([x, y, w, h] as const),
+                fill === CREAM ? (at === i || publishing ? INK[i] : STEEL) : fill,
+              ])}
+            />
+            <g transform="scale(0.86)">
+              <Squares of={of} />
+            </g>
+          </g>
+        ))}
+      </Panel>
+      <Panel x={TRAY.x} y={240} w={TRAY.w} h={46} logo>
+        <T
+          x={TRAY.x + TRAY.w / 2}
+          y={270}
+          size={way.near ? 20 : 18}
+          fill="#fa7904"
+          anchor="middle"
+          weight={700}
+        >
+          {m.play}
+        </T>
+      </Panel>
+
+      <Bubble
+        key={`say-${turn}`}
+        x={OTTER_X - 60}
+        y={GROUND + 6}
+        text={publishing ? m.published(version) : m.same[at]}
+        tone={publishing ? 'orange' : 'lime'}
+        below
+      />
     </Stage>
   )
 }

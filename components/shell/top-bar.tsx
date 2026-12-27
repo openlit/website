@@ -1,22 +1,23 @@
 'use client'
 
-import Link from 'next/link'
-import { useContext, useMemo } from 'react'
+import { useContext, Fragment, useMemo, type ReactNode } from 'react'
 import { ChevronsUpDownIcon, MenuIcon } from 'lucide-react'
 import { GithubIcon } from '@/components/ui/brand-icons'
 import { GithubContext } from 'contexts/github'
 import siteMetadata from '@/data/siteMetadata'
 import { cn } from 'lib/utils'
-import { Menu, MenuLink, MenuSection, MenuTrigger } from '@/components/ui/menu'
+import { Menu, MenuLink, MenuTrigger } from '@/components/ui/menu'
 import { Button } from '@/components/ui/button'
 import { useSidebar } from './sidebar-layout-context'
 import {
+  ALL_FEATURES,
   COMPANY,
   HOME,
   PRICING,
   RESOURCES,
   useAllDests,
   useDestText,
+  under,
   useSitePath,
   type Dest,
 } from './site-sidebar'
@@ -28,17 +29,18 @@ import { GET_STARTED_URL } from './links'
 
 type Group = {
   key: 'features' | 'resources' | 'company'
-  /** The group's own page, when it has one: there the trail shows just the group. */
-  href?: string
+  icon: ReactNode
+  /** The group's own page, first in its menu; a group without one opens its first page. */
+  own?: Dest
   dests: Dest[]
 }
 
-/** The menu's groups; the features' destinations come from the nav data. */
+/** The site's groups; the features' destinations come from the nav data. */
 function groupsFor(featureDests: Dest[]): Group[] {
   return [
-    { key: 'features', href: '/features', dests: [...featureDests, PRICING] },
-    { key: 'resources', dests: RESOURCES },
-    { key: 'company', href: '/about-us', dests: COMPANY },
+    { key: 'features', icon: ALL_FEATURES.icon, own: ALL_FEATURES, dests: featureDests },
+    { key: 'resources', icon: RESOURCES[0].icon, dests: RESOURCES },
+    { key: 'company', icon: COMPANY[0].icon, dests: COMPANY },
   ]
 }
 
@@ -49,7 +51,70 @@ function titleCase(segment: string) {
     .join(' ')
 }
 
-/** Where you are: [group ⇅] / page / item, as the app's project switcher and trail. */
+/** A step of the trail that opens a menu of the places beside it. */
+function Crumb({
+  label,
+  text,
+  strong,
+  className,
+  children,
+}: {
+  label: string
+  text: string
+  /** The page you're on, rather than a way back. */
+  strong: boolean
+  className?: string
+  children: ReactNode
+}) {
+  return (
+    <Menu
+      label={label}
+      className={className}
+      trigger={
+        <MenuTrigger className="outline-hidden flex h-8 w-auto min-w-0 max-w-full items-center gap-1.5 rounded-md bg-transparent px-2 text-[13px] hover:bg-shell-muted focus-visible:ring-[3px] focus-visible:ring-shell-ring">
+          <span
+            className={cn(
+              'max-w-56 truncate',
+              strong ? 'font-medium text-shell-fg' : 'text-shell-muted-fg'
+            )}
+          >
+            {text}
+          </span>
+          <ChevronsUpDownIcon className="size-3.5 shrink-0 text-shell-muted-fg" />
+        </MenuTrigger>
+      }
+    >
+      {children}
+    </Menu>
+  )
+}
+
+function CrumbRow({
+  icon,
+  href,
+  here,
+  children,
+}: {
+  icon: ReactNode
+  href: string
+  here: boolean
+  children: ReactNode
+}) {
+  return (
+    <MenuLink href={href} aria-current={here ? 'page' : undefined}>
+      {icon}
+      <span className="flex-1 truncate">{children}</span>
+    </MenuLink>
+  )
+}
+
+const Slash = () => (
+  <span aria-hidden="true" className="text-shell-muted-fg opacity-60">
+    /
+  </span>
+)
+
+/** Where you are: [section ⇅] / [page ⇅] / item. The first menu has the site's sections, the second the section's pages. */
 function Breadcrumb() {
   const pathname = useSitePath()
   const locale = useLocale()
@@ -61,12 +126,12 @@ function Breadcrumb() {
   const current = allDests
     .filter((d) => d.key !== 'home' && d.match(pathname))
     .sort((a, b) => b.href.length - a.href.length)[0]
-  const group =
-    pathname === '/features' || pathname.startsWith('/features/')
-      ? groups[0]
-      : groups.find((g) => current && g.dests.includes(current))
-  const trail: { label: string; href?: string }[] = []
-  if (current && current.href !== group?.href) trail.push(text(current))
+  const group = under('/features')(pathname)
+    ? groups[0]
+    : groups.find((g) => current && g.dests.includes(current))
+  const pages = group ? [...(group.own ? [group.own] : []), ...group.dests] : []
+  const page = pages.find((d) => d.key === current?.key) ?? group?.own
+  let item: string | null = null
   // A page inside a section (a post, a guide): its own name, last.
   if (current && pathname !== current.href && pathname.startsWith(`${current.href}/`)) {
     const rest = pathname
@@ -80,74 +145,80 @@ function Breadcrumb() {
     const tool = current.key === 'compare' && one ? compare.find((c) => c.slug === last) : null
     // A video's address is only its YouTube id: no name to show, so stop at "Videos".
     const opaque = current.key === 'videos'
-    if (last && !opaque)
-      trail.push({ label: guide?.name ?? (tool ? m.vs(tool.name) : titleCase(last)) })
+    if (last && !opaque) item = guide?.name ?? (tool ? m.vs(tool.name) : titleCase(last))
   }
   // Outside a group (home, contact…) the selector names the page itself.
   const lastSegment = pathname.split('/').filter(Boolean).pop()
-  const switcherLabel =
+  const section =
     (group && m.groups[group.key]) ??
     (current && text(current).label) ??
     (lastSegment ? titleCase(lastSegment) : m.dests.home)
 
+  const sectionRow = (g: Group) => (
+    <CrumbRow
+      key={g.key}
+      icon={g.icon}
+      href={text(g.own ?? g.dests[0]).href}
+      here={g.key === group?.key}
+    >
+      {m.groups[g.key]}
+    </CrumbRow>
+  )
+
   return (
-    <nav aria-label={m.breadcrumb} className="flex min-w-0 items-center gap-1 text-[13px]">
-      <Menu
+    <nav aria-label={m.breadcrumb} className="flex min-w-0 items-center text-[13px]">
+      <Crumb
         label={m.switchSection}
-        className={cn('-ms-2', trail.length ? 'shrink-0' : 'min-w-0')}
-        trigger={
-          <MenuTrigger className="outline-hidden flex h-8 w-auto min-w-0 items-center gap-1.5 rounded-md bg-transparent px-2 text-[13px] hover:bg-shell-muted focus-visible:ring-[3px] focus-visible:ring-shell-ring">
-            <span className="max-w-56 truncate font-medium text-shell-fg">{switcherLabel}</span>
-            <ChevronsUpDownIcon className="size-3.5 shrink-0 text-shell-muted-fg" />
-          </MenuTrigger>
-        }
+        text={section}
+        strong={!page}
+        className={cn('-ms-2', page ? 'shrink-0' : 'min-w-0')}
       >
-        <MenuLink href={text(HOME).href} aria-current={pathname === '/' ? 'page' : undefined}>
-          {HOME.icon}
-          <span className="flex-1 truncate">{text(HOME).label}</span>
-        </MenuLink>
-        {groups.map((g) => (
-          <MenuSection key={g.key} label={m.groups[g.key]}>
-            {g.dests.map((d) => (
-              <MenuLink
-                key={d.key}
-                href={text(d).href}
-                aria-current={current?.key === d.key ? 'page' : undefined}
-              >
-                {d.icon}
-                <span className="flex-1 truncate">{text(d).label}</span>
-              </MenuLink>
-            ))}
-          </MenuSection>
+        {[HOME, PRICING].map((d, i) => (
+          <Fragment key={d.key}>
+            <CrumbRow icon={d.icon} href={text(d).href} here={d.match(pathname)}>
+              {text(d).label}
+            </CrumbRow>
+            {/* Features come between Home and Pricing, as in the sidebar. */}
+            {i === 0 ? sectionRow(groups[0]) : null}
+          </Fragment>
         ))}
-      </Menu>
-      {trail.map((c, i) => {
-        const last = i === trail.length - 1
-        const cls = cn(
-          'max-w-48 truncate no-underline',
-          last ? 'font-medium text-shell-fg' : 'leading-6 text-shell-muted-fg hover:text-shell-fg'
-        )
-        return (
-          <span
-            key={`${c.label}-${i}`}
-            // The page's name gives way on a phone, not the way back: that stays tappable.
-            className={cn('flex items-center gap-1', last ? 'min-w-0' : 'shrink-0')}
-          >
-            <span aria-hidden="true" className="px-1 text-shell-muted-fg opacity-60">
-              /
+        {groups.slice(1).map(sectionRow)}
+      </Crumb>
+      {page ? (
+        <>
+          <Slash />
+          {pages.length > 1 ? (
+            <Crumb
+              label={m.switchPage}
+              text={text(page).label}
+              strong={!item}
+              className={item ? 'shrink-0' : 'min-w-0'}
+            >
+              {pages.map((d) => (
+                <CrumbRow key={d.key} icon={d.icon} href={text(d).href} here={d.key === page.key}>
+                  {text(d).label}
+                </CrumbRow>
+              ))}
+            </Crumb>
+          ) : (
+            <span aria-current="page" className="truncate px-2 font-medium text-shell-fg">
+              {text(page).label}
             </span>
-            {c.href && !last ? (
-              <Link href={c.href} title={c.label} className={cls}>
-                {c.label}
-              </Link>
-            ) : (
-              <span title={c.label} aria-current={last ? 'page' : undefined} className={cls}>
-                {c.label}
-              </span>
-            )}
+          )}
+        </>
+      ) : null}
+      {item ? (
+        <>
+          <Slash />
+          <span
+            title={item}
+            aria-current="page"
+            className="min-w-0 max-w-48 truncate px-2 font-medium text-shell-fg"
+          >
+            {item}
           </span>
-        )
-      })}
+        </>
+      ) : null}
     </nav>
   )
 }

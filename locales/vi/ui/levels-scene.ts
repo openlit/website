@@ -10,9 +10,9 @@ const words: typeof en = {
     'Max: dư dả nhất.',
     'Enterprise: cả công ty cùng dùng!',
   ],
-  start: 'Chạm để lên cấp!',
-  next: 'Lên cấp',
-  home: 'Về nhà',
+  tracks: (n: string) => `${n} token/tháng`,
+  play: '▶ CHƠI',
+  playLabel: 'Chơi Pinball gói dịch vụ, trò chơi của trang giá',
 }
 
 export default words

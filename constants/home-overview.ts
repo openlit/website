@@ -1,6 +1,6 @@
 type InlinePart = string | { href: string; text: string }
 
-export type OverviewSection = {
+type OverviewSection = {
   title: string
   paragraphs: InlinePart[][]
 }

@@ -18,6 +18,8 @@ const words: typeof en = {
   allDown: 'Mọi nhà cung cấp đều sập!',
   fellBack: (from: string, to: string) => `${from} sập. Đã chuyển sang ${to}.`,
   another: 'Thêm lượt gọi nữa...',
+  play: '▶ CHƠI',
+  playLabel: 'Chơi trò Bảo vệ ngân sách',
 }
 
 export default words

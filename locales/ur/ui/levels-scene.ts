@@ -11,9 +11,9 @@ const words: typeof en = {
     rtl('Max: سب سے زیادہ گنجائش۔'),
     rtl('انٹرپرائز: پوری کمپنی کے لیے!'),
   ],
-  start: rtl('لیول بڑھانے کو ٹیپ کریں!'),
-  next: 'اگلا لیول',
-  home: 'واپس گھر',
+  tracks: (n: string) => rtl(`ماہانہ ${n} ٹوکن`),
+  play: 'کھیلیں',
+  playLabel: 'پلان پن بال کھیلیں، قیمتوں کے صفحے کا کھیل',
 }
 
 export default words

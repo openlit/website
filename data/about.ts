@@ -1,4 +1,4 @@
-/** The words of /about-us (the page, its metadata, JSON-LD and /about-us.md). Chinese: data/about.zh.ts. */
+/** The words of /about-us (the page, its metadata, JSON-LD and /about-us.md). */
 export const ABOUT = {
   meta: {
     title: 'About OpenLIT: the AI cost and ROI platform',
@@ -21,7 +21,7 @@ export const ABOUT = {
     line: 'We help teams see what AI is worth.',
     pixel: 'Meet OpenLIT',
     sub: 'OpenLIT is the AI cost and ROI platform: what each agent costs, what its results are worth, and where to save. Built in public by a team and a community of contributors.',
-    play: 'Build the town',
+    play: 'Fish with the otters',
   },
   mission: {
     title: 'Our mission',

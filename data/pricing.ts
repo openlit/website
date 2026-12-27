@@ -1,6 +1,6 @@
 /**
  * The words of /pricing: the hero, the Cloud and Self-hosted plans, the
- * comparison table, the FAQ and SEO. Chinese: data/pricing.zh.ts (same shapes).
+ * comparison table, the FAQ and SEO.
  *
  * What's in which edition follows openlit-platform: plugins/<id> ship in the
  * free self-hosted edition; plugins/cloud/<id> and each plugin's cloud/

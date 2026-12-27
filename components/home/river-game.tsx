@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { prefersReducedMotion } from 'lib/motion'
 import { XIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { hasPixelFont, type Locale } from 'lib/i18n/config'
@@ -20,7 +21,7 @@ import {
   type Technique,
 } from 'lib/river-game'
 import { cn } from 'lib/utils'
-import { PALETTE, SPRITES, type SpriteName } from './pixel-critters'
+import { age, bake, bestScore, keysElsewhere, useAway } from './game-kit'
 import { pixelFont } from './pixel-font'
 import { FAR, H, NARROW_VW, NARROW_VX, NEAR, peak, VW, VX, W, WATER } from './river-land'
 
@@ -41,21 +42,7 @@ import { FAR, H, NARROW_VW, NARROW_VX, NEAR, peak, VW, VX, W, WATER } from './ri
 
 const COPY = words('river-game', en)
 
-const BEST_KEY = 'openlit:river-best-tokens'
-function readBest() {
-  try {
-    return Number(window.localStorage.getItem(BEST_KEY)) || 0
-  } catch {
-    return 0
-  }
-}
-function saveBest(n: number) {
-  try {
-    window.localStorage.setItem(BEST_KEY, String(n))
-  } catch {
-    // Storage is off: the best lasts as long as the game is open.
-  }
-}
+const BEST = bestScore('openlit:river-best-tokens')
 
 /** Each call's cost, as the scene's logs have it, and what it falls by once optimized. */
 const COSTS = [0.0046, 0.0028, 0.0091, 0.0035, 0.012]
@@ -82,23 +69,6 @@ function readColors(): Colors {
   return Object.fromEntries(
     Object.entries(THEME).map(([k, v]) => [k, css.getPropertyValue(v).trim()])
   ) as Colors
-}
-
-/** A sprite drawn once at one canvas pixel per cell; drawing it is then one drawImage. */
-function bake(name: SpriteName) {
-  const grid = SPRITES[name]
-  const c = document.createElement('canvas')
-  c.width = grid[0].length
-  c.height = grid.length
-  const ctx = c.getContext('2d')
-  grid.forEach((row, y) =>
-    [...row].forEach((ch, x) => {
-      if (!ctx || !PALETTE[ch]) return
-      ctx.fillStyle = PALETTE[ch]
-      ctx.fillRect(x, y, 1, 1)
-    })
-  )
-  return c
 }
 
 type Words = {
@@ -553,7 +523,7 @@ export default function RiverGame({
   const lead = useRef(0)
   const sliding = useRef(true)
   const [phase, setPhase] = useState<Phase>('run')
-  const [best, setBest] = useState(readBest)
+  const [best, setBest] = useState(BEST.read)
   const [end, setEnd] = useState({ tokens: 0, collected: 0 })
   const [jumped, setJumped] = useState(false)
 
@@ -568,14 +538,14 @@ export default function RiverGame({
     const g = (game.current ??= newGame())
     const art = makeArt()
     const fmt = numbers(locale)
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const still = prefersReducedMotion()
     let colors = readColors()
     // No opening under reduced motion: straight onto the log.
     if (still) lead.current = LEAD
     if (still) sliding.current = false
     if (!sliding.current) onSlide(null)
     let view: View = { scale: 1, width: VW, height: H }
-    let pops: Pop[] = []
+    const pops: Pop[] = []
     let frame = 0
     let last = 0
     let owed = 0
@@ -624,13 +594,13 @@ export default function RiverGame({
             age: 0,
           })
       }
-      pops = pops.map((p) => ({ ...p, age: p.age + dt * 0.9 })).filter((p) => p.age < 1)
+      age(pops, (p) => (p.age += dt * 0.9))
       paint()
       if (g.over) {
         overAt.current = now
         const tokens = Math.floor(g.tokens)
-        const top = Math.max(readBest(), tokens)
-        saveBest(top)
+        const top = Math.max(BEST.read(), tokens)
+        BEST.save(top)
         setBest((b) => Math.max(b, top))
         setEnd({ tokens, collected: g.collected })
         setPhase('over')
@@ -684,39 +654,16 @@ export default function RiverGame({
   }, [])
 
   // On screen and in the tab, the keys play; otherwise the game waits and the keys are the page's.
-  const seen = useRef(true)
-  useEffect(() => {
-    const pause = () => {
-      letGo()
-      setPhase((p) => (p === 'run' ? 'paused' : p))
-    }
-    const hidden = () => document.hidden && pause()
-    const io = new IntersectionObserver(
-      ([e]) => {
-        seen.current = e.isIntersecting
-        if (!e.isIntersecting) pause()
-      },
-      { threshold: 0.25 }
-    )
-    if (box.current) io.observe(box.current)
-    document.addEventListener('visibilitychange', hidden)
-    window.addEventListener('blur', pause)
-    return () => {
-      io.disconnect()
-      document.removeEventListener('visibilitychange', hidden)
-      window.removeEventListener('blur', pause)
-    }
+  const pause = useCallback(() => {
+    letGo()
+    setPhase((p) => (p === 'run' ? 'paused' : p))
   }, [letGo])
+  const seen = useAway(box, pause)
 
   useEffect(() => {
     const isJump = (e: KeyboardEvent) => e.code === 'Space' || e.code === 'ArrowUp'
     const down = (e: KeyboardEvent) => {
-      // A field, a dialog or another control has the keyboard: leave it alone.
-      const at = e.target instanceof Element ? e.target : null
-      const elsewhere = at?.closest(
-        'input, textarea, select, button, a, [role="dialog"], [role="menu"]'
-      )
-      if (!seen.current || elsewhere) return
+      if (!seen.current || keysElsewhere(e)) return
       if (e.metaKey || e.ctrlKey || e.altKey) return
       if (e.key === 'Escape') onExit()
       else if (isJump(e)) {
@@ -731,7 +678,7 @@ export default function RiverGame({
       window.removeEventListener('keydown', down)
       window.removeEventListener('keyup', up)
     }
-  }, [act, letGo, onExit])
+  }, [act, letGo, onExit, seen])
 
   const fmt = numbers(locale)
   const pixel = hasPixelFont(locale) ? pixelFont.className : 'font-bold'

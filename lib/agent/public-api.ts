@@ -1,13 +1,13 @@
 import { PRICING } from '../../constants/pricing'
 import { OPENAPI_HINT, apiError } from './json-error'
 
-export type PublicIntegration = {
+type PublicIntegration = {
   name: string
   type: string
   link: string
 }
 
-export type ApiResult = {
+type ApiResult = {
   status: number
   body: unknown
   headers?: Record<string, string>

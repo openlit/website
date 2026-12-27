@@ -16,66 +16,57 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 <!-- END:nextjs-agent-upgrade -->
 
-## Building pages on this site
+# Rules
 
-- Build every page from the UI library in `components/ui` (rules: `components/ui/README.md`). It sits on Vercel's UI SDK (`@ui-sdk/react`), as openlit-platform's `@openlit/ui` does, so the agent bridge (`components/ui/agent-bridge.tsx`) can read and use each page.
-- A page's words live in `data/<page>.ts`. The page, its metadata, JSON-LD and markdown copy all read from there (see `data/home.ts`).
-- Builds use webpack (`next build --webpack`), because Contentlayer hooks into webpack. The site deploys to Cloudflare as a Worker through OpenNext (`yarn deploy`).
+1. **One UI library.** Every part of every page is a reusable component from `components/ui`. If it doesn't exist, add it there and to `components/ui/README.md`, then use it.
+2. **Vercel's UI SDK everywhere.** Anything a person can press, open, type in or pick sits on `@ui-sdk/react`, through `components/ui`. No bare `<button>`, `<input>`, `<select>` or `<dialog>`, and no hand-made tabs or menus.
+3. **Latest versions.** Aim for the newest release of every dependency. When one can't move, say which and why.
+4. **Nothing dead.** No unused or legacy code, assets, files, folders, styles, words or packages anywhere in the repo. A change deletes what it replaces.
+5. **Ultra fast.** `yarn build && yarn lighthouse` scores at least 95 in every category on every page it checks. Pass the pages you changed too (`yarn lighthouse /pricing /zh`).
+6. **It looks like the product.** Same colours, type, corners, buttons, selected states and pop-ups as `openlit-platform` (`packages/ui`, its `docs/RULES.md` rule 1). When the two differ, the product wins.
+7. **Simple first, then findable.** Design and simplicity are never traded for SEO, AEO or word count. Developers skip pages that read like SEO:
+   - Never add visible text, headings, questions or links just for search engines or AI. Put facts for machines in metadata, JSON-LD, the Markdown copies and `llms.txt`, and only facts the page also supports.
+   - A section is a short title and at most two short sentences, then show it. If a sentence can go, it goes.
+   - Run `humanizer` on new or changed English, `seo-page` and `aeo` on the page, then score it with the table in `.claude/skills/aeo/SKILL.md`. **It ships at 90 or more out of 100, and only if the design gate passes.** A lower score is never fixed by adding text.
+8. **Ready for agents.** AI crawlers may read, cite and train on every public page (`app/robots.txt`). Every English page and blog post has a Markdown copy (`<page>.md`, or `Accept: text/markdown`) and is reachable from `llms.txt`, except the blog list, the legal pages and single videos; content is in the server's HTML; missing pages are real 404s; controls work through the agent bridge. A new page or route gets a test in `lib/agent/agent-readiness.test.ts`.
 
-## Code rules
+## Adding a page
 
-- **One UI library.** Pages and sections use `components/ui` (Frame, Block, SectionHead, Button, Tiles, Table, FaqGrid, Tabs, Dialog). Every control an agent should be able to press is a `Button` or `ButtonBase`, never a bare `<button>` (a click-away backdrop is the only exception). Need something new? Add it to `components/ui` and its README, then use it.
-- **Words in data.** English lives in `data/<page>.ts` (pages) and `locales/en/ui/` (components); components hold no sentences.
-- **Change English, change every language.** The site is in eight languages. Any text you add, edit or remove in English must be changed in all seven others (`locales/zh`, `vi`, `ko`, `ja`, `es`, `ar`, `ur`) in the same piece of work, then recorded with `yarn i18n:synced --all`. `yarn check:i18n` fails, and so does the commit, while any language is behind. How: `locales/README.md`.
-- **Theme tokens, not hex.** Colours come from the CSS variables in `css/tailwind.css` (`fp-*` page, `--px-*` accents, `--lm-*` monitor, `--rv-*` scene, `--tb-*` logo board). Light mode is white with black text, dark mode is near-black (openlit-platform's neutrals); every colour must read in both. A new hex value needs a light and a dark value.
-- **Server first.** Add `'use client'` only to the smallest part that needs the browser. Load dialogs and anything heavy only when it's opened (as site search and the waitlist do).
-- **Images.** Raster images go through Next's optimiser (`next/image`, `getImageProps`, or `BlogImage` in posts), with a width and height. Plain `<img>` is for SVG logos and avatars only.
-- **Motion.** `transform` and `opacity` only, named transitions (never `all`), off under `prefers-reduced-motion`, paused off screen, hover only on hover devices.
-- **Copy rules.** Never write OpenTelemetry, OTel or "open source" in copy. Compare features, value and cost; never call a tool "more mature", "better" or "better at scale" (`lib/compare-wording.test.ts`). Positioning: `.agents/product-marketing.md`.
+One entry in `data/` makes the page, and with it the metadata, JSON-LD, sitemap, `llms.txt`, Markdown copy, menus and search. Don't write any of those by hand. What's left to do is below.
 
-## Agent-ready
+**A feature** (`/features/<slug>`)
 
-Every page must stay usable by agents. Keep these working and tested (`lib/agent/*.test.ts`):
+1. **Words:** add it to `FEATURES` in `data/features.ts`, within the lengths its types give. Update the number of tools in `FEATURES_INDEX.sub` and bump `FEATURES_UPDATED`.
+2. **Scene:** `components/features/scenes/<slug>.tsx`, listed in `scenes/index.tsx`. It shows the feature itself at work. A game is a bonus: only if it's fun, is about the feature, has a score, and the player starts it.
+3. **Screenshots:** the one panel of the product that shows its value, light and dark, as `public/static/images/features/screens/<slug>-<theme>-<960|1600>.webp`, with its size in `SHOT_SIZE`.
+4. **Links:** name it in the `related` of two or three features. If a plan limits it, add it to `data/pricing.ts`.
+5. **Languages:** all seven (`locales/README.md`), then `node scripts/og-images.mjs` for the share images.
 
-- A Markdown copy of each page (`/<page>.md`, or `Accept: text/markdown`), listed in `lib/llms/pages.ts`, and `/llms.txt`, `/llms-full.txt`.
-- `/openapi.json`, `/.well-known/api-catalog` (RFC 9727), the OAuth metadata under `/.well-known/`, and JSON errors with a hint.
-- The agent bridge reads UI SDK components, so interactive parts stay UI SDK; mark actions that send something with `data-agent-confirm`.
-- JSON-LD from the same data as the page; content in the server HTML (collapsed parts use `hiddenUntilFound`).
+**A guide** (`/guides/<slug>`)
 
-## Speed budget
+1. **Words:** add it to `BEST_GUIDES` in `data/best-guides.ts`. Reuse the tools already there; check every fact about another tool on its own site, and leave out its prices.
+2. **Short answer first:** `shortAnswer` answers the title in two or three sentences. Set `published` and `updated`.
+3. **Links:** `relatedSlugs` here, and this guide in theirs.
+4. **Languages:** all seven.
 
-Measured on a production build (`yarn analyze` for the bundle report):
+**A blog post** (`/blogs/<slug>`, English only)
 
-- Home page JavaScript at load: about 280 KB gzipped, of which Next and React are about 240 KB. A change that adds more than 10 KB to the first load needs a reason in the PR.
-- No layout shift on load (CLS 0). Fonts are self-hosted and preloaded.
-- No new third-party script; analytics stays `lazyOnload`.
+1. **File:** `data/blogs/<slug>.mdx` with `title`, `seoTitle` (50 characters or fewer), `summary` (120 to 160), `date`, `lastmod`, `tags`, `authors` and `images`. Use tags we already have. Set `canonicalUrl` only for a post first published elsewhere.
+2. **Text:** the answer comes first, then the proof. Real code that runs, real numbers with their source, real screenshots with alt text.
+3. **Images:** webp in `public/static/images/blogs/<slug>/`. `node scripts/blog-header.mjs` draws the header, which is also the share image; `node scripts/blog-screenshots.mjs` takes the product screenshots.
+4. **Links:** to the feature it's about, and from an older post on the same subject. A how-to also goes in `howToLinks` in `data/guides.ts`.
 
-## Skills: which to use when
+**Before any of them ships**
 
-Skills live in `.claude/skills` (Emil Kowalski's skills from aiforui.dev, `claude-seo`, and `marketingskills`; licences beside them). Use them as follows:
+1. `humanizer` on the words, then the page score: 90 or more, design gate passed (rule 7).
+2. Look at it on a phone and a desktop, in light and dark. Look at one right-to-left language if it's translated.
+3. `yarn verify`, then `yarn lighthouse /<page>`.
+4. Open `/<page>.md` and find the page in `/llms.txt` and `/sitemap.xml`.
 
-| When you are… | Use |
-| --- | --- |
-| Building or changing UI, a component's feel | `emil-design-eng`, `pick-ui-library` |
-| Adding or changing motion | `animate`, then `review-animations`; `choreograph` for groups; `interrupt-ui` |
-| Auditing a page's design | `emil-design-eng` and `break-ui` (long and missing data), `fix-layout-shift`, `mobile-native`, `animation-performance` |
-| Too much motion / slow feel | `remove-animations`, `improve-animations` |
-| Writing or editing page copy | `copywriting`, then `copy-editing`; read `.agents/product-marketing.md` first |
-| Writing a blog post or guide | `content-strategy` (topic), `seo-content-brief`, `seo-content` (check the draft), `ai-seo` / `seo-geo` (citations in AI answers) |
-| Comparison or alternative pages | `competitors`, `seo-competitor-pages` |
-| Structured data | `seo-schema` / `schema` |
-| A site-wide SEO or agent audit | `seo-audit`, `seo-technical`, `seo-agentic`, `seo-sitemap`, `seo-hreflang` (for the seven translated languages), `seo-images` |
-| Conversion on a page | `cro`, `signup` (the waitlist), `pricing` |
-| Launch or marketing plans | `launch`, `marketing-ideas`, `product-marketing` (keeps the positioning file current) |
+A new kind of page needs those four outputs wired up once (`lib/llms/pages.ts`, `app/sitemap.ts`, `lib/search-index.ts`, `next.config.js` for `.md`), with a test, and its own list here.
 
-Skills that call paid APIs or outside accounts (`seo-dataforseo`, `seo-google`, `seo-bing`, `seo-posthog`, `seo-image-gen`) need the owner's go-ahead first.
+## Working here
 
-## Before you commit
-
-The pre-commit hook runs lint-staged, `check:i18n`, `test` and `typecheck` (a few seconds). Before you push or open a PR, also:
-
-1. `yarn verify`: lint, types, translations, tests and the production build. The build must finish with 0 warnings.
-2. UI changes: review the diff with `emil-design-eng` (and `review-animations` for motion), and look at the changed pages in light and dark, at 375px and 1440px.
-3. Copy changes: translate them into every language (`locales/README.md`). Run `copy-editing` on the new text and check it against the copy rules above.
-4. New or changed blog posts, guides or comparisons: run `seo-content`, and check the page's Markdown copy and JSON-LD.
-5. Agent-facing changes (routes, `proxy.ts`, `lib/agent`, `lib/llms`): add or update a test in `lib/agent/agent-readiness.test.ts`.
+- `yarn verify` runs lint, types, translations, tests and the build.
+- The site is in eight languages, and the commit check fails when one falls behind the English: `locales/README.md`.
+- `.agents/product-marketing.md` holds the positioning and the words we don't use.

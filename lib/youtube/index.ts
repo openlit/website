@@ -7,8 +7,6 @@ import { fetchChannelPlaylistIds, fetchYoutubeViaChannelPages } from './fetch-ch
 import { fetchWatchPageDetails, type WatchPageDetails } from './fetch-watch-page'
 import videoDetailsSnapshot from 'constants/youtube-video-details.json'
 
-export type { YoutubeCatalog, YoutubeVideo } from './types'
-
 export {
   getYoutubeChannelUrl,
   youtubeEmbedUrl,

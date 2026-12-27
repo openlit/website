@@ -30,6 +30,7 @@ const words: typeof en = {
   pinSidebar: 'Ghim thanh bên',
   collapseSidebar: 'Thu gọn thanh bên',
   switchSection: 'Chuyển mục',
+  switchPage: 'Đổi trang',
   switchProduct: 'Chuyển sản phẩm',
   breadcrumb: 'Đường dẫn trang',
   website: 'Trang web',

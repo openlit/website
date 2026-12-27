@@ -47,7 +47,7 @@ export function isHtmlOnlyPath(pathname: string) {
   return false
 }
 
-export type Negotiation = 'next' | 'markdown' | 'not-found'
+type Negotiation = 'next' | 'markdown' | 'post' | 'not-found'
 
 export function decideNegotiation(input: {
   pathname: string
@@ -58,6 +58,8 @@ export function decideNegotiation(input: {
   if (isMachinePath(path)) return 'next'
   if (!input.wantsMarkdown) return 'next'
   if (input.hasMarkdown) return 'markdown'
+  // A blog post: app/markdown has its text (too much to carry in the proxy).
+  if (/^\/blogs\/[^/.]+$/.test(path)) return 'post'
   if (isHtmlOnlyPath(path)) return 'next'
   return 'not-found'
 }

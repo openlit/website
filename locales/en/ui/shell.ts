@@ -28,6 +28,7 @@ const words = {
   pinSidebar: 'Pin sidebar open',
   collapseSidebar: 'Collapse sidebar',
   switchSection: 'Switch section',
+  switchPage: 'Switch page',
   switchProduct: 'Switch product',
   breadcrumb: 'Breadcrumb',
   website: 'Website',

@@ -15,7 +15,7 @@ data files don't already make.
 - **How it gets the data:** Reads AI calls where they already land (ClickHouse,
   Grafana Tempo, Prometheus, Loki), or from one line of the OpenLIT SDK.
   Nothing to migrate, nothing to rewrite.
-- **Also in the product:** AI gateway (caching, budgets, fallbacks), AI
+- **Also in the product:** AI gateway (LLM routing, fallbacks, caching, budgets, guardrails), AI
   assistant, agent run explorer, cost dashboards, topics, ranked cost savings,
   budget alerts, evaluations, experiments, datasets, shared prompts and MCP
   servers. Full list: `HOME_FEATURE_LIST` in `data/home.ts`.

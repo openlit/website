@@ -1,3 +1,4 @@
+import { postLinks, postMarkdown } from '../llms/blog.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { prefersMarkdown } from './accept.ts'
@@ -65,7 +66,7 @@ test('homepage markdown negotiation leaves HTML and machine routes alone', () =>
       wantsMarkdown: true,
       hasMarkdown: false,
     }),
-    'next'
+    'post'
   )
   assert.equal(isHtmlOnlyPath('/terms'), true)
   // Chinese pages exist as HTML only: an agent gets the page, not a 404.
@@ -244,4 +245,23 @@ test('API catalog (RFC 9727) points at the OpenAPI document and llms.txt', () =>
   const [entry] = apiCatalog().linkset
   assert.equal(entry['service-desc'][0].href, 'https://openlit.io/openapi.json')
   assert.ok(entry.describedby.some((link) => link.href === 'https://openlit.io/llms.txt'))
+})
+
+test('a blog post reads well as Markdown', () => {
+  const post = {
+    slug: 'a-post',
+    title: 'A post',
+    summary: 'What it says.',
+    date: '2026-01-02T00:00:00.000Z',
+    lastmod: '2026-02-03T00:00:00.000Z',
+    body: {
+      raw: 'See ![chart](/static/a.png) and [pricing](/pricing).\n\n<YoutubeEmbed\n  videoId="abc"\n  title="t"\n/>',
+    },
+  }
+  const markdown = postMarkdown(post)
+  assert.match(markdown, /^# A post\n\nPublished: 2026-01-02 · Last updated: 2026-02-03/)
+  assert.match(markdown, /\]\(https:\/\/openlit\.io\/static\/a\.png\)/)
+  assert.match(markdown, /https:\/\/www\.youtube\.com\/watch\?v=abc/)
+  assert.doesNotMatch(markdown, /<YoutubeEmbed|\]\(\//)
+  assert.match(postLinks([post]), /\(https:\/\/openlit\.io\/blogs\/a-post\.md\)/)
 })

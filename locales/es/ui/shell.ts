@@ -30,6 +30,7 @@ const words: typeof en = {
   pinSidebar: 'Fijar la barra lateral',
   collapseSidebar: 'Contraer la barra lateral',
   switchSection: 'Cambiar de sección',
+  switchPage: 'Cambiar de página',
   switchProduct: 'Cambiar de producto',
   breadcrumb: 'Ruta de navegación',
   website: 'Sitio web',

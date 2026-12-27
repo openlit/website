@@ -16,7 +16,7 @@ import { getYoutubeChannelUrl } from 'lib/youtube/config'
  * tiles. Everything is in the server HTML; the filter only hides tiles.
  */
 
-export const VIDEOS_DESCRIPTION =
+const VIDEOS_DESCRIPTION =
   'Demos, incident replays and how-tos from the OpenLIT YouTube channel: what AI agents cost, what they return, and how to watch them. New uploads appear here on their own.'
 
 export default function VideosList({ videos, error }: { videos: YoutubeVideo[]; error?: string }) {

@@ -1,5 +1,5 @@
 /** A question and answer, as FAQPage JSON-LD reads it. */
-export type HomeFaqItem = {
+type HomeFaqItem = {
   question: string
   answer: string
   /** When true, keep visible on the page but omit from FAQPage JSON-LD. */

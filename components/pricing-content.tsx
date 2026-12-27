@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import dynamic from 'next/dynamic'
+import LevelsScene from '@/components/pricing/levels-scene'
 import {
   PLAN_COLUMNS,
   PRICING,
@@ -37,8 +37,6 @@ import { cn } from 'lib/utils'
  * questions, and the closing call. Every word comes from data/pricing.ts
  * (or its translation).
  */
-
-const LevelsScene = dynamic(() => import('@/components/pricing/levels-scene'))
 
 function data(locale: Locale) {
   const w = pageWords(locale, 'pricing', { PRICING, PRICING_COMPARE, PRICING_FAQ })

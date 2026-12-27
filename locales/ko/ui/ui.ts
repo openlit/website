@@ -14,7 +14,6 @@ const words: typeof en = {
   hideAnswer: '답변 접기',
   answer: '답변',
   measures: 'OpenLIT이 측정하는 것',
-  playScene: '장면 직접 움직여 보기',
   agentConfirm: (what: string) => `AI 에이전트가 다음 작업을 요청합니다: ${what}. 허용할까요?`,
 }
 

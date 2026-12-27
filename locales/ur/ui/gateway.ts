@@ -19,6 +19,8 @@ const words: typeof en = {
   allDown: 'سارے پرووائیڈر بند ہیں۔',
   fellBack: (from: string, to: string) => rtl(`${from} بند۔ اب ${to} جواب دے رہا ہے۔`),
   another: 'ایک اور کال...',
+  play: 'کھیلیں',
+  playLabel: 'بجٹ ڈیفنڈر گیم کھیلیں',
 }
 
 export default words

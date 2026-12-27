@@ -24,7 +24,7 @@ export const ABOUT: typeof En_ABOUT = {
     line: 'Chúng tôi giúp bạn thấy AI đáng giá bao nhiêu.',
     pixel: 'Đây là OpenLIT',
     sub: 'OpenLIT là nền tảng đo chi phí và ROI của AI: mỗi agent tốn bao nhiêu, kết quả đáng giá bao nhiêu và tiết kiệm được ở đâu. Được xây dựng công khai bởi đội ngũ và cộng đồng người đóng góp.',
-    play: 'Xây thị trấn',
+    play: 'Câu cá cùng rái cá',
   },
   mission: {
     title: 'Sứ mệnh',

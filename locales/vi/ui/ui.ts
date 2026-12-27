@@ -14,7 +14,6 @@ const words: typeof en = {
   hideAnswer: 'Ẩn câu trả lời',
   answer: 'Trả lời',
   measures: 'OpenLIT đo những gì',
-  playScene: 'Tương tác với cảnh',
   agentConfirm: (what: string) => `Một AI agent muốn: ${what}. Cho phép chứ?`,
 }
 

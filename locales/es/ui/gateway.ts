@@ -18,6 +18,8 @@ const words: typeof en = {
   allDown: '¡Todos los proveedores están caídos!',
   fellBack: (from: string, to: string) => `${from} caído. Responde ${to}.`,
   another: 'Otra llamada...',
+  play: '▶ JUGAR',
+  playLabel: 'Jugar a Defensor del presupuesto',
 }
 
 export default words

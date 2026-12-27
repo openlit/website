@@ -1,315 +1,327 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import dynamic from 'next/dynamic'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Door, useDoor } from './game-door'
 import { SpriteG } from '@/components/home/pixel-critters'
 import { words } from 'lib/i18n/words'
+import { numbers } from 'lib/i18n/numbers'
 import en from '@/locales/en/ui/ai-assistant'
-import { numbers, type Numbers } from 'lib/i18n/numbers'
-import { Bubble, Btn, GROUND, Panel, Stage, T, textWidth, useStage, useTick } from './kit'
+import { Bubble, Btn, GROUND, Mover, Stage, T, useTick } from './kit'
+import { PANEL, ROOF, SlabG, type Kind } from './panel-art'
+import { CAB, JIB, JIB_BRACE, JIB_END, MAST_BRACE, MAST_X, STEEL, STEEL_LOW } from './crane'
 import type { SceneProps } from '.'
+
+// The game behind the tower: fetched when someone heads for it, never with the page.
+const loadGame = () => import('./wreck-game')
+const WreckGame = dynamic(loadGame, { ssr: false })
 
 const COPY = words('ai-assistant', en)
 
-type Kind = 'alert' | 'panel' | 'dataset'
-/** What each question's answer draws: bar labels (null: the day names), values, its own cost. */
-const ANSWERS: { labels: string[] | null; values: number[]; cost: number; kind: Kind }[] = [
-  {
-    labels: ['support-agent', 'checkout', 'search', 'triage'],
-    values: [412, 236, 128, 54],
-    cost: 0.004,
-    kind: 'alert',
-  },
-  { labels: null, values: [58, 141, 62, 60], cost: 0.006, kind: 'panel' },
-  {
-    labels: ['gpt-4o', 'claude-sonnet', 'gpt-4o-mini'],
-    values: [318, 204, 41],
-    cost: 0.005,
-    kind: 'dataset',
-  },
-]
-
 /*
- * AI Assistant: a night desk. The otter asks the big monitor a question; the
- * assistant reads the data, draws the chart it is talking about, answers in
- * one line and proposes a change. Nothing is made until Approve is pressed.
+ * AI Assistant: a building site at night. The otter, its foreman, asks for
+ * something; the robot in the crane's cab answers and swings over the panel
+ * that would do it. It hangs there until it's approved: then it drops onto
+ * the tower, which is your AI stack going up. The tower is also a door:
+ * click it to play Wrecking Bot (wreck-game.tsx) with the same crane.
  */
 
-const MON = { x: 570, y: 30, w: 460, h: 220 }
-const CHART = { x0: 584, x1: 1016, base: 186, max: 70 }
-const OTTER_X = 1100
+/** What each question's answer builds, in the order of the words' `asks`. */
+const BUILDS: Kind[] = ['dashboard', 'budget', 'alert', 'experiment']
+
+const TOWER_X = 800
+const HOOK = 118
+/** Where a waiting panel's top hangs, and where the trolley picks one up. */
+const LOAD_Y = 136
+const YARD_X = 960
+const OTTER_X = 1078
+const BUTTON_X = 1000
+/** The tower keeps this many panels before the next; older ones sink into the hut. */
+const KEEP = 2
+
+type Phase = 'ask' | 'offer' | 'drop' | 'done'
+type Built = { id: number; kind: Kind }
 
 /** The time, outside render (the compiler can't tell a handler from render). */
-const now = () => Date.now()
+const now = () => performance.now()
 
-type Phase = 'idle' | 'typing' | 'answer' | 'approved'
-
-function Icon({ kind, x, y }: { kind: Kind; x: number; y: number }) {
-  if (kind === 'alert')
-    return (
-      <g fill="#ffd166">
-        <rect x={x + 6} y={y} width={4} height={2} />
-        <rect x={x + 3} y={y + 2} width={10} height={8} />
-        <rect x={x + 1} y={y + 10} width={14} height={3} />
-        <rect x={x + 6} y={y + 14} width={4} height={3} />
-      </g>
-    )
-  if (kind === 'panel')
-    return (
-      <g>
-        <rect x={x} y={y} width={16} height={16} fill="var(--sc-edge)" />
-        <rect x={x + 3} y={y + 8} width={3} height={6} fill="#c6f24e" />
-        <rect x={x + 7} y={y + 4} width={3} height={10} fill="#c6f24e" />
-        <rect x={x + 11} y={y + 10} width={3} height={4} fill="#c6f24e" />
-      </g>
-    )
+function Crane() {
   return (
-    <g fill="#7c8cff">
-      {[0, 6, 12].map((dy) => (
-        <rect key={dy} x={x} y={y + dy} width={16} height={4} />
+    <g>
+      {/* Ties from the peak, the counterweight behind. */}
+      <path
+        d={`M${MAST_X} 44L${MAST_X - 74} ${JIB - 14}M${MAST_X} 44L820 ${JIB - 14}`}
+        stroke="#8a8f9c"
+        strokeWidth={2}
+        fill="none"
+      />
+      <path d={MAST_BRACE} stroke={STEEL_LOW} strokeWidth={3} />
+      <rect x={MAST_X - 14} y={44} width={5} height={GROUND - 44} fill={STEEL} />
+      <rect x={MAST_X + 9} y={44} width={5} height={GROUND - 44} fill={STEEL_LOW} />
+      <rect x={MAST_X - 14} y={40} width={28} height={6} fill={STEEL} />
+      <path d={JIB_BRACE} stroke={STEEL_LOW} strokeWidth={3} />
+      <rect x={MAST_X - 84} y={JIB - 16} width={JIB_END - MAST_X + 84} height={4} fill={STEEL} />
+      <rect x={MAST_X - 84} y={JIB - 2} width={JIB_END - MAST_X + 84} height={6} fill={STEEL} />
+      <rect x={MAST_X - 84} y={JIB - 18} width={34} height={36} fill="var(--sc-edge)" />
+      <rect x={MAST_X - 84} y={JIB - 18} width={34} height={5} fill="#8a8f9c" />
+      <rect
+        x={JIB_END - 6}
+        y={JIB - 18}
+        width={6}
+        height={22}
+        fill="#ef4444"
+        className="sc-blink"
+      />
+      <rect x={MAST_X - 30} y={GROUND - 10} width={60} height={10} fill="#8a8f9c" />
+    </g>
+  )
+}
+
+/** The cab under the jib, the robot at its controls. Its lamps are amber while it waits. */
+function Cab({ waiting }: { waiting: boolean }) {
+  const { x, w, h } = CAB
+  return (
+    <g transform={`translate(${x} ${JIB + 4})`}>
+      <rect width={w} height={h} fill="#120c08" />
+      <rect x={3} y={3} width={w - 6} height={h - 6} fill={STEEL} />
+      <rect x={8} y={8} width={w - 16} height={h - 26} fill="#ffe3a3" />
+      <SpriteG name="bot" x={w / 2} y={h - 8} px={4} />
+      <rect x={3} y={h - 19} width={w - 6} height={16} fill={STEEL_LOW} />
+      {[0, 1, 2].map((i) => (
+        <rect
+          key={i}
+          x={w / 2 - 14 + i * 11}
+          y={h - 14}
+          width={6}
+          height={6}
+          fill={waiting ? '#ffd166' : '#c6f24e'}
+          className={waiting ? 'sc-blink' : undefined}
+          style={waiting ? { animationDelay: `${i * 0.2}s` } : undefined}
+        />
       ))}
     </g>
   )
 }
 
-/** Phones draw the monitor a little bigger, about its middle. */
-function Zoom({ cx, cy, children }: { cx: number; cy: number; children: React.ReactNode }) {
-  const { k } = useStage()
-  const s = k > 1 ? 1.15 : 1
+/** The hut the tower stands on. */
+function Hut({ sign }: { sign: string }) {
+  const x = TOWER_X - 104
   return (
-    <g
-      transform={
-        s === 1 ? undefined : `translate(${cx} ${cy}) scale(${s}) translate(${-cx} ${-cy})`
-      }
-    >
-      {children}
+    <g>
+      <rect x={x} y={ROOF} width={208} height={GROUND - ROOF} fill="var(--sc-body)" />
+      <rect x={x - 6} y={ROOF} width={220} height={6} fill={STEEL} />
+      <rect x={TOWER_X - 52} y={ROOF + 11} width={104} height={22} fill="var(--sc-deep)" />
+      <T x={TOWER_X} y={ROOF + 27} size={14} fill="#fa7904" anchor="middle" weight={700}>
+        {sign}
+      </T>
+      {[x + 14, x + 168].map((wx) => (
+        <rect key={wx} x={wx} y={ROOF + 13} width={26} height={16} fill="#ffd166" opacity={0.9} />
+      ))}
     </g>
   )
 }
 
 export default function AiAssistantScene({ locale, label }: SceneProps) {
   const m = COPY[locale]
-  const n = numbers(locale)
-  const qs = m.qs(n)
-  // Opens mid-answer, so the first frame already shows what it does.
+  const asks = m.asks(numbers(locale))
+  // Opens with a panel on the hook, so the first frame already shows what it does.
   const [q, setQ] = useState(0)
-  const [phase, setPhase] = useState<Phase>('answer')
-  const [grown, setGrown] = useState(true)
-  const [say, setSay] = useState<{ text: string; n: number } | null>(null)
+  const [phase, setPhase] = useState<Phase>('offer')
+  const [built, setBuilt] = useState<Built[]>([
+    { id: -2, kind: 'dataset' },
+    { id: -1, kind: 'evaluation' },
+  ])
   const [status, setStatus] = useState('')
-  const timers = useRef<number[]>([])
-  const touched = useRef(0)
-  const shownAt = useRef(0)
+  const way = useDoor(loadGame, () => setStatus(''))
+  const since = useRef(0)
   const next = useRef(1)
 
-  useEffect(() => {
-    const list = timers.current
-    return () => list.forEach((id) => window.clearTimeout(id))
+  const go = useCallback((p: Phase) => {
+    since.current = now()
+    setPhase(p)
   }, [])
-  const later = (fn: () => void, ms: number) => {
-    timers.current.push(window.setTimeout(fn, ms))
-  }
 
   const ask = (i: number) => {
-    timers.current.forEach((id) => window.clearTimeout(id))
-    timers.current = []
     setQ(i)
-    setPhase('typing')
-    setGrown(false)
-    setStatus(m.asked(qs[i].ask))
-    later(() => {
-      setPhase('answer')
-      shownAt.current = now()
-      setStatus(`${qs[i].answer} ${qs[i].propose} ${m.waiting}`)
-      later(() => setGrown(true), 40)
-    }, 1300)
+    setBuilt((b) => b.slice(-KEEP))
+    setStatus(asks[i].ask)
+    go('ask')
   }
-
+  const offer = () => {
+    setStatus(`${asks[q].answer} ${m.waiting}`)
+    go('offer')
+  }
   const approve = () => {
-    if (phase !== 'answer' || q < 0) return
-    touched.current = now()
-    setPhase('approved')
-    shownAt.current = now()
-    setSay({ text: qs[q].done, n: next.current++ })
-    setStatus(qs[q].made)
+    if (phase === 'offer') go('drop')
+  }
+  const landed = () => {
+    setBuilt((b) => [...b, { id: next.current++, kind: BUILDS[q] }])
+    setStatus(asks[q].made)
+    go('done')
   }
 
-  // Asks on its own while left alone; it never approves for you.
-  const tick = useTick(2500)
+  // Left alone it goes round by itself; the otter presses the button.
+  const tick = useTick(400, !way.playing)
   useEffect(() => {
-    if (tick === 0 || now() - touched.current < 6000 || phase === 'typing') return
-    if (phase === 'idle' || now() - shownAt.current > 7000) ask((q + 1) % qs.length)
+    if (tick === 0) return
+    const waited = now() - since.current
+    if (phase === 'ask' && waited > 1900) offer()
+    else if (phase === 'offer' && waited > 4200) approve()
+    else if (phase === 'done' && waited > 3000) ask((q + 1) % asks.length)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tick])
 
-  const user = (i: number) => {
-    touched.current = now()
-    ask(i)
+  /** A tap moves things along: approve what's waiting, or ask the next thing. */
+  const tap = () => {
+    if (phase === 'offer') approve()
+    else if (phase === 'ask') offer()
+    else if (phase === 'done') ask((q + 1) % asks.length)
   }
 
-  const a = q >= 0 ? ANSWERS[q] : null
-  const labels = a ? (a.labels ?? m.days) : []
-  const top = a ? Math.max(...a.values) : 1
-  const slot = a ? (CHART.x1 - CHART.x0) / a.values.length : 0
-  const shown = phase === 'answer' || phase === 'approved'
-  const cx = MON.x + MON.w / 2
-  const cy = MON.y + MON.h / 2
-  const qw = q >= 0 ? Math.round(textWidth(qs[q].ask, 13) + 22) : 0
-
+  const kind = BUILDS[q]
+  const waiting = phase === 'offer'
+  const trolley = phase === 'ask' ? YARD_X : TOWER_X
+  const slot = ROOF - (built.length + 1) * PANEL.h
   return (
     <Stage
       label={label}
       status={status}
+      onTap={tap}
+      playing={way.playing}
+      over={(f) =>
+        way.playing ? (
+          <WreckGame locale={locale} names={m.panels} onExit={way.leave} />
+        ) : (
+          // Over the drawn hut and the panels on it.
+          <Door
+            way={way}
+            label={m.playLabel}
+            frame={f}
+            at={{
+              x: TOWER_X - 110,
+              y: ROOF - KEEP * PANEL.h,
+              w: 220,
+              h: GROUND - ROOF + KEEP * PANEL.h,
+            }}
+          />
+        )
+      }
       controls={
         <>
-          {qs.map((item, i) => (
-            <Btn key={item.ask} onClick={() => user(i)} pressed={q === i} tone="blue">
-              {item.ask}
-            </Btn>
-          ))}
-          <Btn onClick={approve} disabled={phase !== 'answer'} tone="lime">
+          <Btn onClick={approve} disabled={!waiting} tone="lime">
             {m.approve}
           </Btn>
+          {asks.map((a, i) => (
+            <Btn key={a.ask} onClick={() => ask(i)} pressed={q === i} tone="blue">
+              {a.ask}
+            </Btn>
+          ))}
         </>
       }
     >
-      {/* A lamp on the left, the desk, the monitor's stand. */}
-      <rect x={380} y={150} width={6} height={GROUND - 150} fill="#2a2230" />
-      <rect x={366} y={136} width={34} height={16} fill="var(--sc-edge)" />
-      <rect x={370} y={152} width={26} height={6} fill="#ffd166" className="sc-beam" />
-      <rect x={540} y={266} width={520} height={8} fill="#6b4a1e" />
-      <rect x={540} y={266} width={520} height={3} fill="#8a6a3a" />
-      <rect x={552} y={274} width={10} height={GROUND - 274} fill="#4a3424" />
-      <rect x={1038} y={274} width={10} height={GROUND - 274} fill="#4a3424" />
-      <rect x={1040} y={252} width={14} height={14} fill="#d9d4cb" />
-      <rect x={1054} y={255} width={4} height={7} fill="#d9d4cb" />
+      <Crane />
+      <Cab waiting={waiting} />
 
-      <Zoom cx={cx} cy={cy}>
-        <rect x={cx - 14} y={MON.y + MON.h} width={28} height={16} fill="var(--sc-edge)" />
-        <Panel x={MON.x} y={MON.y} w={MON.w} h={MON.h} edge="var(--sc-edge)" fill="var(--sc-deep)">
-          <rect x={MON.x + 6} y={MON.y + 6} width={MON.w - 12} height={22} fill="var(--sc-body)" />
-          <T x={MON.x + 18} y={MON.y + 22} size={12} fill="#fa7904">
-            {m.title}
+      {/* Panels on the ground, ready to go up. */}
+      <g transform={`translate(612 ${GROUND - 22})`}>
+        <rect width={62} height={22} fill="#120c08" />
+        <rect x={2} y={2} width={58} height={4} fill="#3fbf8f" />
+        <rect x={2} y={6} width={58} height={14} fill="#23232e" />
+      </g>
+      <g transform={`translate(620 ${GROUND - 40})`}>
+        <rect width={48} height={18} fill="#120c08" />
+        <rect x={2} y={2} width={44} height={4} fill="#7c8cff" />
+        <rect x={2} y={6} width={44} height={10} fill="#23232e" />
+      </g>
+
+      {/* The tower: new panels on top, the oldest sinking into the hut. */}
+      {built.map((b, i) => (
+        <g
+          key={b.id}
+          className="sc-ease"
+          style={{
+            transform: `translate(${TOWER_X - PANEL.w / 2}px, ${ROOF - (i + 1) * PANEL.h}px)`,
+          }}
+        >
+          <SlabG kind={b.kind} name={m.panels[b.kind]} />
+        </g>
+      ))}
+      {/* Its sign says what it does when you head for it, and now and then by itself. */}
+      <Hut sign={way.near || tick % 10 > 4 ? m.play : 'OPENLIT'} />
+
+      {/* The trolley, and what hangs from it until it's approved. */}
+      <g className="sc-ease" style={{ transform: `translate(${trolley}px, ${JIB}px)` }}>
+        <rect x={-18} y={2} width={36} height={9} fill="#120c08" />
+        <rect x={-15} y={4} width={30} height={5} fill="#8a8f9c" />
+        <g className={waiting ? 'sc-sway' : undefined}>
+          <rect x={-1.5} y={10} width={3} height={HOOK - JIB - 8} fill="#8a8f9c" />
+          <rect x={-5} y={HOOK - JIB} width={10} height={6} fill="#ffd166" />
+          {waiting && (
+            <g key={q} className="rv-pop">
+              <path
+                d={`M0 ${HOOK - JIB + 5}L${-PANEL.w / 2 + 12} ${LOAD_Y - JIB}M0 ${HOOK - JIB + 5}L${PANEL.w / 2 - 12} ${LOAD_Y - JIB}`}
+                stroke="#8a8f9c"
+                strokeWidth={2}
+              />
+              <g transform={`translate(${-PANEL.w / 2} ${LOAD_Y - JIB})`}>
+                <SlabG kind={kind} name={m.panels[kind]} />
+              </g>
+            </g>
+          )}
+        </g>
+      </g>
+      {phase === 'drop' && (
+        <Mover
+          path={[
+            [TOWER_X - PANEL.w / 2, LOAD_Y],
+            [TOWER_X - PANEL.w / 2, slot],
+          ]}
+          ms={160}
+          onDone={landed}
+        >
+          <SlabG kind={kind} name={m.panels[kind]} />
+        </Mover>
+      )}
+      {phase === 'done' && (
+        <g className="rv-pop">
+          <rect x={TOWER_X - 70} y={slot + PANEL.h - 40} width={140} height={32} fill="#c6f24e" />
+          <rect x={TOWER_X - 66} y={slot + PANEL.h - 36} width={132} height={24} fill="#1c2a10" />
+          <T
+            x={TOWER_X}
+            y={slot + PANEL.h - 18}
+            size={16}
+            weight={700}
+            fill="#c6f24e"
+            anchor="middle"
+          >
+            {m.approved}
           </T>
-          {a && shown && (
-            <T x={MON.x + MON.w - 40} y={MON.y + 22} size={11} fill="#b0aaa0" anchor="end">
-              {m.perAnswer(n.usd(a.cost, 3))}
-            </T>
-          )}
-          {a && phase === 'approved' && (
-            <g key={`icon${q}`} className="rv-pop">
-              <Icon kind={a.kind} x={MON.x + MON.w - 30} y={MON.y + 9} />
-            </g>
-          )}
+        </g>
+      )}
 
-          {q < 0 && (
-            <T x={MON.x + 18} y={MON.y + 52} size={13} fill="#c6f24e">
-              {m.hello}
-            </T>
-          )}
-          {q >= 0 && (
-            <g key={`q${q}`} className="rv-pop">
-              <rect x={1016 - qw} y={MON.y + 36} width={qw} height={22} fill="var(--sc-edge)" />
-              <T x={1016 - qw + 11} y={MON.y + 52} size={13}>
-                {qs[q].ask}
-              </T>
-            </g>
-          )}
-          {phase === 'typing' &&
-            [0, 1, 2].map((i) => (
-              <rect
-                key={i}
-                x={CHART.x0 + 4 + i * 14}
-                y={MON.y + 70}
-                width={8}
-                height={8}
-                fill="#b0aaa0"
-                className="sc-blink"
-                style={{ animationDelay: `${i * 0.2}s` }}
-              />
-            ))}
+      {/* The approve button: it lights up when something waits for it. */}
+      <g>
+        <rect x={BUTTON_X - 13} y={GROUND - 30} width={26} height={30} fill="var(--sc-edge)" />
+        <rect x={BUTTON_X - 18} y={GROUND - 34} width={36} height={7} fill="#8a8f9c" />
+        <rect
+          x={BUTTON_X - 11}
+          y={GROUND - (phase === 'drop' ? 38 : 43)}
+          width={22}
+          height={phase === 'drop' ? 5 : 10}
+          fill="#c6f24e"
+          className={waiting ? 'sc-blink' : undefined}
+          opacity={waiting ? 1 : 0.55}
+        />
+      </g>
+      <SpriteG name="foreman" x={OTTER_X} y={GROUND} px={5} />
 
-          {a && shown && (
-            <g key={`a${q}`}>
-              {a.values.map((v, i) => {
-                const h = Math.max(4, Math.round((CHART.max * v) / top))
-                const bx = Math.round(CHART.x0 + slot * i + slot / 2)
-                return (
-                  <g key={labels[i]}>
-                    <rect
-                      x={bx - 22}
-                      y={CHART.base - h}
-                      width={44}
-                      height={h}
-                      fill={v === top ? '#fa7904' : '#7c8cff'}
-                      className="sc-grow"
-                      style={{
-                        transform: `scaleY(${grown ? 1 : 0})`,
-                        transitionDelay: `${i * 90}ms`,
-                      }}
-                    />
-                    <g className="sc-fade" style={{ opacity: grown ? 1 : 0 }}>
-                      <T x={bx} y={CHART.base - h - 6} size={11} anchor="middle">
-                        {n.usd(v)}
-                      </T>
-                    </g>
-                    <T x={bx} y={CHART.base + 14} size={10} fill="#b0aaa0" anchor="middle">
-                      {labels[i]}
-                    </T>
-                  </g>
-                )
-              })}
-              <rect
-                x={CHART.x0}
-                y={CHART.base}
-                width={CHART.x1 - CHART.x0}
-                height={2}
-                fill="var(--sc-edge)"
-              />
-              <T x={MON.x + 18} y={MON.y + 190} size={13}>
-                {qs[q].answer}
-              </T>
-              <T
-                x={MON.x + 18}
-                y={MON.y + 210}
-                size={13}
-                fill={phase === 'approved' ? '#c6f24e' : '#ffd166'}
-              >
-                {`${phase === 'approved' ? '+' : '?'} ${qs[q].propose}`}
-              </T>
-              {phase === 'answer' && (
-                <rect
-                  x={MON.x + 22 + textWidth(`? ${qs[q].propose}`, 13)}
-                  y={MON.y + 200}
-                  width={7}
-                  height={12}
-                  fill="#ffd166"
-                  className="sc-blink"
-                />
-              )}
-            </g>
-          )}
-
-          {phase === 'approved' && (
-            <g key={`stamp${q}`} className="rv-pop">
-              <rect x={cx - 84} y={MON.y + 82} width={168} height={44} fill="#c6f24e" />
-              <rect
-                x={cx - 80}
-                y={MON.y + 86}
-                width={160}
-                height={36}
-                fill="var(--sc-deep)"
-                opacity={0.92}
-              />
-              <T x={cx} y={MON.y + 111} size={20} weight={700} fill="#c6f24e" anchor="middle">
-                {m.approved}
-              </T>
-            </g>
-          )}
-        </Panel>
-      </Zoom>
-
-      <SpriteG name="laptop" x={OTTER_X} y={GROUND} px={4} flip />
-      {say && <Bubble key={say.n} x={OTTER_X} y={GROUND - 74} text={say.text} tone="lime" />}
+      {waiting && <Bubble key={`a${q}`} x={CAB.x + CAB.w / 2} y={JIB - 20} text={asks[q].answer} />}
+      {phase === 'ask' && (
+        <Bubble key={`q${q}`} x={OTTER_X} y={GROUND - 92} text={asks[q].ask} tone="blue" />
+      )}
+      {phase === 'done' && (
+        <Bubble key={`d${q}`} x={OTTER_X} y={GROUND - 92} text={asks[q].done} tone="lime" />
+      )}
     </Stage>
   )
 }

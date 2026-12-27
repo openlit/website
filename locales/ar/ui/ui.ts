@@ -14,7 +14,6 @@ const words: typeof en = {
   hideAnswer: 'إخفاء الإجابة',
   answer: 'الإجابة',
   measures: 'ما يقيسه OpenLIT',
-  playScene: 'التفاعل مع المشهد',
   agentConfirm: (what: string) => `يريد وكيل ذكاء اصطناعي تنفيذ ما يلي: ${what}. هل تسمح بذلك؟`,
 }
 

@@ -18,6 +18,8 @@ const words: typeof en = {
   allDown: '全プロバイダーが停止中です！',
   fellBack: (from: string, to: string) => `${from}が停止。${to}に切り替えました。`,
   another: '次の呼び出しです…',
+  play: '▶ プレイ',
+  playLabel: '「予算ディフェンダー」で遊ぶ',
 }
 
 export default words

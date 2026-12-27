@@ -1,6 +1,6 @@
 <div align="center">
 <img src="https://github.com/openlit/.github/blob/main/profile/assets/wide-logo-no-bg.png?raw=true" alt="OpenLIT Logo" width="30%"><h1>
-OpenLIT: the open-source agent harness engineering platform</h1>
+OpenLIT: AI cost and ROI for every AI agent</h1>
 
 **[Documentation](https://docs.openlit.io/) | [OpenLIT](https://github.com/openlit/openlit/) | [Website](https://openlit.io)**
 
@@ -18,28 +18,19 @@ OpenLIT: the open-source agent harness engineering platform</h1>
 
 ![OpenLIT Banner](https://github.com/openlit/.github/blob/main/profile/assets/github-readme-repo-banner.png?raw=true)
 
-**OpenLIT is the open-source agent harness engineering platform: trace, evaluate, guard, and improve everything around the model in your AI agents, on OpenTelemetry.**
-
 This repository is the source for [openlit.io](https://openlit.io), the marketing site for OpenLIT. The product itself lives in [openlit/openlit](https://github.com/openlit/openlit).
 
-OpenLIT gives teams OpenTelemetry-native agent observability, evaluations, guardrails, prompt management, and cost and GPU monitoring for AI agents and coding agents. It is free to self-host under Apache 2.0.
+OpenLIT prices every AI agent run, ties it to the outcome it produced, and shows ROI per agent. It is free to self-host under Apache 2.0.
 
-## What does "LIT" mean in OpenLIT?
-
-**OpenLIT** is the product name for this open-source agent harness engineering platform. It is **not** Google's Learning Interpretability Tool (LIT). If you are looking for Google's model-interpretability UI, see the [Learning Interpretability Tool glossary entry](https://developers.google.com/machine-learning/glossary#learning-interpretability-tool-lit).
-
-## ⚡ Features of this website
-
-- Marketing pages for OpenLIT: home, pricing, compare, blogs, about
-- Concept pages: [agent harness engineering](https://openlit.io/agent-harness-engineering) and [glossary](https://openlit.io/glossary)
-- Machine-readable surfaces: `llms.txt`, `llms-full.txt`, and Markdown mirrors of key pages
-- SEO/AEO metadata and JSON-LD for Organization, SoftwareApplication, FAQPage, and DefinedTerm
+**Changing the site?** The rules are in [AGENTS.md](AGENTS.md), the components in [components/ui](components/ui/README.md), and the languages in [locales](locales/README.md).
 
 ## 🛠️ Develop and deploy
 
 ```bash
 yarn dev        # Next.js dev server (webpack, for Contentlayer)
 yarn build      # production build
+yarn verify     # lint, types, translations, tests and the build
+yarn lighthouse # score the build: 95 or more everywhere
 yarn preview    # build the Cloudflare Worker and run it locally (wrangler)
 yarn deploy     # build and deploy the Worker to Cloudflare
 ```

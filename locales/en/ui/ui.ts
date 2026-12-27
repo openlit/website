@@ -12,7 +12,6 @@ const words = {
   hideAnswer: 'Hide answer',
   answer: 'Answer',
   measures: 'What OpenLIT measures',
-  playScene: 'Play with the scene',
   agentConfirm: (what: string) => `An AI agent wants to: ${what}. Allow it?`,
 }
 

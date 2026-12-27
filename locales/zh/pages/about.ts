@@ -16,7 +16,7 @@ export const ABOUT: typeof En_ABOUT = {
     line: '我们帮团队看清 AI 值多少。',
     pixel: '认识 OpenLIT',
     sub: 'OpenLIT 是 AI 成本与 ROI 平台：每个智能体花了多少、结果值多少、哪里可以省。由团队和社区贡献者公开共建。',
-    play: '一起盖小镇',
+    play: '和水獭一起钓鱼',
   },
   mission: {
     title: '我们的使命',

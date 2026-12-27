@@ -62,7 +62,7 @@ export function Block({
 }
 
 /** A short label above a section's title, in the pixel font. */
-export function Eyebrow({
+function Eyebrow({
   children,
   className,
   ...rest

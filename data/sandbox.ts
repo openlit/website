@@ -1,6 +1,6 @@
 import type { DocSection, Rich } from '@/components/common/rich-text'
 
-/** The words of /sandbox. Chinese: data/sandbox.zh.ts. */
+/** The words of /sandbox. */
 export const SANDBOX = {
   title: 'OpenLIT Local Sandbox',
   description:

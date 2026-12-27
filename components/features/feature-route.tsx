@@ -7,7 +7,6 @@ import {
   getFeature,
   type Feature,
 } from '@/data/features'
-import { pageWords } from 'lib/i18n/words'
 import { SHELL } from 'lib/i18n/shell'
 import { createJsonLdGraph, createWebPageSchema, SCHEMA_IDS } from '@/components/structuredData'
 import JsonLd from '@/components/json-ld'

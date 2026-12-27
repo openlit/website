@@ -1,6 +1,6 @@
 import type { DocSection, Rich } from '@/components/common/rich-text'
 
-/** The words of /contact. Chinese: data/contact.zh.ts. */
+/** The words of /contact. */
 export const CONTACT = {
   title: 'Contact OpenLIT',
   description:

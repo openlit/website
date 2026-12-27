@@ -54,7 +54,7 @@ export function formatPublished(value?: string, month: 'short' | 'long' = 'short
 }
 
 /** What a search over the list matches a video on. */
-export const videoSearchText = (video: YoutubeVideo) => `${video.title} ${video.description}`
+const videoSearchText = (video: YoutubeVideo) => `${video.title} ${video.description}`
 
 function Thumb({
   video,
@@ -75,7 +75,9 @@ function Thumb({
         sizes={sizes}
         preload={priority}
         fetchPriority={priority ? 'high' : undefined}
-        unoptimized
+        // Only the lead image, the page's first big paint, comes from our own
+        // server, resized; the small lazy ones come straight from YouTube, free.
+        unoptimized={!priority}
         className="ease-(--ease-out) object-cover transition-transform duration-300 group-hover:scale-[1.02]"
       />
       <span className="absolute inset-0 flex items-center justify-center">

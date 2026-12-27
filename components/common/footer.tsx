@@ -4,14 +4,14 @@ import Link from 'next/link'
 import PixelWordmark from './pixel-wordmark'
 import { usePathname } from 'next/navigation'
 import { useContext } from 'react'
-import { ArrowUpRightIcon, BookOpenIcon, ChevronRightIcon, TerminalIcon } from 'lucide-react'
+import { ArrowUpRightIcon, BookOpenIcon } from 'lucide-react'
 import { GithubIcon } from '@/components/ui/brand-icons'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import siteMetadata from 'data/siteMetadata'
 import { useNavData, type NavData } from '@/components/shell/nav-data'
 import { GithubContext } from 'contexts/github'
-import { DOCS_URL, GET_STARTED_URL } from '@/components/shell/links'
+import { DOCS_URL } from '@/components/shell/links'
 import { useLocale } from '@/components/i18n/locale'
 import { numbers } from 'lib/i18n/numbers'
 import type { Locale } from 'lib/i18n/config'
@@ -27,11 +27,7 @@ type FooterLink = { text: string; link: string; mono?: boolean }
 type ShellText = (typeof SHELL)['en']
 
 /** The link columns in a language. Names of features, tools and guides stay as they are. */
-function columns(
-  m: ShellText,
-  locale: Locale,
-  nav: NavData
-): { heading: string; links: FooterLink[] }[] {
+function columns(m: ShellText, nav: NavData): { heading: string; links: FooterLink[] }[] {
   const f = m.footer
   // Feature names come in the page's language from the nav data.
   const name = (slug: string, en: string) => nav.features.find((x) => x.slug === slug)?.name || en
@@ -143,7 +139,7 @@ export default function Footer({ locale = 'en' }: { locale?: Locale }) {
           aria-label={m.footer.label}
           className="grid grid-cols-2 border-b border-fp-line sm:grid-cols-3 lg:grid-cols-5"
         >
-          {columns(m, locale, nav).map((col, i) => (
+          {columns(m, nav).map((col, i) => (
             <div
               key={col.heading}
               className={`min-w-0 py-8 pe-6 ${i > 0 ? 'lg:border-s lg:border-fp-line lg:ps-6' : ''}`}

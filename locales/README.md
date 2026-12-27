@@ -31,7 +31,7 @@ In a component: `const COPY = words('name', en)`, then `COPY[locale]`. For a pag
 
 - Write for a reader of that language; don't go word for word. Same facts, same numbers, same order, same tone: short, plain, direct.
 - Keep product, company, model and tool names as they are (OpenLIT, Langfuse, gpt-4o, ClickHouse), and code, commands, URLs and link targets.
-- Follow the copy rules in `AGENTS.md`: never write OpenTelemetry, OTel or "open source" (or their translation) where English doesn't, and never call a tool more mature or better.
+- Follow the copy rules in `.agents/product-marketing.md`: never write OpenTelemetry, OTel or "open source" (or their translation) where English doesn't, and never call a tool more mature or better.
 - Lengths matter. Hero lines, buttons, labels and scene plates sit in fixed spaces: keep them about as long as the English. The waitlist's description stays on one line on a phone.
 - Format numbers, prices and units with `numbers('<code>')` from `lib/i18n/numbers.ts`, as the English file does.
 - Search `keywords` are what people in that language type, not a translation of the list.

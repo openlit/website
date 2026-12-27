@@ -1,4 +1,4 @@
-import dynamic from 'next/dynamic'
+import CampScene from '@/components/about/camp-scene'
 import type { ReactNode } from 'react'
 import { BookOpenIcon, StarIcon } from 'lucide-react'
 import { ABOUT } from '@/data/about'
@@ -27,8 +27,6 @@ import { ui } from 'lib/i18n/ui'
  * join, and the closing call. Every word comes from data/about.ts (or its
  * Chinese twin).
  */
-
-const TownScene = dynamic(() => import('@/components/about/town-scene'))
 
 const GAP = 'pt-[clamp(3.5rem,7cqi,6.5rem)]'
 
@@ -131,7 +129,7 @@ export default function AboutUsContent({ locale = 'en' }: { locale?: Locale }) {
   const latin = hasPixelFont(locale)
   return (
     <div className="cv bg-fp-bg text-fp-ink">
-      {/* Hero: the words and the way in, then the town to play with. */}
+      {/* Hero: the words and the way in, then the river camp to play with. */}
       <SceneHero
         id="about-title"
         line={t.hero.line}
@@ -139,7 +137,7 @@ export default function AboutUsContent({ locale = 'en' }: { locale?: Locale }) {
         sub={t.hero.sub}
         latin={latin}
         actions={<HeroCtas locale={locale} />}
-        scene={<TownScene locale={locale} label={t.hero.play} />}
+        scene={<CampScene locale={locale} label={t.hero.play} />}
       />
 
       <DitherDefs />

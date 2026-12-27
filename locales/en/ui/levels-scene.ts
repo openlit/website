@@ -8,9 +8,9 @@ const words = {
     'Max: the most headroom.',
     'Enterprise: the whole company!',
   ],
-  start: 'Tap to level up!',
-  next: 'Level up',
-  home: 'Back home',
+  tracks: (n: string) => `${n} tokens/mo`,
+  play: '▶ PLAY',
+  playLabel: 'Play Plan Pinball, the pricing game',
 }
 
 export default words

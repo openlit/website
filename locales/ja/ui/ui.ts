@@ -14,7 +14,6 @@ const words: typeof en = {
   hideAnswer: '回答を隠す',
   answer: '回答',
   measures: 'OpenLITが測るもの',
-  playScene: 'シーンを動かしてみる',
   agentConfirm: (what: string) =>
     `AIエージェントが次の操作を求めています：「${what}」。許可しますか？`,
 }

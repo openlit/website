@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { prefersReducedMotion, useOnScreen } from 'lib/motion'
 import { hasPixelFont, type Locale } from 'lib/i18n/config'
 import { words } from 'lib/i18n/words'
 import en from '@/locales/en/ui/cf-why'
@@ -14,9 +15,6 @@ import { Sprite } from './pixel-critters'
  * still under reduced motion.
  */
 
-const reduced = () =>
-  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
 /** Run `tick` every `ms` while `el` is on screen. */
 function useTicker(
   el: React.RefObject<HTMLElement | null>,
@@ -28,16 +26,9 @@ function useTicker(
   useEffect(() => {
     saved.current = tick
   })
-  const [seen, setSeen] = useState(false)
+  const seen = useOnScreen(el)
   useEffect(() => {
-    const node = el.current
-    if (!node) return
-    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting))
-    io.observe(node)
-    return () => io.disconnect()
-  }, [el])
-  useEffect(() => {
-    if (!seen || paused || reduced()) return
+    if (!seen || paused || prefersReducedMotion()) return
     const id = window.setInterval(() => saved.current(), ms)
     return () => window.clearInterval(id)
   }, [seen, paused, ms])

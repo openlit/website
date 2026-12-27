@@ -30,6 +30,7 @@ const words: typeof en = {
   pinSidebar: '固定侧边栏',
   collapseSidebar: '收起侧边栏',
   switchSection: '切换栏目',
+  switchPage: '切换页面',
   switchProduct: '切换产品',
   breadcrumb: '面包屑导航',
   website: '官网',

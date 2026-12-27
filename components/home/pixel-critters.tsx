@@ -97,6 +97,18 @@ export const SPRITES = {
     [7, 13, 'bk'],
     [8, 13, 'k'],
   ]),
+  // The building site's foreman (the AI Assistant scene): a hard hat and a clipboard.
+  foreman: paint(OTTER, W, [
+    [0, 4, 'kkkkkkkk'],
+    [1, 3, 'kyywwyyyyk'],
+    [2, 1, 'kooooooooooook'],
+    [8, 13, 'kkkk'],
+    [9, 12, 'kkggkk'],
+    [10, 12, 'bkwwwk'],
+    [11, 12, 'bkwgwk'],
+    [12, 13, 'kwwwk'],
+    [13, 13, 'kkkkk'],
+  ]),
   // The Why panels' otters, sat on a line: one stressed (worried brows,
   // staring eyes, a frown, a tear, paws on its cheeks), one at ease (shades,
   // a toothy grin, a paw behind its head, a drink).

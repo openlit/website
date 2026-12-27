@@ -12,13 +12,48 @@ const WHERE = {
 export const FEATURE_WORDS: Record<string, FeatureCopy> = {
   gateway: {
     name: 'Gateway',
-    title: 'El gateway de IA más rápido: 50% menos costo',
+    title: 'Gateway de IA: enrutamiento LLM y caché',
     summary:
-      'El gateway de IA más rápido y barato: un endpoint compatible con OpenAI y Anthropic que recorta hasta un 50% el gasto con caché, presupuestos y respaldo.',
-    line: 'El gateway de IA más rápido y barato. Recorta hasta un 50% el gasto en IA.',
-    hero: { line: 'El gateway de IA más rápido.', pixel: 'Medio costo' },
-    sub: 'Apunta tu cliente de OpenAI o Anthropic a OpenLIT. La caché, los presupuestos y los proveedores de respaldo recortan el gasto hasta un 50%, casi sin latencia añadida.',
+      'Gateway de IA con enrutamiento de LLM, respaldo, caché y presupuestos. Un endpoint compatible con OpenAI y Anthropic que recorta hasta un 50% el gasto.',
+    line: 'Un gateway de IA para modelos, herramientas y agentes. Enruta, guarda en caché y limita para recortar hasta un 50% el gasto en IA.',
+    hero: { line: 'Modelos. Herramientas. Agentes.', pixel: 'Un gateway IA' },
+    sub: 'Pasa las llamadas a modelos y las herramientas MCP de tus agentes por un solo gateway. Enrutamiento, caché, presupuestos y respaldo recortan hasta un 50% el gasto en IA.',
     play: 'Envía solicitudes y tumba proveedores para ver cómo el Gateway pasa al de respaldo y usa la caché.',
+    routing: {
+      title: 'Enrutamiento de LLM con tus reglas',
+      app: 'Tu app',
+      modes: [
+        {
+          tab: 'Por complejidad',
+          title: 'Lo simple va a un modelo más barato',
+          body: 'Ordena tus modelos del más barato al más caro. Las preguntas cortas empiezan en el más barato; los prompts largos, el código y el razonamiento, más arriba. Sin streaming, una respuesta vacía o cortada sube un modelo.',
+          plans: 'Pro, Max y Enterprise',
+          call: '¿Dónde está mi pedido?',
+          targets: ['Llamadas simples', 'Llamadas más largas', 'Código y razonamiento'],
+        },
+        {
+          tab: 'Por peso',
+          title: 'Reparte el tráfico entre modelos',
+          body: 'Envía el 80% de las llamadas a un modelo y el 20% a otro, y compara lo que cuesta cada uno. Con un ID de sesión, la conversación sigue en el mismo modelo.',
+          call: 'Resume este ticket',
+          targets: ['80% de las llamadas', '20% de las llamadas', 'Respaldo'],
+        },
+        {
+          tab: 'Si hay un fallo',
+          title: 'Responde el siguiente proveedor',
+          body: 'Si un proveedor agota el tiempo, limita la tasa o devuelve un error de servidor, la llamada baja por tu lista. Su registro dice quién respondió.',
+          call: 'Traduce este correo',
+          targets: ['Tasa limitada', 'Responde', 'El siguiente'],
+        },
+        {
+          tab: 'Por presupuesto',
+          title: 'Pasado el tope, cuesta menos',
+          body: 'Limita el gasto por clave, usuario, etiqueta o proyecto. Pasado el tope, las llamadas van a un modelo más barato o se detienen con un error claro.',
+          call: 'Redacta una respuesta',
+          targets: ['Tope alcanzado', 'Toma el relevo'],
+        },
+      ],
+    },
     shot: {
       title: 'Cada llamada, con su precio',
       alt: 'Analítica del Gateway de OpenLIT con solicitudes, costo, ahorro por caché y errores a lo largo del tiempo',
@@ -54,7 +89,7 @@ export const FEATURE_WORDS: Record<string, FeatureCopy> = {
       },
       {
         title: 'Presupuestos',
-        body: 'Limita el gasto y las solicitudes por clave, proyecto y periodo. Las llamadas que superan el tope se rechazan con un error claro.',
+        body: 'Limita el gasto y las solicitudes por clave, proyecto y periodo. Pasado el tope, las llamadas se detienen con un error claro o van a un modelo más barato.',
       },
       {
         title: 'Caché',
@@ -63,6 +98,22 @@ export const FEATURE_WORDS: Record<string, FeatureCopy> = {
       {
         title: 'Guardrails',
         body: 'Revisa los prompts y las respuestas a su paso y bloquea los que no cumplen.',
+      },
+      {
+        title: 'Seguimiento de uso',
+        body: 'Consulta tokens, costo, latencia y proveedor de cada solicitud, por clave, usuario y etiqueta.',
+      },
+      {
+        title: 'Compresión de prompts',
+        body: 'Acorta salidas de herramientas, archivos y logs largos antes de que el modelo los lea. Puede pedir el original.',
+      },
+      {
+        title: 'Gateway de MCP',
+        body: 'Da a los agentes todas tus herramientas MCP en un endpoint, con las mismas claves, presupuestos y guardrails.',
+      },
+      {
+        title: 'Claves selladas',
+        body: 'Las claves de los proveedores quedan cifradas en OpenLIT. Cada app recibe una clave de proyecto que puedes revocar.',
       },
     ],
     code: {
@@ -76,7 +127,16 @@ export const FEATURE_WORDS: Record<string, FeatureCopy> = {
       groups: [
         {
           name: 'Proveedores',
-          items: ['OpenAI', 'Anthropic', 'Google Gemini', 'Amazon Bedrock', 'Tus propias claves'],
+          items: [
+            'OpenAI',
+            'Anthropic',
+            'Google Gemini',
+            'Google Vertex AI',
+            'Amazon Bedrock',
+            'Azure OpenAI',
+            'API compatibles con OpenAI',
+            'Tus propias claves',
+          ],
         },
         {
           name: 'API',
@@ -119,7 +179,19 @@ export const FEATURE_WORDS: Record<string, FeatureCopy> = {
     faqs: [
       {
         q: '¿Qué es un gateway de IA?',
-        a: 'Un único endpoint entre tus apps y tus proveedores de IA. Todas las llamadas pasan por él, así que la caché, los presupuestos, el respaldo y el seguimiento de costos funcionan en todas partes sin cambiar cada app.',
+        a: 'Un único endpoint entre tus apps y tus proveedores de IA. Todas las llamadas pasan por él, así que la caché, los presupuestos, el respaldo y el seguimiento de costos funcionan en todas partes sin cambiar cada app. Algunos equipos lo llaman gateway de LLM o proxy de LLM.',
+      },
+      {
+        q: '¿Qué es el enrutamiento de LLM?',
+        a: 'Elegir qué modelo o proveedor responde cada llamada. OpenLIT enruta por complejidad, por peso, cuando falla un proveedor y cuando se agota un presupuesto.',
+      },
+      {
+        q: '¿Qué modelos y proveedores puedo usar?',
+        a: 'OpenAI, Anthropic, Google Gemini, Vertex AI, Amazon Bedrock, Azure OpenAI y cualquier proveedor con una API compatible con OpenAI.',
+      },
+      {
+        q: '¿Qué planes incluyen el enrutamiento automático?',
+        a: 'El enrutamiento por complejidad y la caché semántica vienen con Pro, Max y Enterprise. Las rutas por peso, el respaldo, los presupuestos y la caché exacta están en todos los planes.',
       },
       {
         q: '¿El gateway ralentiza las llamadas?',
@@ -143,7 +215,7 @@ export const FEATURE_WORDS: Record<string, FeatureCopy> = {
       },
       {
         q: '¿Qué pasa cuando se agota un presupuesto?',
-        a: 'Las llamadas siguientes se rechazan con un error que indica el presupuesto, para que tu app pueda gestionarlo.',
+        a: 'Tú eliges: las llamadas siguientes van a un modelo más barato o se detienen con un error que indica el presupuesto, para que tu app pueda gestionarlo.',
       },
     ],
   },
@@ -303,7 +375,7 @@ export const FEATURE_WORDS: Record<string, FeatureCopy> = {
     line: 'Encuentra en segundos el paso caro de cualquier ejecución de agente.',
     hero: { line: 'Cada ejecución. Cada centavo.', pixel: 'Al instante' },
     sub: 'Sesiones, trazas, logs y métricas, enlazados entre sí, con los tokens y el costo de cada paso. Pasa de un pico a su causa en segundos.',
-    play: 'Repite una ejecución de agente y elige un paso para ver cuánto costó.',
+    play: 'Recorre una ejecución de agente sala por sala y descubre adónde se fue el dinero.',
     shot: {
       title: 'Cada paso, con su precio',
       alt: 'Explorar de OpenLIT con una lista de trazas con modelo, servicio, entrada y salida, y un histograma de tráfico',
@@ -434,7 +506,7 @@ export const FEATURE_WORDS: Record<string, FeatureCopy> = {
     line: 'La vista más clara del costo y la calidad de la IA, lista en minutos.',
     hero: { line: 'Todo tu gasto en IA, a la vista.', pixel: 'En minutos' },
     sub: 'Costo, tokens, latencia y calidad, filtrados por agente o modelo, para un proyecto o toda la organización. Dashboards ya hechos, listos en minutos.',
-    play: 'Filtra la pared de pantallas por agente y haz clic en una para cambiar su gráfico.',
+    play: 'Elige un agente y mira cómo se rehace una feria hecha de gráficos.',
     shot: {
       title: 'Gasto por agente, en vivo',
       alt: 'Dashboard ejecutivo de Shop AI en OpenLIT con ejecuciones de agentes, gasto en IA y gasto por agente y modelo',
@@ -561,7 +633,7 @@ export const FEATURE_WORDS: Record<string, FeatureCopy> = {
     line: 'Qué pregunta la gente a tu IA y cuánto cuesta cada tipo de pregunta, sin configurar nada.',
     hero: { line: 'Descubre qué te preguntan.', pixel: 'Y su costo' },
     sub: 'Solicitudes agrupadas solas por temas, cada uno con su parte del tráfico, su costo, sus fallos y su calidad. Sin etiquetar ni configurar nada.',
-    play: 'Suelta solicitudes en el clasificador y abre un contenedor para ver cuánto cuesta ese tema.',
+    play: 'Mira cómo las preguntas se apilan por tema y juega a Corta Temas.',
     shot: {
       title: 'Costo por tema',
       alt: 'Tabla de Temas de OpenLIT con la parte del tráfico, los fallos y el costo de cada tema',
@@ -671,7 +743,7 @@ export const FEATURE_WORDS: Record<string, FeatureCopy> = {
     line: 'Primero los mayores ahorros en IA, ordenados por lo que cada mejora ahorra al mes.',
     hero: { line: 'Encuentra el derroche.', pixel: 'Recórtalo' },
     sub: 'Cada hallazgo indica el cambio, las trazas que lo respaldan y lo que ahorra al mes. OpenLIT lo prueba y después comprueba el ahorro.',
-    play: 'Arranca las malas hierbas del gasto inútil y mira cómo crece el ahorro mensual.',
+    play: 'Mira cómo la nutria tapa las fugas de gasto, la más cara primero, y juega a Patrulla de fugas.',
     shot: {
       title: 'Ahorros, por orden',
       alt: 'Hallazgos de Mejoras de OpenLIT, como caché de prompts y cambios de modelo, con ahorro mensual y confianza',
@@ -791,7 +863,7 @@ export const FEATURE_WORDS: Record<string, FeatureCopy> = {
     line: 'Entérate de un pico de gasto en segundos, no en la factura del mes.',
     hero: { line: 'Entérate si el gasto sube.', pixel: 'En segundos' },
     sub: 'Reglas de costo, errores y calidad. Un mensaje por problema, en segundos, en Slack, Teams, PagerDuty, correo y más.',
-    play: 'Mueve el límite de la alerta, provoca un pico de gasto y mira cómo se enciende el faro.',
+    play: 'Mira cómo el gasto cruza la línea de alerta y sale un mensaje, y juega a Aplasta Picos.',
     shot: {
       title: 'Un aviso por problema',
       alt: 'Lista de Alertas de OpenLIT con alertas activas de costo, errores y latencia por gravedad',
@@ -880,7 +952,7 @@ export const FEATURE_WORDS: Record<string, FeatureCopy> = {
     line: 'El ROI más claro de cada agente: su costo, los resultados que se mantuvieron y su valor.',
     hero: { line: 'Lo que aporta cada agente.', pixel: 'ROI real' },
     sub: 'El costo, los resultados que se mantuvieron, lo que valen y el retorno de cada agente de IA, a partir de tus propios datos.',
-    play: 'Pon agentes en la balanza para comparar lo que cuestan con lo que aportan.',
+    play: 'Mira cómo los agentes caen en la viga, coste frente a valor, y juega a Punto de equilibrio.',
     shot: {
       title: 'Retorno por agente',
       alt: 'Tabla de agentes de ROI de OpenLIT con gasto en IA, ejecuciones, buenos resultados, costo por buen resultado y valor neto',
@@ -1000,7 +1072,7 @@ export const FEATURE_WORDS: Record<string, FeatureCopy> = {
     line: 'Puntúa cada respuesta de forma rápida y barata, con comprobaciones, jueces y personas.',
     hero: { line: 'Puntúa cada respuesta.', pixel: 'A bajo costo' },
     sub: 'Comprobaciones, jueces LLM, verificación de llamadas a herramientas, código y puntuaciones de personas, con 42 plantillas y guardadas como versiones.',
-    play: 'Decide lo estricto que es el juez y sella las respuestas a su paso.',
+    play: 'Decide lo estricto que es el juez, mira cómo se sellan las respuestas y juega a Tú Eres el Juez.',
     shot: {
       title: 'Puntuaciones fiables',
       alt: 'Evaluaciones de OpenLIT con métricas como relevancia de la respuesta, corrección y fidelidad',
@@ -1152,7 +1224,7 @@ export const FEATURE_WORDS: Record<string, FeatureCopy> = {
     line: 'Encuentra el mejor modelo por su precio antes de publicarlo.',
     hero: { line: 'Prueba antes de cambiar.', pixel: 'Y elige bien' },
     sub: 'Ejecuta un prompt, una app o un agente sobre un dataset fijo, compara su puntuación y su costo con tu línea base y úsalo como control en CI.',
-    play: 'Haz competir a cuatro modelos sobre un dataset y mira cuál gana en calidad por su precio.',
+    play: 'Haz competir a cuatro modelos sobre un dataset, mira cuál gana en calidad por su precio y juega a Carrera de Modelos.',
     shot: {
       title: 'Ejecuciones en paralelo',
       alt: 'Ejecuciones de Experimentos de OpenLIT con dataset, estado, porcentaje de aprobadas y costo',
@@ -1276,7 +1348,7 @@ export const FEATURE_WORDS: Record<string, FeatureCopy> = {
     line: 'Datasets de prueba con tráfico real en un clic, guardados como versiones.',
     hero: { line: 'Tráfico real, guardado.', pixel: 'En un clic' },
     sub: 'Entradas, respuestas esperadas y metadatos de producción, de archivos o a mano, guardados como versiones.',
-    play: 'Mete trazas en una caja y guárdala en el estante como una versión nueva.',
+    play: 'Mira cómo los ejemplos de producción llenan una caja y juega a A Empacar.',
     shot: {
       title: 'Datasets con versiones',
       alt: 'Lista de Datasets de OpenLIT con los elementos, las versiones y la autoría de cada dataset',
@@ -1402,7 +1474,7 @@ export const FEATURE_WORDS: Record<string, FeatureCopy> = {
     line: 'Actualiza a la vez las skills, los prompts y las reglas de todos los agentes, con versiones.',
     hero: { line: 'Un kit para cada agente.', pixel: 'De una vez' },
     sub: 'Las skills, los prompts, las reglas y los servidores MCP que comparten tus agentes, con versiones y etiquetas, servidos por MCP.',
-    play: 'Reparte herramientas a los agentes y publica una versión nueva para todos.',
+    play: 'Mira cómo la misma herramienta llega a cada agente y juega a Lanza Herramientas.',
     shot: {
       title: 'Skills en un solo lugar',
       alt: 'Toolkit de OpenLIT con skills de agentes como revisión de costos, gateway y evaluaciones',
@@ -1475,7 +1547,7 @@ export const FEATURE_WORDS: Record<string, FeatureCopy> = {
     line: 'Lee el costo y la calidad de la IA donde están los datos. Sin copias ni gastos extra de almacenamiento.',
     hero: { line: 'Tus datos no se mueven.', pixel: 'Cero copias' },
     sub: 'OpenLIT lee ClickHouse, Tempo, Prometheus y Loki donde están, así que no se copia ni se mueve nada.',
-    play: 'Abre las válvulas para conectar almacenes y mira cómo el contador de copias sigue en cero.',
+    play: 'Mira cómo los tubos llevan cada almacén hasta OpenLIT y juega a Conecta Tubos.',
     shot: {
       title: 'Conecta un almacén',
       alt: 'Fuentes de datos de OpenLIT con conexiones a ClickHouse, Loki, Tempo, Prometheus y Phoenix',

@@ -3,14 +3,10 @@ const words = {
   connect: (s: string) => `Connect ${s}`,
   signals: ['TRACES', 'METRICS', 'LOGS'],
   copies: 'COPIES MADE',
-  connected: 'CONNECTED',
-  zero: '+0 copied',
   reading: (s: string) => `Reading ${s} in place. Nothing copied.`,
-  readingStatus: (s: string, n: number) =>
-    `${s} connected and read in place. ${n} of 4 stores connected. Copies made: 0.`,
-  closed: (s: string, n: number) =>
-    `${s} disconnected. ${n} of 4 stores connected. Copies made: 0.`,
-  closedSay: (s: string) => `${s} valve closed.`,
+  readingStatus: (s: string) => `${s} connected and read in place. Copies made: 0.`,
+  play: '▶ PLAY',
+  playLabel: 'Play Hook-Up, the Data sources game',
 }
 
 export default words

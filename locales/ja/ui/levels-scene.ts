@@ -10,9 +10,9 @@ const words: typeof en = {
     'Max：いちばん余裕のあるプラン。',
     'Enterprise：会社まるごと！',
   ],
-  start: 'タップでレベルアップ！',
-  next: 'レベルアップ',
-  home: '最初に戻る',
+  tracks: (n: string) => `月${n}トークン`,
+  play: '▶ プレイ',
+  playLabel: '料金ページのゲーム「プランピンボール」で遊ぶ',
 }
 
 export default words

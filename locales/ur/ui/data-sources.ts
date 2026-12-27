@@ -6,14 +6,10 @@ const words: typeof en = {
   connect: (s: string) => `${s} جوڑیں`,
   signals: ['ٹریسز', 'میٹرکس', 'لاگز'],
   copies: 'بنائی گئی کاپیاں',
-  connected: 'جڑ گیا',
-  zero: rtl('0 کاپی'),
   reading: (s: string) => rtl(`${s} کو وہیں سے پڑھ رہے ہیں۔ کوئی کاپی نہیں۔`),
-  readingStatus: (s: string, n: number) =>
-    `${s} جڑ گیا اور وہیں سے پڑھا جا رہا ہے۔ 4 میں سے ${n} اسٹور جڑے ہیں۔ بنائی گئی کاپیاں: 0۔`,
-  closed: (s: string, n: number) =>
-    `${s} الگ ہو گیا۔ 4 میں سے ${n} اسٹور جڑے ہیں۔ بنائی گئی کاپیاں: 0۔`,
-  closedSay: (s: string) => rtl(`${s} کا والو بند۔`),
+  readingStatus: (s: string) => `${s} جڑ گیا اور وہیں سے پڑھا جا رہا ہے۔ بنائی گئی کاپیاں: 0۔`,
+  play: 'کھیلیں',
+  playLabel: 'ڈیٹا سورسز کا کھیل، پائپ جوڑ، کھیلیں',
 }
 
 export default words

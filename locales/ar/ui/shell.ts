@@ -30,6 +30,7 @@ const words: typeof en = {
   pinSidebar: 'تثبيت الشريط الجانبي',
   collapseSidebar: 'طي الشريط الجانبي',
   switchSection: 'تبديل القسم',
+  switchPage: 'تبديل الصفحة',
   switchProduct: 'تبديل المنتج',
   breadcrumb: 'مسار التنقل',
   website: 'الموقع',

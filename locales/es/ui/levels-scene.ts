@@ -10,9 +10,9 @@ const words: typeof en = {
     'Max: el mayor margen.',
     'Enterprise: ¡toda la empresa!',
   ],
-  start: '¡Toca para subir de nivel!',
-  next: 'Subir de nivel',
-  home: 'Volver a casa',
+  tracks: (n: string) => `${n} tokens/mes`,
+  play: '▶ JUGAR',
+  playLabel: 'Jugar al Pinball de planes, el juego de la página de precios',
 }
 
 export default words

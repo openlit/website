@@ -112,7 +112,7 @@ export function fingerprints(file) {
 
 /** The English a language was last translated from: locales/<code>/synced.json. */
 export const syncedFile = (lang) => join('locales', lang, 'synced.json')
-export const readSynced = (lang) =>
+const readSynced = (lang) =>
   existsSync(syncedFile(lang)) ? JSON.parse(readFileSync(syncedFile(lang), 'utf8')) : {}
 
 /** What changed in English since a language was last translated: [{ file, path, how }]. */

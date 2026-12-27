@@ -6,7 +6,7 @@ import {
   createJsonLdGraph,
   createWebPageSchema,
 } from '@/components/structuredData'
-import { getYoutubeCatalog, YOUTUBE_REVALIDATE_SECONDS } from 'lib/youtube'
+import { getYoutubeCatalog } from 'lib/youtube'
 import siteMetadata from 'data/siteMetadata'
 
 // Route segment config must be a literal: keep in step with YOUTUBE_REVALIDATE_SECONDS.

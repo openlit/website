@@ -1,16 +1,8 @@
 'use client'
 
 import { ButtonBase } from '@/components/ui/button'
-import {
-  createContext,
-  memo,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type ReactNode,
-} from 'react'
+import { createContext, memo, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { prefersReducedMotion, useTyped } from 'lib/motion'
 import { pixelFont } from '@/components/home/pixel-font'
 
 /*
@@ -32,17 +24,6 @@ const H = 400
 export const GROUND = 300
 /** What a phone sees. */
 const SAFE = { x0: 450, x1: 1150 }
-
-const REDUCED = '(prefers-reduced-motion: reduce)'
-const readReduced = () => window.matchMedia(REDUCED).matches
-function subscribeReduced(fn: () => void) {
-  const mq = window.matchMedia(REDUCED)
-  mq.addEventListener('change', fn)
-  return () => mq.removeEventListener('change', fn)
-}
-export function useReducedMotion() {
-  return useSyncExternalStore(subscribeReduced, readReduced, () => false)
-}
 
 export function rand(seed: number) {
   const x = Math.sin(seed * 9301 + 49297) * 233280
@@ -125,12 +106,12 @@ function Sun({ x = 1240, y = 70 }: { x?: number; y?: number }) {
   )
 }
 
-/** Hills, and the ground (or still water) in front of them: drawn once. */
+/** Hills, and the ground in front of them: drawn once. */
 const Backdrop = memo(function Backdrop({
   floor = 'ground',
   moon = true,
 }: {
-  floor?: 'ground' | 'water' | 'none'
+  floor?: 'ground' | 'none'
   moon?: boolean
 }) {
   const tufts: ReactNode[] = []
@@ -179,29 +160,6 @@ const Backdrop = memo(function Backdrop({
             />
           ))}
           {tufts}
-        </>
-      )}
-      {floor === 'water' && (
-        <>
-          <rect
-            x={-W}
-            y={GROUND}
-            width={W * 3}
-            height={H * 4}
-            style={{ fill: 'var(--rv-water)' }}
-          />
-          <rect x={-W} y={GROUND} width={W * 3} height={3} style={{ fill: 'var(--rv-edge)' }} />
-          {[0, 1, 2, 3, 4, 5].map((i) => (
-            <rect
-              key={i}
-              x={Math.round(rand(i + 31) * 1500)}
-              y={GROUND + 18 + i * 13}
-              width={40 + Math.round(rand(i + 41) * 60)}
-              height={3}
-              style={{ fill: 'var(--rv-edge)' }}
-              opacity={0.6}
-            />
-          ))}
         </>
       )}
     </g>
@@ -254,7 +212,7 @@ export function Panel({
 }
 
 /** The OpenLIT logo's orange gradient, light to deep. */
-export const LOGO = { top: '#ff9d2e', mid: '#fa7904', low: '#f4500f' }
+const LOGO = { top: '#ff9d2e', mid: '#fa7904', low: '#f4500f' }
 
 const MONO = 'ui-monospace, SFMono-Regular, Menlo, "PingFang SC", "Noto Sans SC", monospace'
 
@@ -315,29 +273,6 @@ export function Coin({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
   )
 }
 
-/** A green gem, 16 across. */
-export function Gem({
-  x,
-  y,
-  s = 1,
-  fill = '#3fbf8f',
-}: {
-  x: number
-  y: number
-  s?: number
-  fill?: string
-}) {
-  return (
-    <g transform={`translate(${x} ${y}) scale(${s})`} shapeRendering="crispEdges">
-      <rect x={-4} y={-8} width={8} height={4} fill="#aef0dc" />
-      <rect x={-8} y={-4} width={16} height={6} fill={fill} />
-      <rect x={-6} y={2} width={12} height={3} fill={fill} />
-      <rect x={-2} y={5} width={4} height={3} fill={fill} />
-      <rect x={-6} y={-4} width={4} height={3} fill="#e0faf2" />
-    </g>
-  )
-}
-
 // ─── Speech ─────────────────────────────────────────────────────────────────
 
 export type Tone = 'orange' | 'lime' | 'blue' | 'white'
@@ -347,7 +282,6 @@ const TONES: Record<Tone, { edge: string; ink: string }> = {
   blue: { edge: '#7c8cff', ink: '#d6dbff' },
   white: { edge: '#d9d4cb', ink: '#f6f2ea' },
 }
-const TYPE_MS = 26
 
 /**
  * A speech bubble whose tail points down at (x, y), typing its line. Kept
@@ -370,16 +304,7 @@ export function Bubble({
 }) {
   const { k } = useStage()
   const line = text.toUpperCase()
-  const reduce = useReducedMotion()
-  const [typed, setTyped] = useState(0)
-  const shown = reduce ? line.length : typed
-  // The timer stops once the line is out, instead of ticking for nothing.
-  const done = typed >= line.length
-  useEffect(() => {
-    if (reduce || done) return
-    const id = window.setInterval(() => setTyped((n) => (n >= line.length ? n : n + 1)), TYPE_MS)
-    return () => window.clearInterval(id)
-  }, [line, reduce, done])
+  const shown = useTyped(line)
   const { edge, ink } = TONES[tone]
   const w = Math.round(textWidth(line, 14) + 36)
   const h = 34
@@ -457,7 +382,7 @@ export function Mover({
       if (i > 0) acc += lens[i - 1]
       return { transform: `translate(${q[0]}px, ${q[1]}px)`, offset: acc / total }
     })
-    const reduce = readReduced()
+    const reduce = prefersReducedMotion()
     const a = el.animate(frames, {
       duration: reduce ? 1 : start.ms,
       delay: reduce ? 0 : start.delay,
@@ -482,7 +407,7 @@ export function Mover({
  */
 const onScreen = new Set<Element>()
 let stages = 0
-export function sceneActive() {
+function sceneActive() {
   return document.visibilityState === 'visible' && (stages === 0 || onScreen.size > 0)
 }
 
@@ -508,19 +433,22 @@ export function useTick(ms: number, on = true) {
 /** The narrowest slice of the scene a frame shows: the safe area and a margin. */
 const MIN_VIEW = SAFE.x1 - SAFE.x0 + 20
 
+/** The part of the scene its box shows, in the scene's units. */
+export type Frame = { x: number; y: number; w: number; h: number }
+
 /**
  * Frames the scene to the box it fills: as wide as the box allows (never
  * narrower than the safe area), the ground near the bottom, sky above, and a
- * strip of ground under it where the controls sit, set into the scene.
+ * strip of ground under it.
  */
-function frameFor(w: number, h: number, controls: number) {
-  const band = controls + 20
+export function frameFor(w: number, h: number): Frame {
+  const band = 20
   const sceneH = Math.max(h - band, 1)
   const vw = Math.max(MIN_VIEW, (W * 0.25 * w) / sceneH)
   const s = w / vw
   const vh = h / s
   const bottom = H + band / s - (H - GROUND) * 0.35
-  return `${W / 2 - vw / 2} ${bottom - vh} ${vw} ${vh}`
+  return { x: W / 2 - vw / 2, y: bottom - vh, w: vw, h: vh }
 }
 
 export function Stage({
@@ -529,6 +457,9 @@ export function Stage({
   controls,
   floor,
   moon,
+  over,
+  onTap,
+  playing = false,
   children,
 }: {
   /** What the controls are for, as the group's name. */
@@ -536,14 +467,20 @@ export function Stage({
   /** What just happened, in words, read out politely. */
   status: string
   controls: ReactNode
-  floor?: 'ground' | 'water' | 'none'
+  floor?: 'ground' | 'none'
   moon?: boolean
+  /** Laid over the picture, given the part of the scene it shows. */
+  over?: (frame: Frame) => ReactNode
+  /** What a tap on the picture does, if not the next control's action. */
+  onTap?: () => void
+  /** A game has the stage: only the backdrop stays, and the controls go. */
+  playing?: boolean
   children: ReactNode
 }) {
   const box = useRef<HTMLDivElement>(null)
   const bar = useRef<HTMLDivElement>(null)
   const [k, setK] = useState(1)
-  const [view, setView] = useState(`${(W - 1160) / 2} 0 1160 ${H}`)
+  const [view, setView] = useState<Frame>({ x: (W - 1160) / 2, y: 0, w: 1160, h: H })
   const turn = useRef(0)
   /*
    * The scene has no buttons on it: a tap anywhere plays its next action, in
@@ -553,6 +490,7 @@ export function Stage({
   const play = (e: React.MouseEvent) => {
     const hit = (e.target as Element).closest('[style*="cursor"]')
     if (hit && hit !== e.currentTarget) return
+    if (onTap) return onTap()
     const btns = [...(bar.current?.querySelectorAll('button') ?? [])].filter((b) => !b.disabled)
     if (!btns.length) return
     btns[turn.current++ % btns.length].click()
@@ -565,7 +503,7 @@ export function Stage({
       const { width, height } = el.getBoundingClientRect()
       if (!width || !height) return
       setK(width < 640 ? 1.5 : 1)
-      setView(frameFor(width, height, 0))
+      setView(frameFor(width, height))
     }
     fit()
     const ro = new ResizeObserver(fit)
@@ -592,7 +530,7 @@ export function Stage({
     <StageCtx.Provider value={{ k }}>
       <div ref={box} className="relative w-full flex-1 sm:min-h-[20rem]">
         <svg
-          viewBox={view}
+          viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`}
           preserveAspectRatio="xMidYMax slice"
           className="absolute inset-0 h-full w-full cursor-pointer select-none"
           style={{ cursor: 'pointer', touchAction: 'manipulation' }}
@@ -600,15 +538,18 @@ export function Stage({
           onClick={play}
         >
           <Backdrop floor={floor} moon={moon} />
-          <g shapeRendering="crispEdges">{children}</g>
+          <g shapeRendering="crispEdges" className={playing ? 'sc-away' : 'sc-back'}>
+            {children}
+          </g>
         </svg>
+        {over?.(view)}
         <div
           ref={bar}
           role="group"
           aria-label={label}
           className={`${pixelFont.className} sc-controls sr-only flex-wrap items-center justify-center gap-2 px-4 pb-4 focus-within:not-sr-only focus-within:absolute focus-within:inset-x-0 focus-within:bottom-0 focus-within:flex`}
         >
-          {controls}
+          {playing ? null : controls}
         </div>
       </div>
       <p aria-live="polite" className="sr-only">

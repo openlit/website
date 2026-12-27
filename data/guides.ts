@@ -1,6 +1,6 @@
 /**
  * The words of /guides and /guides/<slug> around the guide data
- * (data/best-guides.ts). Chinese: data/guides.zh.ts.
+ * (data/best-guides.ts).
  */
 export const GUIDES = {
   meta: {

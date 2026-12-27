@@ -1,17 +1,20 @@
-import type en from '../../en/ui/explore'
 import { rtl } from 'lib/i18n/bidi'
+import type en from '../../en/ui/explore'
 
 /** Same shape as locales/en/ui/explore.ts. */
 const words: typeof en = {
-  replay: 'رن دوبارہ چلائیں',
-  next: 'اگلا قدم',
-  prev: 'پچھلا قدم',
-  title: rtl('ٹریس · SUPPORT-AGENT کا رن'),
-  total: 'رن کی لاگت',
-  tok: (n: string) => rtl(`${n} ٹوکن`),
-  replaying: (n: number, cost: string) => `رن دوبارہ چل رہا ہے: ${n} قدم، کل ${cost}۔`,
-  step: (i: number, n: number, name: string, detail: string) =>
-    `قدم ${i} از ${n}: ${name}، ${detail}۔`,
+  play: 'کھیلیں',
+  playLabel: 'ایکسپلور کا کھیل، بھوتوں کا شکار، کھیلیں',
+  next: 'اگلا کمرہ',
+  nextRun: 'اگلا رن',
+  kinds: { model: 'ماڈل کال', tool: 'ٹول کال', retrieval: 'بازیافت' },
+  run: (agent: string) => rtl(`${agent} کا رن`),
+  finds: [
+    (share: string) => rtl(`پوری ہسٹری دوبارہ بھیجی گئی: ${share}`),
+    (share: string) => rtl(`ایک سوال کے لیے 40 دستاویزات: ${share}`),
+    (share: string) => rtl(`ایک ہی تلاش، 9 بار: ${share}`),
+  ],
+  step: (i: number, n: number, kind: string, cost: string) => `قدم ${i} از ${n}: ${kind}، ${cost}۔`,
 }
 
 export default words

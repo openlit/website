@@ -18,6 +18,8 @@ const words: typeof en = {
   allDown: '所有供应商都宕机了！',
   fellBack: (from: string, to: string) => `${from} 宕机，已切到 ${to}。`,
   another: '又来一个请求……',
+  play: '▶ 开始',
+  playLabel: '玩“预算保卫战”小游戏',
 }
 
 export default words

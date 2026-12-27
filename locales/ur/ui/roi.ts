@@ -9,10 +9,10 @@ const words: typeof en = {
   roi: 'ROI',
   times: (r: string) => `${r}x`,
   on: (a: string, c: string, v: string) => rtl(`${a} · لاگت ${c} · قدر ${v}`),
-  off: (a: string) => `${a} ترازو سے اتر گیا۔`,
-  empty: 'ترازو پر کوئی ایجنٹ رکھیں۔',
   cheer: rtl('فائدے کا سودا!'),
   poor: 'کمائی سے زیادہ لاگت۔',
+  play: 'کھیلیں',
+  playLabel: 'ٹپنگ پوائنٹ کھیلیں، ROI والے صفحے کا گیم',
 }
 
 export default words

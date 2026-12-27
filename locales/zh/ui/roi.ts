@@ -8,10 +8,10 @@ const words: typeof en = {
   roi: 'ROI',
   times: (r: string) => `${r}倍`,
   on: (a: string, c: string, v: string) => `${a} · 成本 ${c} · 价值 ${v}`,
-  off: (a: string) => `${a} 已从秤上拿下。`,
-  empty: '把一个智能体放上秤吧。',
   cheer: '值了！',
   poor: '花的比赚的多。',
+  play: '▶ 开始',
+  playLabel: '玩“平衡点”，ROI 页面的小游戏',
 }
 
 export default words
