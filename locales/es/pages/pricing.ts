@@ -71,7 +71,7 @@ export const PRICING: typeof En_PRICING = {
   },
   plansTitle: 'Elige tu plan',
   cloudNote:
-    'OpenLIT Cloud aún no está abierto. Únete a la lista de espera y te avisaremos el día que abra. Cambia o cancela tu plan cuando quieras; no se borra nada.',
+    'OpenLIT Cloud aún no está abierto. Únete a la lista de espera y te avisaremos el día que abra. Cambia o cancela tu plan cuando quieras.',
   selfNote:
     'La edición autoalojada gratuita ya está disponible. Enterprise añade lo que necesita una empresa.',
   recommended: 'Recomendado',
@@ -417,7 +417,7 @@ export const PRICING_FAQ: PricingFaqItem[] = [
   },
   {
     q: '¿Qué pasa cuando llego a un límite?',
-    a: 'En Free, tras un mes de aviso, OpenLIT deja de procesar a partir de 50M de tokens hasta el mes siguiente o hasta que cambies de plan; lo ya recopilado se puede seguir consultando. En Pro y Max, los tokens que superan los del plan se cobran a $0.30 o $0.20 por cada 1M, hasta un tope mensual que fijas tú: $150 en Pro por defecto, punto en el que Max cuesta lo mismo y te lo ofrecemos, y el doble del precio del plan en Max. Otros límites, como usuarios y proyectos, requieren un plan superior. Cambiar de plan no borra nada.',
+    a: 'En Free, tras un mes de aviso, OpenLIT deja de procesar a partir de 50M de tokens hasta el mes siguiente o hasta que cambies de plan; lo ya recopilado se puede seguir consultando. En Pro y Max, los tokens que superan los del plan se cobran a $0.30 o $0.20 por cada 1M, hasta un tope mensual que fijas tú: $150 en Pro por defecto, punto en el que Max cuesta lo mismo y te lo ofrecemos, y el doble del precio del plan en Max. Otros límites, como usuarios y proyectos, requieren un plan superior. Al pasar a un plan inferior se borran los datos más antiguos de lo que ese plan conserva.',
   },
   {
     q: '¿Cómo se mide el uso del Asistente de IA?',

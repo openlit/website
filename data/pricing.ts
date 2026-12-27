@@ -109,7 +109,7 @@ export const PRICING = {
   },
   plansTitle: 'Pick your plan',
   cloudNote:
-    'OpenLIT Cloud is not open yet. Join the waitlist and we’ll tell you the day it opens. Change or cancel your plan anytime; nothing is deleted.',
+    'OpenLIT Cloud is not open yet. Join the waitlist and we’ll tell you the day it opens. Change or cancel your plan anytime.',
   selfNote: 'The free self-hosted edition is yours today. Enterprise adds what a company needs.',
   recommended: 'Recommended',
   links: {},
@@ -442,7 +442,7 @@ export const PRICING_FAQ: PricingFaqItem[] = [
   },
   {
     q: 'What happens when I reach a limit?',
-    a: 'On Free, after a month’s warning, OpenLIT pauses processing past 50M tokens until next month or an upgrade; what’s collected stays readable. On Pro and Max, tokens over the plan’s amount are billed at $0.30 or $0.20 per 1M, up to a monthly cap you set: $150 on Pro by default, where Max costs the same and we offer it, and twice the plan price on Max. Other limits, like seats and projects, need an upgrade. Changing plans deletes nothing.',
+    a: 'On Free, after a month’s warning, OpenLIT pauses processing past 50M tokens until next month or an upgrade; what’s collected stays readable. On Pro and Max, tokens over the plan’s amount are billed at $0.30 or $0.20 per 1M, up to a monthly cap you set: $150 on Pro by default, where Max costs the same and we offer it, and twice the plan price on Max. Other limits, like seats and projects, need an upgrade. Moving to a smaller plan deletes data older than that plan keeps.',
   },
   {
     q: 'How is the AI Assistant counted?',

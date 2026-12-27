@@ -79,7 +79,7 @@ export const PRICING: typeof En_PRICING = {
   },
   plansTitle: 'Chọn gói của bạn',
   cloudNote:
-    'OpenLIT Cloud chưa ra mắt. Tham gia danh sách chờ, chúng tôi sẽ báo bạn ngay trong ngày ra mắt. Đổi hoặc hủy gói lúc nào cũng được; không có gì bị xóa.',
+    'OpenLIT Cloud chưa ra mắt. Tham gia danh sách chờ, chúng tôi sẽ báo bạn ngay trong ngày ra mắt. Đổi hoặc hủy gói lúc nào cũng được.',
   selfNote:
     'Bản tự host miễn phí dùng được ngay hôm nay. Enterprise bổ sung những gì một công ty cần.',
   recommended: 'Nên chọn',
@@ -419,7 +419,7 @@ export const PRICING_FAQ: PricingFaqItem[] = [
   },
   {
     q: 'Chuyện gì xảy ra khi tôi chạm giới hạn?',
-    a: `Với gói Free, sau một tháng báo trước, OpenLIT tạm dừng xử lý phần vượt 50 triệu token cho đến tháng sau hoặc khi bạn nâng cấp; dữ liệu đã thu thập vẫn xem được. Với Pro và Max, token vượt mức của gói được tính ${PRO_OVER} hoặc ${MAX_OVER} cho mỗi 1 triệu, tới mức trần hằng tháng do bạn đặt: mặc định ${n.usd(150)} ở Pro, mức mà Max có giá tương đương và chúng tôi sẽ gợi ý chuyển, và gấp đôi giá gói ở Max. Các giới hạn khác, như số người dùng và dự án, cần nâng cấp. Đổi gói không xóa gì cả.`,
+    a: `Với gói Free, sau một tháng báo trước, OpenLIT tạm dừng xử lý phần vượt 50 triệu token cho đến tháng sau hoặc khi bạn nâng cấp; dữ liệu đã thu thập vẫn xem được. Với Pro và Max, token vượt mức của gói được tính ${PRO_OVER} hoặc ${MAX_OVER} cho mỗi 1 triệu, tới mức trần hằng tháng do bạn đặt: mặc định ${n.usd(150)} ở Pro, mức mà Max có giá tương đương và chúng tôi sẽ gợi ý chuyển, và gấp đôi giá gói ở Max. Các giới hạn khác, như số người dùng và dự án, cần nâng cấp. Chuyển xuống gói thấp hơn sẽ xóa dữ liệu cũ hơn thời hạn lưu của gói đó.`,
   },
   {
     q: 'Trợ lý AI được tính như thế nào?',
