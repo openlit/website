@@ -100,7 +100,7 @@ export const PRICING: typeof En_PRICING = {
       points: [
         '5 个席位与 10 个项目',
         '每月追踪最多 2 亿 token，超出部分每 100 万收 $0.30',
-        '数据保留 30 天',
+        '数据保留 14 天',
         '自动驾驶、Topics 与不限数量的 ROI KPI',
         '单点登录（OIDC 与 SAML）',
         'Slack、Microsoft Teams、告警渠道与 GitHub 应用',
@@ -120,8 +120,8 @@ export const PRICING: typeof En_PRICING = {
       points: [
         '不限席位与项目',
         '每月追踪最多 10 亿 token，超出部分每 100 万收 $0.20',
-        '数据保留 90 天',
-        'SCIM、自定义角色与一年的审计日志',
+        '数据保留 30 天',
+        'SCIM、自定义角色与审计日志',
         '组织评分库、受保护的基线与发布评审',
         '优先支持',
       ],
@@ -280,7 +280,7 @@ export const PRICING_COMPARE: CompareGroup[] = [
       { name: '单点登录（OIDC 与 SAML）', cells: [T, F, T, T, T] },
       { name: 'SCIM', cells: [T, F, F, T, T] },
       { name: '两步验证与通行密钥', cells: [T, T, T, T, T] },
-      { name: '审计日志', cells: [T, F, F, '1 年', T] },
+      { name: '审计日志', cells: [T, F, F, '30 天', T] },
       { name: '组织数据导出', cells: [T, T, T, T, T] },
       { name: '自有加密密钥（KMS）', cells: [F, F, F, F, T] },
     ],
@@ -311,7 +311,7 @@ export const PRICING_COMPARE: CompareGroup[] = [
           '与你商定',
         ],
       },
-      { name: '数据保留', cells: ['由你决定', '7 天', '30 天', '90 天', '与你商定'] },
+      { name: '数据保留', cells: ['由你决定', '7 天', '14 天', '30 天', '与你商定'] },
       { name: '支持', cells: ['社区', '社区', '邮件', '优先', '专属，含 SLA'] },
     ],
   },
@@ -336,7 +336,7 @@ export const PRICING_FAQ: PricingFaqItem[] = [
   },
   {
     q: 'Free、Pro 和 Max 有什么不同？',
-    a: 'Free 适合一位工程师：1 个席位，每月追踪最多 5000 万 token，数据保留 7 天，以及较小的上限。Pro 提供 5 个席位、最多 2 亿 token、数据保留 30 天、自动驾驶、Topics、单点登录，以及 Slack、Microsoft Teams 和 GitHub 应用。Max 席位不限，最多 10 亿 token，数据保留 90 天，并提供 SCIM、自定义角色、审计日志和组织级管控。所有上限见上方表格。',
+    a: 'Free 适合一位工程师：1 个席位，每月追踪最多 5000 万 token，数据保留 7 天，以及较小的上限。Pro 提供 5 个席位、最多 2 亿 token、数据保留 14 天、自动驾驶、Topics、单点登录，以及 Slack、Microsoft Teams 和 GitHub 应用。Max 席位不限，最多 10 亿 token，数据保留 30 天，并提供 SCIM、自定义角色、审计日志和组织级管控。所有上限见上方表格。',
   },
   {
     q: '哪些 token 计入？',

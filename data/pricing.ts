@@ -143,7 +143,7 @@ export const PRICING = {
       points: [
         '5 seats and 10 projects',
         'Tracks up to 200M tokens a month, then $0.30 per 1M',
-        'Data kept 30 days',
+        'Data kept 14 days',
         'Autopilot, Topics and unlimited ROI KPIs',
         'Single sign-on (OIDC and SAML)',
         'Slack, Microsoft Teams, alert channels and the GitHub app',
@@ -163,8 +163,8 @@ export const PRICING = {
       points: [
         'Unlimited seats and projects',
         'Tracks up to 1B tokens a month, then $0.20 per 1M',
-        'Data kept 90 days',
-        'SCIM, custom roles and a year of audit log',
+        'Data kept 30 days',
+        'SCIM, custom roles and the audit log',
         'Org score library, protected baselines and release reviews',
         'Priority support',
       ],
@@ -372,7 +372,7 @@ export const PRICING_COMPARE: CompareGroup[] = [
       { name: 'Single sign-on (OIDC and SAML)', cells: [T, F, T, T, T] },
       { name: 'SCIM', cells: [T, F, F, T, T] },
       { name: 'Two-factor sign-in and passkeys', cells: [T, T, T, T, T] },
-      { name: 'Audit log', cells: [T, F, F, '1 year', T] },
+      { name: 'Audit log', cells: [T, F, F, '30 days', T] },
       { name: 'Org exports', cells: [T, T, T, T, T] },
       { name: 'Your own encryption key (KMS)', cells: [F, F, F, F, T] },
     ],
@@ -405,7 +405,7 @@ export const PRICING_COMPARE: CompareGroup[] = [
       },
       {
         name: 'Data kept',
-        cells: ['You choose', '7 days', '30 days', '90 days', 'Agreed with you'],
+        cells: ['You choose', '7 days', '14 days', '30 days', 'Agreed with you'],
       },
       {
         name: 'Support',
@@ -434,7 +434,7 @@ export const PRICING_FAQ: PricingFaqItem[] = [
   },
   {
     q: 'How do Free, Pro and Max differ?',
-    a: 'Free is for one engineer: one seat, up to 50M tokens tracked a month, data kept 7 days, and small limits. Pro adds 5 seats, up to 200M tokens, data kept 30 days, autopilot, Topics, single sign-on, and Slack, Microsoft Teams and the GitHub app. Max has unlimited seats, up to 1B tokens, data kept 90 days, SCIM, custom roles, the audit log and the org controls. The table has every limit.',
+    a: 'Free is for one engineer: one seat, up to 50M tokens tracked a month, data kept 7 days, and small limits. Pro adds 5 seats, up to 200M tokens, data kept 14 days, autopilot, Topics, single sign-on, and Slack, Microsoft Teams and the GitHub app. Max has unlimited seats, up to 1B tokens, data kept 30 days, SCIM, custom roles, the audit log and the org controls. The table has every limit.',
   },
   {
     q: 'Which tokens count?',

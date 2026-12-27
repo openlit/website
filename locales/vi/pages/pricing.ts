@@ -114,7 +114,7 @@ export const PRICING: typeof En_PRICING = {
       points: [
         '5 người dùng và 10 dự án',
         `Theo dõi tối đa 200 triệu token mỗi tháng, sau đó ${PRO_OVER} cho mỗi 1 triệu`,
-        'Lưu dữ liệu 30 ngày',
+        'Lưu dữ liệu 14 ngày',
         'Autopilot, Chủ đề và KPI ROI không giới hạn',
         'Đăng nhập một lần (OIDC và SAML)',
         'Slack, Microsoft Teams, các kênh cảnh báo và ứng dụng GitHub',
@@ -134,8 +134,8 @@ export const PRICING: typeof En_PRICING = {
       points: [
         'Không giới hạn người dùng và dự án',
         `Theo dõi tối đa 1 tỷ token mỗi tháng, sau đó ${MAX_OVER} cho mỗi 1 triệu`,
-        'Lưu dữ liệu 90 ngày',
-        'SCIM, vai trò tùy chỉnh và audit log một năm',
+        'Lưu dữ liệu 30 ngày',
+        'SCIM, vai trò tùy chỉnh và audit log',
         'Thư viện điểm toàn tổ chức, mốc chuẩn được bảo vệ và duyệt phát hành',
         'Hỗ trợ ưu tiên',
       ],
@@ -349,7 +349,7 @@ export const PRICING_COMPARE: CompareGroup[] = [
       { name: 'Đăng nhập một lần (OIDC và SAML)', cells: [T, F, T, T, T] },
       { name: 'SCIM', cells: [T, F, F, T, T] },
       { name: 'Xác thực hai lớp và passkey', cells: [T, T, T, T, T] },
-      { name: 'Audit log', cells: [T, F, F, '1 năm', T] },
+      { name: 'Audit log', cells: [T, F, F, n.days(30), T] },
       { name: 'Xuất dữ liệu tổ chức', cells: [T, T, T, T, T] },
       { name: 'Khóa mã hóa của riêng bạn (KMS)', cells: [F, F, F, F, T] },
     ],
@@ -382,7 +382,7 @@ export const PRICING_COMPARE: CompareGroup[] = [
       },
       {
         name: 'Thời gian lưu dữ liệu',
-        cells: ['Bạn chọn', n.days(7), n.days(30), n.days(90), 'Theo thỏa thuận'],
+        cells: ['Bạn chọn', n.days(7), n.days(14), n.days(30), 'Theo thỏa thuận'],
       },
       {
         name: 'Hỗ trợ',
@@ -411,7 +411,7 @@ export const PRICING_FAQ: PricingFaqItem[] = [
   },
   {
     q: 'Free, Pro và Max khác nhau ra sao?',
-    a: 'Free dành cho một kỹ sư: một người dùng, theo dõi tối đa 50 triệu token mỗi tháng, lưu dữ liệu 7 ngày và các giới hạn nhỏ. Pro có 5 người dùng, tối đa 200 triệu token, lưu dữ liệu 30 ngày, autopilot, Chủ đề, đăng nhập một lần, cùng Slack, Microsoft Teams và ứng dụng GitHub. Max không giới hạn người dùng, tối đa 1 tỷ token, lưu dữ liệu 90 ngày, có SCIM, vai trò tùy chỉnh, audit log và các công cụ quản trị cấp tổ chức. Bảng so sánh ghi đủ mọi giới hạn.',
+    a: 'Free dành cho một kỹ sư: một người dùng, theo dõi tối đa 50 triệu token mỗi tháng, lưu dữ liệu 7 ngày và các giới hạn nhỏ. Pro có 5 người dùng, tối đa 200 triệu token, lưu dữ liệu 14 ngày, autopilot, Chủ đề, đăng nhập một lần, cùng Slack, Microsoft Teams và ứng dụng GitHub. Max không giới hạn người dùng, tối đa 1 tỷ token, lưu dữ liệu 30 ngày, có SCIM, vai trò tùy chỉnh, audit log và các công cụ quản trị cấp tổ chức. Bảng so sánh ghi đủ mọi giới hạn.',
   },
   {
     q: 'Những token nào được tính?',

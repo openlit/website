@@ -103,7 +103,7 @@ export const PRICING: typeof En_PRICING = {
       points: [
         '사용자 5명, 프로젝트 10개',
         '월 최대 2억 토큰 추적, 이후 100만 토큰당 $0.30',
-        '데이터 30일 보관',
+        '데이터 14일 보관',
         '오토파일럿, 토픽, 무제한 ROI KPI',
         'SSO(OIDC, SAML)',
         'Slack, Microsoft Teams, 알림 채널, GitHub 앱',
@@ -123,8 +123,8 @@ export const PRICING: typeof En_PRICING = {
       points: [
         '사용자와 프로젝트 무제한',
         '월 최대 10억 토큰 추적, 이후 100만 토큰당 $0.20',
-        '데이터 90일 보관',
-        'SCIM, 맞춤 역할, 1년치 감사 로그',
+        '데이터 30일 보관',
+        'SCIM, 맞춤 역할, 감사 로그',
         '조직 점수 라이브러리, 보호된 기준선, 릴리스 검토',
         '우선 지원',
       ],
@@ -316,7 +316,7 @@ export const PRICING_COMPARE: CompareGroup[] = [
       { name: 'SSO(OIDC, SAML)', cells: [T, F, T, T, T] },
       { name: 'SCIM', cells: [T, F, F, T, T] },
       { name: '2단계 인증과 패스키', cells: [T, T, T, T, T] },
-      { name: '감사 로그', cells: [T, F, F, '1년', T] },
+      { name: '감사 로그', cells: [T, F, F, '30일', T] },
       { name: '조직 데이터 내보내기', cells: [T, T, T, T, T] },
       { name: '자체 암호화 키(KMS)', cells: [F, F, F, F, T] },
     ],
@@ -347,7 +347,7 @@ export const PRICING_COMPARE: CompareGroup[] = [
           '협의',
         ],
       },
-      { name: '데이터 보관', cells: ['직접 설정', '7일', '30일', '90일', '협의'] },
+      { name: '데이터 보관', cells: ['직접 설정', '7일', '14일', '30일', '협의'] },
       {
         name: '지원',
         cells: ['커뮤니티', '커뮤니티', '이메일', '우선 지원', '전담, SLA 포함'],
@@ -375,7 +375,7 @@ export const PRICING_FAQ: PricingFaqItem[] = [
   },
   {
     q: 'Free, Pro, Max는 어떻게 다른가요?',
-    a: 'Free는 엔지니어 한 명을 위한 요금제입니다. 사용자 1명, 월 최대 5,000만 토큰 추적, 데이터 7일 보관에 한도가 작습니다. Pro는 사용자 5명, 최대 2억 토큰, 데이터 30일 보관, 오토파일럿, 토픽, SSO, 그리고 Slack, Microsoft Teams, GitHub 앱을 제공합니다. Max는 사용자 무제한, 최대 10억 토큰, 데이터 90일 보관, SCIM, 맞춤 역할, 감사 로그, 조직 관리 기능을 제공합니다. 모든 한도는 표에서 확인할 수 있습니다.',
+    a: 'Free는 엔지니어 한 명을 위한 요금제입니다. 사용자 1명, 월 최대 5,000만 토큰 추적, 데이터 7일 보관에 한도가 작습니다. Pro는 사용자 5명, 최대 2억 토큰, 데이터 14일 보관, 오토파일럿, 토픽, SSO, 그리고 Slack, Microsoft Teams, GitHub 앱을 제공합니다. Max는 사용자 무제한, 최대 10억 토큰, 데이터 30일 보관, SCIM, 맞춤 역할, 감사 로그, 조직 관리 기능을 제공합니다. 모든 한도는 표에서 확인할 수 있습니다.',
   },
   {
     q: '어떤 토큰이 집계되나요?',

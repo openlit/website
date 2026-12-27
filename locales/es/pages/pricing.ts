@@ -106,7 +106,7 @@ export const PRICING: typeof En_PRICING = {
       points: [
         '5 usuarios y 10 proyectos',
         'Sigue hasta 200M de tokens al mes; después, $0.30 por cada 1M',
-        'Datos conservados 30 días',
+        'Datos conservados 14 días',
         'Piloto automático, Temas y KPI de ROI sin límite',
         'Inicio de sesión único (OIDC y SAML)',
         'Slack, Microsoft Teams, canales de alerta y la app de GitHub',
@@ -126,8 +126,8 @@ export const PRICING: typeof En_PRICING = {
       points: [
         'Usuarios y proyectos sin límite',
         'Sigue hasta 1,000M de tokens al mes; después, $0.20 por cada 1M',
-        'Datos conservados 90 días',
-        'SCIM, roles personalizados y un año de registro de auditoría',
+        'Datos conservados 30 días',
+        'SCIM, roles personalizados y registro de auditoría',
         'Biblioteca de métricas de la organización, líneas base protegidas y revisión de versiones',
         'Soporte prioritario',
       ],
@@ -347,7 +347,7 @@ export const PRICING_COMPARE: CompareGroup[] = [
       { name: 'Inicio de sesión único (OIDC y SAML)', cells: [T, F, T, T, T] },
       { name: 'SCIM', cells: [T, F, F, T, T] },
       { name: 'Verificación en dos pasos y passkeys', cells: [T, T, T, T, T] },
-      { name: 'Registro de auditoría', cells: [T, F, F, '1 año', T] },
+      { name: 'Registro de auditoría', cells: [T, F, F, '30 días', T] },
       { name: 'Exportaciones de la organización', cells: [T, T, T, T, T] },
       { name: 'Tu propia clave de cifrado (KMS)', cells: [F, F, F, F, T] },
     ],
@@ -380,7 +380,7 @@ export const PRICING_COMPARE: CompareGroup[] = [
       },
       {
         name: 'Conservación de datos',
-        cells: ['Tú decides', '7 días', '30 días', '90 días', AGREED],
+        cells: ['Tú decides', '7 días', '14 días', '30 días', AGREED],
       },
       {
         name: 'Soporte',
@@ -409,7 +409,7 @@ export const PRICING_FAQ: PricingFaqItem[] = [
   },
   {
     q: '¿En qué se diferencian Free, Pro y Max?',
-    a: 'Free es para una sola persona: un usuario, hasta 50M de tokens seguidos al mes, datos conservados 7 días y límites pequeños. Pro sube a 5 usuarios, hasta 200M de tokens y datos conservados 30 días, y añade piloto automático, Temas, inicio de sesión único, Slack, Microsoft Teams y la app de GitHub. Max tiene usuarios sin límite, hasta 1,000M de tokens, datos conservados 90 días, SCIM, roles personalizados, registro de auditoría y los controles de organización. La tabla recoge todos los límites.',
+    a: 'Free es para una sola persona: un usuario, hasta 50M de tokens seguidos al mes, datos conservados 7 días y límites pequeños. Pro sube a 5 usuarios, hasta 200M de tokens y datos conservados 14 días, y añade piloto automático, Temas, inicio de sesión único, Slack, Microsoft Teams y la app de GitHub. Max tiene usuarios sin límite, hasta 1,000M de tokens, datos conservados 30 días, SCIM, roles personalizados, registro de auditoría y los controles de organización. La tabla recoge todos los límites.',
   },
   {
     q: '¿Qué tokens cuentan?',
