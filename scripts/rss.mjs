@@ -1,11 +1,9 @@
-import { writeFileSync, mkdirSync, readFileSync } from 'fs'
+import { writeFileSync, mkdirSync } from 'fs'
 import path from 'path'
 import { slug } from 'github-slugger'
 import siteMetadata from '../data/siteMetadata.js'
 import { allBlogs } from '../.contentlayer/generated/index.mjs'
-
-// Cloudflare Pages runs Node 18.17, which rejects `with`. Node 22+ rejects `assert`.
-const tagData = JSON.parse(readFileSync(new URL('../app/tag-data.json', import.meta.url), 'utf8'))
+import tagData from '../app/tag-data.json' with { type: 'json' }
 
 const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }
 const escape = (s) => s.replace(/[&<>'"]/g, (c) => HTML_ESCAPES[c])

@@ -7,9 +7,8 @@ import { markdownForPathname } from './lib/llms/pages'
 import { isPreviewHost, PREVIEW_ROBOTS } from './lib/agent/preview-host'
 
 /**
- * next.config.js `headers()` are not applied to rendered pages on Cloudflare
- * Pages (next-on-pages), so set the safe baseline here. CSP and X-Frame-Options
- * stay in next.config.js until they are tested against the live site.
+ * The safe baseline, on every answer: the Markdown and 404s written here too.
+ * CSP and X-Frame-Options are in next.config.js `headers()`.
  */
 const BASELINE_HEADERS: Record<string, string> = {
   'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',

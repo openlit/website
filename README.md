@@ -24,44 +24,39 @@ OpenLIT prices every AI agent run, ties it to the outcome it produced, and shows
 
 **Changing the site?** The rules are in [AGENTS.md](AGENTS.md), the components in [components/ui](components/ui/README.md), and the languages in [locales](locales/README.md).
 
-## 🛠️ Develop and deploy
+## Run it
+
+You need Node.js 22 or newer.
 
 ```bash
-yarn dev        # Next.js dev server (webpack, for Contentlayer)
-yarn build      # production build
+yarn            # install
+yarn dev        # http://localhost:3000
 yarn verify     # lint, types, translations, tests and the build
-yarn lighthouse # score the build: 95 or more everywhere
-yarn preview    # build the Cloudflare Worker and run it locally (wrangler)
-yarn deploy     # build and deploy the Worker to Cloudflare
+yarn lighthouse # score the build: 95 or more everywhere (needs Chrome)
 ```
 
-The site runs on Next.js 16, React 19 and Tailwind CSS 4, and deploys to Cloudflare as a Worker through [OpenNext](https://opennext.js.org/cloudflare). Before the first deploy:
+No keys are needed. `.env.example` lists the two optional ones, for the videos page.
 
-1. Create the R2 bucket that holds the page cache (the video pages revalidate hourly):
+## Deploy it
 
-   ```bash
-   npx wrangler r2 bucket create website-opennext-cache
-   ```
+The site is a Next.js app that runs as a Cloudflare Worker, through [OpenNext](https://opennext.js.org/cloudflare).
 
-2. In Cloudflare, serve openlit.io from the Worker named `website` (`wrangler.jsonc`) in place of the old Pages project. Deploy with `yarn deploy`, or connect the repository under **Workers & Pages → Create → Import a repository**. If you use that import, set the build command to `npx opennextjs-cloudflare build` and the deploy command to `npx opennextjs-cloudflare deploy`.
+```bash
+yarn preview    # build the Worker and run it here
+yarn deploy     # build it and deploy it
+```
 
-3. Move the custom domain and any environment variables (such as `YOUTUBE_API_KEY`) from the Pages project to the Worker, then retire the Pages project.
+openlit.io is moving to this Worker from a Cloudflare Pages project. To finish the move:
 
-## 🌱 Contributing
+1. **Page cache:** create its bucket with `npx wrangler r2 bucket create website-opennext-cache`.
+2. **Waitlist:** turn on Email Routing for openlit.io, with `contact@openlit.io` as a verified address. Sign-ups are emailed there.
+3. **Worker:** run `yarn deploy`. To deploy on every push instead, import the repository in Cloudflare with the build command `npx opennextjs-cloudflare build` and the deploy command `npx opennextjs-cloudflare deploy`.
+4. **Switch:** move the domain and `YOUTUBE_API_KEY` from the Pages project to the Worker `website`, then delete the Pages project.
 
-Whether it's big or small, we love contributions 💚. Check out our [Contribution guide](https://github.com/openlit/openlit/blob/main/CONTRIBUTING.md) to get started.
+## Get involved
 
-Unsure where to start? Here are a few ways to get involved:
-
-- Join our [Slack channel](https://join.slack.com/t/openlit/shared_invite/zt-2etnfttwg-TjP_7BZXfYg84oAukY8QRQ) to discuss ideas, share feedback, and connect with both our team and the wider OpenLIT community.
-
-## 💚 Community & Support
-
-- 🌟 If you like it, leave a star on our [GitHub](https://github.com/openlit/openlit/)
-- 🌍 Join our [Slack](https://join.slack.com/t/openlit/shared_invite/zt-2etnfttwg-TjP_7BZXfYg84oAukY8QRQ) community
-- 🐞 Report bugs on our [GitHub Issues](https://github.com/openlit/openlit/issues)
-- 𝕏 Follow us on [X](https://twitter.com/openlit)
+Read the [contribution guide](https://github.com/openlit/openlit/blob/main/CONTRIBUTING.md), ask on [Slack](https://join.slack.com/t/openlit/shared_invite/zt-2etnfttwg-TjP_7BZXfYg84oAukY8QRQ), or [report a problem with the site](https://github.com/openlit/website/issues).
 
 ## License
 
-OpenLIT is available under the [Apache-2.0 license](LICENSE).
+This site is available under the [Apache-2.0 license](LICENSE).

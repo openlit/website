@@ -190,22 +190,6 @@
 }
 
 @layer utilities {
-  .task-list-item::before {
-    @apply hidden;
-  }
-
-  .task-list-item {
-    @apply list-none;
-  }
-
-  .footnotes {
-    @apply pt-1;
-  }
-
-  .data-footnote-backref {
-    @apply no-underline;
-  }
-
   /* https://stackoverflow.com/questions/61083813/how-to-avoid-internal-autofill-selected-style-to-be-applied */
   input:-webkit-autofill,
   input:-webkit-autofill:focus {

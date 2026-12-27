@@ -32,8 +32,7 @@ export const PRIVACY_MARKDOWN = `# Privacy Policy
 
 > How OpenLIT handles information on openlit.io. Self-hosted OpenLIT does not send your traces to us.
 
-- HTML: https://openlit.io/privacy
-- Canonical policy: https://openlit.io/privacy-policy
+- Full policy: https://openlit.io/privacy-policy
 - Contact: contact@openlit.io
 - Last updated: March 9, 2025
 

@@ -43,7 +43,7 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
               </div>
             </div>
           )}
-          <h1 className="text-balance text-3xl font-extrabold leading-9 tracking-tight text-stone-950 dark:text-white sm:text-4xl sm:leading-10 md:text-5xl md:leading-14">
+          <h1 className="md:leading-14 text-balance text-3xl font-extrabold leading-9 tracking-tight text-stone-950 dark:text-white sm:text-4xl sm:leading-10 md:text-5xl">
             {title}
           </h1>
         </div>

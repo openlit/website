@@ -12,9 +12,6 @@ module.exports = {
   darkMode: ['class'],
   theme: {
     extend: {
-      lineHeight: {
-        14: '3.5rem',
-      },
       fontFamily: {
         sans: ['var(--font-geist)', 'var(--font-inter)', ...fontFamily.sans],
         mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
@@ -22,16 +19,9 @@ module.exports = {
       colors: {
         primary: {
           50: '#fff9ed',
-          100: '#fff1d4',
-          200: '#ffdfa8',
-          300: '#ffc770',
           400: '#ffa337',
           500: '#ff8710',
-          600: '#f36c06',
           700: '#c75007',
-          800: '#9e3f0e',
-          900: '#7f360f',
-          950: '#451905',
         },
         gray: colors.gray,
         brandPrimary: '#F36C06',
@@ -60,14 +50,6 @@ module.exports = {
           'window-ink': 'var(--fp-window-ink)',
           'window-ink2': 'var(--fp-window-ink2)',
           'window-ink3': 'var(--fp-window-ink3)',
-        },
-        tone: {
-          1: 'var(--tone-1)',
-          2: 'var(--tone-2)',
-          3: 'var(--tone-3)',
-          4: 'var(--tone-4)',
-          5: 'var(--tone-5)',
-          6: 'var(--tone-6)',
         },
       },
       typography: ({ theme }) => ({

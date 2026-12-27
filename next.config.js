@@ -87,41 +87,15 @@ module.exports = () => {
           protocol: 'https',
           hostname: 'miro.medium.com',
         },
-        {
-          protocol: 'https',
-          hostname: 'i.ytimg.com',
-        },
-        {
-          protocol: 'https',
-          hostname: 'img.youtube.com',
-        },
       ],
     },
     async redirects() {
       return [
+        // What people type: one address per page.
         { source: '/blog', destination: '/blogs', permanent: true },
         { source: '/blog/:slug*', destination: '/blogs/:slug*', permanent: true },
-        // Duplicate URLs: redirect to the canonical page so only one is indexed.
         { source: '/about', destination: '/about-us', permanent: true },
         { source: '/privacy', destination: '/privacy-policy', permanent: true },
-        // Retired pages: Enterprise Edition is a plan on /pricing; the harness
-        // engineering pillar and the glossary go to the guides.
-        { source: '/enterprise', destination: '/pricing', permanent: true },
-        { source: '/enterprise.md', destination: '/pricing.md', permanent: true },
-        { source: '/agent-harness-engineering', destination: '/guides', permanent: true },
-        { source: '/agent-harness-engineering.md', destination: '/guides.md', permanent: true },
-        { source: '/glossary.md', destination: '/guides.md', permanent: true },
-        { source: '/glossary/:slug.md', destination: '/guides.md', permanent: true },
-        { source: '/glossary', destination: '/guides', permanent: true },
-        { source: '/glossary/:slug*', destination: '/guides', permanent: true },
-        // Renamed guide.
-        ...['', '/zh', '/vi', '/ko', '/ja', '/es', '/ar', '/ur'].flatMap((prefix) =>
-          ['', '.md'].map((ext) => ({
-            source: `${prefix}/guides/best-open-source-llm-observability-tools${ext}`,
-            destination: `${prefix}/guides/best-self-hosted-llm-observability-tools${ext}`,
-            permanent: true,
-          }))
-        ),
       ]
     },
     async rewrites() {

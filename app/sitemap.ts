@@ -206,6 +206,3 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [...translated, ...englishOnly]
 }
-
-// Must stay static (no edge). Contentlayer in an edge sitemap breaks the
-// Vercel/Cloudflare edge bundler: "Can't build edge function /sitemap.xml".

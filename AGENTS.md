@@ -21,7 +21,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 1. **One UI library.** Every part of every page is a reusable component from `components/ui`. If it doesn't exist, add it there and to `components/ui/README.md`, then use it.
 2. **Vercel's UI SDK everywhere.** Anything a person can press, open, type in or pick sits on `@ui-sdk/react`, through `components/ui`. No bare `<button>`, `<input>`, `<select>` or `<dialog>`, and no hand-made tabs or menus.
 3. **Latest versions.** Aim for the newest release of every dependency. When one can't move, say which and why.
-4. **Nothing dead.** No unused or legacy code, assets, files, folders, styles, words or packages anywhere in the repo. A change deletes what it replaces.
+4. **Nothing dead.** No unused or legacy code, assets, files, folders, styles, words or packages anywhere in the repo. A change deletes what it replaces. `yarn test` fails on a file, image or package nothing uses.
 5. **Ultra fast.** `yarn build && yarn lighthouse` scores at least 95 in every category on every page it checks. Pass the pages you changed too (`yarn lighthouse /pricing /zh`).
 6. **It looks like the product.** Same colours, type, corners, buttons, selected states and pop-ups as `openlit-platform` (`packages/ui`, its `docs/RULES.md` rule 1). When the two differ, the product wins.
 7. **Simple first, then findable.** Design and simplicity are never traded for SEO, AEO or word count. Developers skip pages that read like SEO:
