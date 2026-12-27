@@ -51,8 +51,8 @@ The videos pages are built from the YouTube channel on each deploy, so a new upl
 openlit.io is moving to this Worker from a Cloudflare Pages project. To finish the move:
 
 1. **Waitlist:** turn on Email Routing for openlit.io, with `contact@openlit.io` as a verified address. Sign-ups are emailed there.
-2. **Worker:** run `yarn deploy`. To deploy on every push instead, import the repository in Cloudflare with the build command `npx opennextjs-cloudflare build` and the deploy command `npx opennextjs-cloudflare deploy`.
-3. **Switch:** move the domain and `YOUTUBE_API_KEY` from the Pages project to the Worker `website`, then delete the Pages project.
+2. **Worker:** run `yarn deploy`. To deploy on every push instead, import the repository in Cloudflare with the build command `npx opennextjs-cloudflare build` and the deploy command `npx opennextjs-cloudflare deploy`. Add `YOUTUBE_API_KEY` as a build variable there: the videos are read only during the build.
+3. **Switch:** move the domain from the Pages project to the Worker `website`, then delete the Pages project.
 
 ## Get involved
 
