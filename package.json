@@ -78,5 +78,9 @@
       "prettier --write"
     ]
   },
-  "packageManager": "yarn@3.6.1"
+  "packageManager": "yarn@4.19.0",
+  "resolutions": {
+    "htmlparser2": "^12.0.0",
+    "toml": "^5.0.1"
+  }
 }
