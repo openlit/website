@@ -1,4 +1,4 @@
-import { Authors } from 'contentlayer/generated'
+import { Authors } from 'lib/posts'
 import Image from 'next/image'
 import Link from '@/components/common/link'
 import type { CoreContent } from 'lib/content'

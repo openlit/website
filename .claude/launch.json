@@ -6,7 +6,7 @@
       "runtimeExecutable": "sh",
       "runtimeArgs": [
         "-c",
-        "node ./scripts/blog-image-sizes.mjs && INIT_CWD=$PWD node_modules/.bin/next dev --webpack -p 3002"
+        "node ./scripts/content.mjs && node ./scripts/blog-image-sizes.mjs && node_modules/.bin/next dev --webpack -p 3002"
       ],
       "port": 3002
     }

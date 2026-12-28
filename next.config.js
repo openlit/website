@@ -1,4 +1,3 @@
-const { withContentlayer } = require('next-contentlayer2')
 const { initOpenNextCloudflareForDev } = require('@opennextjs/cloudflare')
 
 // Gives `next dev` the Cloudflare bindings (wrangler.jsonc) the Worker has.
@@ -65,8 +64,7 @@ const securityHeaders = [
 
 /** @returns {import('next').NextConfig} */
 module.exports = () => {
-  const plugins = [withContentlayer]
-  return plugins.reduce((acc, next) => next(acc), {
+  return {
     reactStrictMode: true,
     images: {
       formats: ['image/avif', 'image/webp'],
@@ -155,5 +153,5 @@ module.exports = () => {
       }
       return config
     },
-  })
+  }
 }

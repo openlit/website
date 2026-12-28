@@ -40,8 +40,7 @@ function Frame({ children }: { children: ReactNode }) {
         )}
       />
       {mobileOpen ? (
-        <button
-          type="button"
+        <ButtonBase
           aria-label={m.closeMenu}
           tabIndex={-1}
           className="bg-(--shell-scrim) fixed inset-0 z-40 md:hidden"

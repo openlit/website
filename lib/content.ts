@@ -1,11 +1,11 @@
 /**
- * Helpers for Contentlayer documents (blog posts and authors).
+ * Helpers for blog posts and authors (lib/posts.ts).
  */
 
 const isProduction = process.env.NODE_ENV === 'production'
 
-/** A document without its body and Contentlayer internals. */
-export type CoreContent<T> = Omit<T, 'body' | '_raw' | '_id'>
+/** A post or author without its body. */
+export type CoreContent<T> = Omit<T, 'body'>
 
 /** Newest first, by `date` (or another date field). Sorts in place. */
 export function sortPosts<T extends { date: string }>(posts: T[], dateKey = 'date'): T[] {
@@ -17,16 +17,7 @@ export function sortPosts<T extends { date: string }>(posts: T[], dateKey = 'dat
 }
 
 export function coreContent<T>(content: T): CoreContent<T> {
-  const {
-    body: _body,
-    _raw,
-    _id,
-    ...rest
-  } = content as T & {
-    body?: unknown
-    _raw?: unknown
-    _id?: unknown
-  }
+  const { body: _body, ...rest } = content as T & { body?: unknown }
   return rest as CoreContent<T>
 }
 

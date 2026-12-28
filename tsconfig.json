@@ -2,11 +2,7 @@
   "compilerOptions": {
     "incremental": true,
     "target": "ES6",
-    "lib": [
-      "dom",
-      "dom.iterable",
-      "esnext"
-    ],
+    "lib": ["dom", "dom.iterable", "esnext"],
     "allowJs": true,
     "skipLibCheck": true,
     "strict": false,
@@ -20,51 +16,20 @@
     "isolatedModules": true,
     "jsx": "react-jsx",
     "paths": {
-      "@/components/*": [
-        "./components/*"
-      ],
-      "@/data/*": [
-        "./data/*"
-      ],
-      "@/layouts/*": [
-        "./layouts/*"
-      ],
-      "@/css/*": [
-        "./css/*"
-      ],
-      "contentlayer/generated": [
-        "./.contentlayer/generated"
-      ],
-      "app/*": [
-        "./app/*"
-      ],
-      "components/*": [
-        "./components/*"
-      ],
-      "constants/*": [
-        "./constants/*"
-      ],
-      "contexts/*": [
-        "./contexts/*"
-      ],
-      "@/locales/*": [
-        "./locales/*"
-      ],
-      "locales/*": [
-        "./locales/*"
-      ],
-      "data/*": [
-        "./data/*"
-      ],
-      "lib/*": [
-        "./lib/*"
-      ],
-      "layouts/*": [
-        "./layouts/*"
-      ],
-      "css/*": [
-        "./css/*"
-      ]
+      "@/components/*": ["./components/*"],
+      "@/data/*": ["./data/*"],
+      "@/layouts/*": ["./layouts/*"],
+      "@/css/*": ["./css/*"],
+      "app/*": ["./app/*"],
+      "components/*": ["./components/*"],
+      "constants/*": ["./constants/*"],
+      "contexts/*": ["./contexts/*"],
+      "@/locales/*": ["./locales/*"],
+      "locales/*": ["./locales/*"],
+      "data/*": ["./data/*"],
+      "lib/*": ["./lib/*"],
+      "layouts/*": ["./layouts/*"],
+      "css/*": ["./css/*"]
     },
     "plugins": [
       {
@@ -81,14 +46,8 @@
     "**/*.ts",
     "**/*.tsx",
     "**/*.json",
-    ".contentlayer/generated",
-    ".contentlayer/generated/**/*.json",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
   ],
-  "exclude": [
-    "node_modules",
-    "eslint.config.mjs",
-    ".open-next"
-  ]
+  "exclude": ["node_modules", "eslint.config.mjs", ".open-next"]
 }

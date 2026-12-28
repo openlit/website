@@ -9,7 +9,7 @@ const config = [
     ignores: [
       '.next/**',
       '.open-next/**',
-      '.contentlayer/**',
+      '.content/**',
       '.wrangler/**',
       'node_modules/**',
       'public/**',

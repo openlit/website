@@ -47,3 +47,12 @@ export function TextField({
     </Field>
   )
 }
+
+/** A field people never see or reach; bots fill it in, and the server drops them. */
+export function Honeypot({ name }: { name: string }) {
+  return (
+    <Field name={name} aria-hidden="true" className="absolute -left-[9999px] size-px opacity-0">
+      <FieldControl tabIndex={-1} autoComplete="off" />
+    </Field>
+  )
+}

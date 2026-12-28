@@ -7,7 +7,7 @@ import {
 } from '@/layouts/post-list'
 import { ListSearch, ListSearchStatus } from '@/components/ui/list-search'
 import { allCoreContent, sortPosts } from 'lib/content'
-import { allBlogs } from 'contentlayer/generated'
+import { allBlogs } from 'lib/posts'
 import { genPageMetadata } from 'app/seo'
 import {
   createItemListSchema,

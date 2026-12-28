@@ -1,5 +1,5 @@
 import { MetadataRoute } from 'next'
-import { allBlogs } from 'contentlayer/generated'
+import { allBlogs } from 'lib/posts'
 import siteMetadata from 'data/siteMetadata'
 import competitors from 'data/comparisons'
 import BEST_GUIDES from 'data/best-guides'

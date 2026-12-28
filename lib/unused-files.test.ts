@@ -46,7 +46,7 @@ test('every package is used', () => {
     readFileSync('package.json', 'utf8')
   )
   // Needed by another package, or run by its command's name (@typescript/native is `yarn typecheck`).
-  const indirect = ['@ui-sdk/core', 'esbuild', 'eslint-config-prettier']
+  const indirect = ['@ui-sdk/core', 'eslint-config-prettier']
   const run = `${JSON.stringify(scripts)} ${text.get('.husky/pre-commit')}`
   const dead = Object.keys({ ...dependencies, ...devDependencies }).filter(
     (name) =>

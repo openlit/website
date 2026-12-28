@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import { NewspaperIcon } from 'lucide-react'
-import type { Authors } from 'contentlayer/generated'
+import type { Authors } from 'lib/posts'
 import type { CoreContent } from 'lib/content'
 import { ArticleBar, BarDot } from '@/components/shell/article-bar'
 import siteMetadata from 'data/siteMetadata'

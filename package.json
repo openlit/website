@@ -4,18 +4,18 @@
   "private": true,
   "license": "AGPL-3.0-only",
   "scripts": {
-    "dev": "node ./scripts/blog-image-sizes.mjs && cross-env INIT_CWD=$PWD next dev --webpack",
-    "build": "node ./scripts/blog-image-sizes.mjs && node ./scripts/youtube-video-details.mjs && cross-env INIT_CWD=$PWD next build --webpack && node ./scripts/postbuild.mjs",
+    "dev": "node ./scripts/content.mjs && node ./scripts/blog-image-sizes.mjs && next dev --webpack",
+    "build": "node ./scripts/content.mjs && node ./scripts/blog-image-sizes.mjs && node ./scripts/youtube-video-details.mjs && next build --webpack && node ./scripts/postbuild.mjs",
     "lint": "eslint --fix app components lib layouts scripts",
     "check:i18n": "node scripts/check-i18n.mjs",
     "i18n:synced": "node scripts/i18n-synced.mjs",
     "test": "node --experimental-strip-types --import ./lib/agent/test-register.mjs --test lib/*.test.ts lib/agent/*.test.ts",
-    "prepare": "husky",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "lighthouse": "node scripts/lighthouse.mjs",
-    "typecheck": "node node_modules/@typescript/native/bin/tsc --noEmit",
-    "verify": "eslint app components lib data scripts layouts && yarn typecheck && yarn check:i18n && yarn test && yarn build"
+    "typecheck": "node ./scripts/content.mjs && node node_modules/@typescript/native/bin/tsc --noEmit",
+    "verify": "eslint app components lib data scripts layouts && yarn typecheck && yarn check:i18n && yarn test && yarn build",
+    "postinstall": "husky && node ./scripts/content.mjs"
   },
   "dependencies": {
     "@tailwindcss/forms": "^0.5.11",
@@ -25,22 +25,13 @@
     "@ui-sdk/react": "^0.1.0-beta.26",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "contentlayer2": "^0.5.8",
-    "esbuild": "^0.28.2",
     "github-slugger": "^2.0.0",
-    "hast-util-from-html-isomorphic": "^2.0.0",
     "lucide-react": "^1.96.0",
     "next": "^16.5.3",
-    "next-contentlayer2": "^0.5.8",
     "postcss": "^8.5.35",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "reading-time": "^1.5.0",
-    "rehype-autolink-headings": "^7.1.0",
-    "rehype-preset-minify": "^7.0.1",
-    "rehype-prism-plus": "^2.0.2",
-    "rehype-slug": "^6.0.0",
-    "remark-gfm": "^4.0.1",
     "safe-mdx": "^2.1.0",
     "sharp": "^0.35.6",
     "tailwind-merge": "^3.7.3",
@@ -53,7 +44,6 @@
     "@types/react": "^19.3.4",
     "@typescript/native": "npm:typescript@^7.1.2",
     "chrome-launcher": "^1.2.3",
-    "cross-env": "^10.1.0",
     "eslint": "^10.17.0",
     "eslint-config-next": "^16.5.3",
     "eslint-config-prettier": "^10.2.0",
@@ -64,7 +54,8 @@
     "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "wrangler": "^4.177.0"
+    "wrangler": "^4.177.0",
+    "yaml": "^2.9.1"
   },
   "lint-staged": {
     "*.+(js|jsx|ts|tsx)": [
@@ -77,6 +68,7 @@
   "packageManager": "yarn@4.19.0",
   "resolutions": {
     "htmlparser2": "^12.0.0",
-    "toml": "^5.0.1"
+    "postcss-selector-parser": "^6.1.6",
+    "terser": "^5.51.3"
   }
 }

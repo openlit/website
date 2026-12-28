@@ -4,7 +4,7 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { XIcon } from 'lucide-react'
 import { useSidebar } from './sidebar-layout-context'
-import { Button } from '@/components/ui/button'
+import { Button, ButtonBase } from '@/components/ui/button'
 import { useLocale } from '@/components/i18n/locale'
 import { SHELL } from 'lib/i18n/shell'
 
@@ -50,8 +50,7 @@ export function SidebarPanel({
   if (!slot) return null
   return createPortal(
     <>
-      <button
-        type="button"
+      <ButtonBase
         aria-label={closeLabel}
         tabIndex={-1}
         className="bg-(--shell-scrim) absolute inset-y-0 start-full w-screen max-md:hidden"

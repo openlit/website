@@ -1,6 +1,6 @@
 import { ReactNode } from 'react'
 import type { CoreContent } from 'lib/content'
-import type { Blog, Authors } from 'contentlayer/generated'
+import type { Blog, Authors } from 'lib/posts'
 import Link from '@/components/common/link'
 import siteMetadata from 'data/siteMetadata'
 import { Badge } from '@/components/ui/badge'

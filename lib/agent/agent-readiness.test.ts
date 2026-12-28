@@ -254,9 +254,7 @@ test('a blog post reads well as Markdown', () => {
     summary: 'What it says.',
     date: '2026-01-02T00:00:00.000Z',
     lastmod: '2026-02-03T00:00:00.000Z',
-    body: {
-      raw: 'See ![chart](/static/a.png) and [pricing](/pricing).\n\n<YoutubeEmbed\n  videoId="abc"\n  title="t"\n/>',
-    },
+    body: 'See ![chart](/static/a.png) and [pricing](/pricing).\n\n<YoutubeEmbed\n  videoId="abc"\n  title="t"\n/>',
   }
   const markdown = postMarkdown(post)
   assert.match(markdown, /^# A post\n\nPublished: 2026-01-02 · Last updated: 2026-02-03/)

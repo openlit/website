@@ -3,7 +3,7 @@
 import { hasPixelFont } from 'lib/i18n/config'
 import { useRef, useState, type FormEvent } from 'react'
 import { CloudIcon } from 'lucide-react'
-import { errorClass, TextField } from '@/components/ui/field'
+import { errorClass, TextField, Honeypot } from '@/components/ui/field'
 import { FlowOverlay } from '@/components/ui/flow-overlay'
 import { Button } from '@/components/ui/button'
 import { useLocale } from '@/components/i18n/locale'
@@ -116,13 +116,7 @@ export default function WaitlistDialog({
               autoComplete="organization"
             />
             {/* Bots fill this in; people never see it. */}
-            <input
-              name="website"
-              tabIndex={-1}
-              autoComplete="off"
-              aria-hidden="true"
-              className="absolute -left-[9999px] size-px opacity-0"
-            />
+            <Honeypot name="website" />
           </fieldset>
           {state === 'failed' ? (
             <p role="alert" className={cn(errorClass, 'leading-relaxed')}>

@@ -1,12 +1,10 @@
-import 'css/prism.css'
-
 import { components } from '@/components/common/mdx-components'
 import { createBlogImage } from '@/components/common/blog-image'
 import { SafeMdxRenderer } from 'safe-mdx'
 import { mdxParse } from 'safe-mdx/parse'
 import { sortPosts, coreContent, allCoreContent } from 'lib/content'
-import { allBlogs, allAuthors } from 'contentlayer/generated'
-import type { Authors, Blog } from 'contentlayer/generated'
+import { allBlogs, allAuthors } from 'lib/posts'
+import type { Authors, Blog } from 'lib/posts'
 import PostBar from '@/layouts/post-bar'
 import PostLayout from '@/layouts/post-layout'
 import { Metadata } from 'next'
@@ -72,7 +70,7 @@ export async function generateMetadata(props: {
     }
   })
 
-  const postUrl = post.canonicalUrl || `${siteMetadata.siteUrl}/${post._raw.flattenedPath}`
+  const postUrl = post.canonicalUrl || `${siteMetadata.siteUrl}/${post.path}`
 
   const title = post.seoTitle || post.title
   return {
@@ -80,7 +78,7 @@ export async function generateMetadata(props: {
     description: post.summary,
     alternates: {
       canonical: postUrl,
-      types: { 'text/markdown': `${siteMetadata.siteUrl}/${post._raw.flattenedPath}.md` },
+      types: { 'text/markdown': `${siteMetadata.siteUrl}/${post.path}.md` },
     },
     openGraph: {
       title,
@@ -126,19 +124,30 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
   const authorList = post?.authors || ['default']
   const authorDetails = resolveAuthors(authorList)
   const mainContent = coreContent(post)
-  const jsonLd = post.structuredData
-  jsonLd['@id'] = `${siteMetadata.siteUrl}/${post._raw.flattenedPath}#article`
-  jsonLd['author'] = authorDetails.map((author) => ({
-    '@id':
-      author.slug === ORG_AUTHOR_SLUG
-        ? SCHEMA_IDS.org
-        : personIdForAuthor(author.slug, author.name),
-  }))
-  jsonLd['publisher'] = { '@id': SCHEMA_IDS.org }
-  jsonLd['isPartOf'] = { '@id': SCHEMA_IDS.website }
-  jsonLd['about'] = { '@id': SCHEMA_IDS.software }
-  jsonLd['mainEntityOfPage'] = {
-    '@id': `${siteMetadata.siteUrl}/${post._raw.flattenedPath}#webpage`,
+  const url = `${siteMetadata.siteUrl}/${post.path}`
+  const image = Array.isArray(post.images) ? post.images[0] : siteMetadata.socialBanner
+  const jsonLd = {
+    '@type': 'BlogPosting',
+    '@id': `${url}#article`,
+    headline: post.title,
+    datePublished: post.date,
+    dateModified: post.lastmod || post.date,
+    description: post.summary,
+    image: image.startsWith('http') ? image : `${siteMetadata.siteUrl}${image}`,
+    url,
+    inLanguage: 'en-US',
+    wordCount: post.readingTime.words,
+    ...(post.tags.length > 0 && { keywords: post.tags.join(', ') }),
+    author: authorDetails.map((author) => ({
+      '@id':
+        author.slug === ORG_AUTHOR_SLUG
+          ? SCHEMA_IDS.org
+          : personIdForAuthor(author.slug, author.name),
+    })),
+    publisher: { '@id': SCHEMA_IDS.org },
+    isPartOf: { '@id': SCHEMA_IDS.website },
+    about: { '@id': SCHEMA_IDS.software },
+    mainEntityOfPage: { '@id': `${url}#webpage` },
   }
 
   const authorNodes = authorDetails
@@ -151,16 +160,16 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
 
   const breadcrumbSchema = createWebPageSchema(
     post.title,
-    `${siteMetadata.siteUrl}/${post._raw.flattenedPath}`,
+    `${siteMetadata.siteUrl}/${post.path}`,
     post.summary || '',
     [
       { name: 'Home', url: 'https://openlit.io' },
       { name: 'Blog', url: 'https://openlit.io/blogs' },
-      { name: post.title, url: `${siteMetadata.siteUrl}/${post._raw.flattenedPath}` },
+      { name: post.title, url: `${siteMetadata.siteUrl}/${post.path}` },
     ],
     {
       fields: {
-        mainEntity: { '@id': `${siteMetadata.siteUrl}/${post._raw.flattenedPath}#article` },
+        mainEntity: { '@id': `${siteMetadata.siteUrl}/${post.path}#article` },
       },
     }
   )
@@ -174,20 +183,19 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
         authors={authorDetails}
         date={post.date}
         updated={updated}
-        minutes={(post.readingTime as { minutes?: number } | undefined)?.minutes}
+        minutes={post.readingTime.minutes}
       />
       <div className="w-full px-4 md:mx-auto md:max-w-[70%] md:pl-8 md:pr-4">
         <section className="relative py-6">
           <JsonLd data={createJsonLdGraph([jsonLd, ...authorNodes, breadcrumbSchema])} />
           <PostLayout content={mainContent} authorDetails={authorDetails} next={next} prev={prev}>
             {null}
-            {/* <MDXLayoutRenderer components={components} toc={post.toc} code={post.body.code} /> */}
             <SafeMdxRenderer
-              markdown={post.body.raw}
-              mdast={mdxParse(post.body.raw)}
+              markdown={post.body}
+              mdast={mdxParse(post.body)}
               components={{
                 ...components,
-                img: createBlogImage(priorityBodyImage(post.body.raw, post.layout)),
+                img: createBlogImage(priorityBodyImage(post.body, post.layout)),
               }}
             />
           </PostLayout>

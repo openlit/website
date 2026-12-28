@@ -1,5 +1,5 @@
 import { MARKDOWN_NOT_FOUND_HEADERS, markdownNotFoundBody } from 'lib/agent/not-found-markdown'
-import { allBlogs } from 'contentlayer/generated'
+import { allBlogs } from 'lib/posts'
 import { postMarkdown } from 'lib/llms/blog'
 import { getMarkdownBySlug } from 'lib/llms/pages'
 import { textResponse } from 'lib/llms/response'
@@ -8,7 +8,7 @@ type Params = {
   params: Promise<{ slug?: string[] }>
 }
 
-/** /blogs/<slug>: the post itself, from contentlayer. */
+/** /blogs/<slug>: the post itself. */
 function blogPost(slug: string[] = []) {
   if (slug[0] !== 'blogs') return null
   const name = slug.slice(1).join('/')

@@ -1,5 +1,5 @@
 import { GithubProvider } from 'contexts/github'
-import { allBlogs } from 'contentlayer/generated'
+import { allBlogs } from 'lib/posts'
 import { allCoreContent, sortPosts } from 'lib/content'
 
 import Footer from '@/components/common/footer'

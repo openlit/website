@@ -32,8 +32,8 @@ yarn-error.log*
 .env.test.local
 .env.production.local
 
-# Contentlayer
-.contentlayer
+# Written by scripts/content.mjs
+.content
 
 # OpenNext for Cloudflare
 .open-next

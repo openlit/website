@@ -250,24 +250,6 @@
     scale: -1 1;
   }
 
-  .content-header-link {
-    opacity: 0;
-    margin-left: -24px;
-    padding-right: 4px;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .content-header:hover .content-header-link,
-    .content-header-link:hover {
-      opacity: 1;
-    }
-  }
-
-  .linkicon {
-    display: inline-block;
-    vertical-align: middle;
-  }
-
   /* ─── Trusted-by marquee ─────────────────────────────────────────────────── */
   @keyframes marquee {
     from {

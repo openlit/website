@@ -7,14 +7,14 @@ export type Post = {
   summary?: string
   date: string
   lastmod?: string
-  body: { raw: string }
+  body: string
 }
 
 const day = (date: string) => date.slice(0, 10)
 
 /** A blog post as Markdown (/blogs/<slug>.md): the post as written, its images and links absolute. */
 export function postMarkdown(post: Post) {
-  const body = post.body.raw
+  const body = post.body
     .replace(/(\]\()\/(?!\/)/g, `$1${SITE}/`)
     .replace(
       /<YoutubeEmbed\b[^>]*?videoId="([^"]+)"[^>]*?\/>/g,

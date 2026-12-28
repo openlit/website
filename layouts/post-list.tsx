@@ -1,9 +1,9 @@
 /* A server component: the list renders on the server, so no post data or
-   Contentlayer index ships to the browser. */
+   post index ships to the browser. */
 import Image from 'next/image'
 import { ArrowRightIcon } from 'lucide-react'
 import { type CoreContent, coreContent, formatDate } from 'lib/content'
-import { type Authors, allAuthors, type Blog } from 'contentlayer/generated'
+import { type Authors, allAuthors, type Blog } from 'lib/posts'
 import siteMetadata from 'data/siteMetadata'
 import { CardLink } from '@/components/ui/card-link'
 import { pixelFont } from '@/components/home/pixel-font'
