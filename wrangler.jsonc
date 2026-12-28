@@ -5,6 +5,11 @@
   "name": "website",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // Every deploy puts the site on these names, replacing their DNS records.
+  "routes": [
+    { "pattern": "openlit.io", "custom_domain": true },
+    { "pattern": "www.openlit.io", "custom_domain": true },
+  ],
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS",
