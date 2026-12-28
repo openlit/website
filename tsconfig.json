@@ -49,5 +49,5 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
   ],
-  "exclude": ["node_modules", "eslint.config.mjs", ".open-next"]
+  "exclude": ["node_modules", "eslint.config.mjs", ".open-next", "worker.ts"]
 }

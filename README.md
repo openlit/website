@@ -52,6 +52,8 @@ Pushing to `main` deploys the Worker `website` through Workers Builds, with the 
 
 `wrangler.jsonc` puts the Worker on openlit.io, so `yarn deploy` publishes to the live site.
 
+`worker.ts` is the Worker's entry: it answers the waitlist form itself and passes everything else to the site. The project's **Observability** tab shows how long each waitlist email took, and why one failed.
+
 Waitlist sign-ups are emailed to `contact@openlit.io`, a verified destination address in Cloudflare's Email Service. Don't turn on Email Routing for openlit.io: it replaces the Zoho mail records, and the inbox would stop receiving.
 
 ## Get involved

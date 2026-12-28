@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node ./scripts/content.mjs && node ./scripts/blog-image-sizes.mjs && next dev --webpack",
     "build": "node ./scripts/content.mjs && node ./scripts/blog-image-sizes.mjs && node ./scripts/youtube-video-details.mjs && next build --webpack && node ./scripts/postbuild.mjs",
-    "lint": "eslint --fix app components lib layouts scripts",
+    "lint": "eslint --fix app components lib layouts scripts worker.ts",
     "check:i18n": "node scripts/check-i18n.mjs",
     "i18n:synced": "node scripts/i18n-synced.mjs",
     "test": "node --experimental-strip-types --import ./lib/agent/test-register.mjs --test lib/*.test.ts lib/agent/*.test.ts",
@@ -14,7 +14,7 @@
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "lighthouse": "node scripts/lighthouse.mjs",
     "typecheck": "node ./scripts/content.mjs && node node_modules/@typescript/native/bin/tsc --noEmit",
-    "verify": "eslint app components lib data scripts layouts && yarn typecheck && yarn check:i18n && yarn test && yarn build",
+    "verify": "eslint app components lib data scripts layouts worker.ts && yarn typecheck && yarn check:i18n && yarn test && yarn build",
     "postinstall": "husky && node ./scripts/content.mjs"
   },
   "dependencies": {
