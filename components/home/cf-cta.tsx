@@ -132,7 +132,8 @@ export default function CfCta({ locale = 'en' }: { locale?: Locale }) {
                   variant="outline"
                   size="lg"
                   ring
-                  className="text-white! w-44 bg-black"
+                  // Black in both themes, so its hover corners are always light.
+                  className="text-white! w-44 bg-black hover:[--mark:rgb(255_255_255/0.7)]"
                 >
                   {C.waitlist}
                 </WaitlistButton>

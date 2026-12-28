@@ -59,9 +59,9 @@
   :is(&, .cta, .cta-quiet)::after {
     content: '';
     position: absolute;
-    inset: var(--mark-inset, 2px);
+    inset: 2px;
     border: 1px solid var(--mark);
-    border-radius: var(--mark-radius, 3px);
+    border-radius: 3px;
     pointer-events: none;
     mask:
       linear-gradient(#000 0 0) top left / var(--arm) var(--arm) no-repeat,
@@ -96,9 +96,9 @@
   :is(.nav-selected, &, .cta-quiet)::after {
     content: '';
     position: absolute;
-    inset: var(--mark-inset, 2px);
+    inset: 2px;
     border: 1px solid var(--mark);
-    border-radius: var(--mark-radius, 3px);
+    border-radius: 3px;
     pointer-events: none;
     mask:
       linear-gradient(#000 0 0) top left / var(--arm) var(--arm) no-repeat,
@@ -110,18 +110,11 @@
   --hatch: transparent;
   --fill: var(--shell-primary);
   color: var(--shell-primary-foreground);
-  /* The corners are black: just outside the black button (light), where black
-     shows, and inside the white one (dark). */
+  /* The corners sit inside the button, in the page's colour: light on the
+     black button, dark on the white one. */
   @media (hover: hover) and (pointer: fine) {
     &:hover {
-      --mark: var(--shell-foreground);
-      --mark-inset: -4px;
-      --mark-radius: 8px;
-    }
-    .dark &:hover {
       --mark: var(--shell-background);
-      --mark-inset: 2px;
-      --mark-radius: 3px;
     }
   }
 }
@@ -134,9 +127,9 @@
   :is(.nav-selected, .cta, &)::after {
     content: '';
     position: absolute;
-    inset: var(--mark-inset, 2px);
+    inset: 2px;
     border: 1px solid var(--mark);
-    border-radius: var(--mark-radius, 3px);
+    border-radius: 3px;
     pointer-events: none;
     mask:
       linear-gradient(#000 0 0) top left / var(--arm) var(--arm) no-repeat,
