@@ -3,9 +3,6 @@ const { initOpenNextCloudflareForDev } = require('@opennextjs/cloudflare')
 
 // Gives `next dev` the Cloudflare bindings (wrangler.jsonc) the Worker has.
 initOpenNextCloudflareForDev()
-const withBundleAnalyzer = require('@next/bundle-analyzer')({
-  enabled: process.env.ANALYZE === 'true',
-})
 
 const ContentSecurityPolicy = `
   default-src 'self';
@@ -68,7 +65,7 @@ const securityHeaders = [
 
 /** @returns {import('next').NextConfig} */
 module.exports = () => {
-  const plugins = [withContentlayer, withBundleAnalyzer]
+  const plugins = [withContentlayer]
   return plugins.reduce((acc, next) => next(acc), {
     reactStrictMode: true,
     images: {

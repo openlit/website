@@ -15,7 +15,6 @@ const config = [
       'public/**',
       '.claude/skills/**',
       'next-env.d.ts',
-      'cloudflare-env.d.ts',
     ],
   },
   ...nextVitals,

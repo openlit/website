@@ -5,7 +5,7 @@ OpenLIT: AI cost and ROI for every AI agent</h1>
 **[Documentation](https://docs.openlit.io/) | [OpenLIT](https://github.com/openlit/openlit/) | [Website](https://openlit.io)**
 
 [![OpenLIT](https://img.shields.io/badge/OpenLIT-orange)](https://github.com/openlit/openlit)
-[![License](https://img.shields.io/github/license/openlit/openlit?label=License&logo=github&color=f80&logoColor=white)](https://github.com/openlit/openlit/blob/main/LICENSE)
+[![License](https://img.shields.io/github/license/openlit/website?label=License&logo=github&color=f80&logoColor=white)](LICENSE)
 [![Downloads](https://static.pepy.tech/badge/openlit/month)](https://pepy.tech/project/openlit)
 [![GitHub Last Commit](https://img.shields.io/github/last-commit/openlit/openlit)](https://github.com/openlit/openlit/pulse)
 [![GitHub Contributors](https://img.shields.io/github/contributors/openlit/openlit)](https://github.com/openlit/openlit/graphs/contributors)
@@ -60,4 +60,4 @@ Read the [contribution guide](https://github.com/openlit/openlit/blob/main/CONTR
 
 ## License
 
-This site is available under the [Apache-2.0 license](LICENSE).
+This website is available under the [AGPL-3.0 license](LICENSE). OpenLIT itself has [its own license](https://github.com/openlit/openlit/blob/main/LICENSE).
