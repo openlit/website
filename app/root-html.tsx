@@ -95,12 +95,11 @@ export function RootHtml({ locale, children }: { locale: Locale; children: React
             __html: `(function(){try{var t=document.cookie.match(/theme=([^;]+)/);if(t&&t[1]==='light'){document.documentElement.classList.remove('dark')}else{document.documentElement.classList.add('dark')}}catch(e){}})()`,
           }}
         />
-        <link rel="apple-touch-icon" sizes="76x76" href="/static/favicons/apple-touch-icon.png" />
-        <link rel="icon" type="image/png" sizes="32x32" href="/static/favicons/favicon-32x32.png" />
-        <link rel="icon" type="image/png" sizes="16x16" href="/static/favicons/favicon-16x16.png" />
+        {/* The logo. Browsers and Google keep an icon by its address: a new logo needs new names. */}
+        <link rel="icon" type="image/svg+xml" sizes="any" href="/static/favicons/icon.svg" />
+        <link rel="icon" type="image/png" sizes="96x96" href="/static/favicons/icon-96x96.png" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/static/favicons/apple-touch-icon.png" />
         <link rel="manifest" href="/static/favicons/site.webmanifest" />
-        <link rel="mask-icon" href="/static/favicons/safari-pinned-tab.svg" color="#FA7904" />
-        <meta name="msapplication-TileColor" content="#F9F9F9" />
         <link rel="alternate" type="application/rss+xml" href="/feed.xml" />
         <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
         <link rel="alternate" type="text/plain" href="/llms-full.txt" title="llms-full.txt" />
