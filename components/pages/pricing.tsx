@@ -43,6 +43,8 @@ function offers(page: typeof PRICING, words: typeof PRICING_SCHEMA): PricingOffe
     name: `${prefix} ${p.name}`.trim(),
     description: [p.line, p.priceNote].filter(Boolean).join(' '),
     ...(typeof p.price === 'number' ? { price: String(p.price) } : {}),
+    // Free is free for good; the others are paid by the month.
+    monthly: typeof p.price === 'number' && p.price > 0,
     availability: preorder ? ('PreOrder' as const) : ('InStock' as const),
     category,
   })
@@ -93,7 +95,6 @@ export function PricingPage({ locale = 'en' }: { locale?: Locale }) {
           words: schema,
           url,
           locale,
-          inLanguage: locale === 'en' ? undefined : LANG_TAG[locale],
         })}
       />
       <PageHeader icon={<Tag />} title={page.title} />

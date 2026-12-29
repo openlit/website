@@ -17,7 +17,6 @@ export const PRICING_SCHEMA: typeof En_PRICING_SCHEMA = {
     cloud: 'ہوسٹڈ سافٹ ویئر',
   },
   catalog: 'OpenLIT کی قیمتیں',
-  freeOffer: 'AI لاگت اور ROI پلیٹ فارم OpenLIT کا مفت سیلف ہوسٹڈ ایڈیشن، آپ کے اپنے سرورز پر۔',
   selfService: {
     name: 'OpenLIT سیلف ہوسٹڈ',
     type: 'سیلف ہوسٹڈ AI لاگت اور ROI پلیٹ فارم',

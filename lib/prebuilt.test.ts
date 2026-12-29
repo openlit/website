@@ -49,6 +49,19 @@ test('HEAD gets the headers and no body', async () => {
   assert.equal(await page?.text(), '')
 })
 
+test('a page the browser already has is a 304, not a second download', async () => {
+  for (const tag of ['"html"', 'W/"html"', '"old", W/"html"']) {
+    const page = await ask('/pricing', { 'if-none-match': tag })
+    assert.equal(page?.status, 304, tag)
+    assert.equal(await page?.text(), '')
+    assert.equal(page?.headers.get('etag'), '"html"')
+  }
+  assert.equal((await ask('/pricing', { 'if-none-match': '"old"' }))?.status, 200)
+  // The page's data has its own tag, and a missing page is never "unchanged".
+  assert.equal((await ask('/pricing', { rsc: '1', 'if-none-match': '"html"' }))?.status, 200)
+  assert.equal((await ask('/nope', { 'if-none-match': '"404"' }))?.status, 404)
+})
+
 test('a click on a link gets the page data, not HTML', async () => {
   const data = await ask('/pricing', { rsc: '1' })
   assert.equal(await data?.text(), 'flight')

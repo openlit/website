@@ -1,16 +1,16 @@
 ---
 title: Unlocking Seamless GenAI & LLM Observability with OpenLIT
-seoTitle: "GenAI and LLM Observability with OpenLIT"
+seoTitle: 'GenAI and LLM Observability with OpenLIT'
 date: '2024-08-15'
 lastmod: '2025-03-01'
 tags: ['openlit', 'llm', 'genai', 'observability']
 draft: false
 summary: OpenLIT offers seamless, OpenTelemetry-native observability for GenAI and LLMs, simplifying performance and cost tracking.
 authors: ['Aman']
-images: ['https://miro.medium.com/v2/resize:fit:1200/format:webp/1*aj2rg1G-FJKy0DfEGxN_fw.jpeg']
+images: ['/static/images/blogs/observability-with-openlit/header.webp']
 ---
 
-![](https://miro.medium.com/v2/resize:fit:720/format:webp/1*aj2rg1G-FJKy0DfEGxN_fw.jpeg)
+![OpenLIT: OpenTelemetry-native LLM application observability, above the usage dashboard](/static/images/blogs/observability-with-openlit/header.webp)
 
 ## Introduction
 
@@ -160,7 +160,7 @@ Prometheus, OpenTelemetry Collector, Grafana, Jaeger, New Relic, Datadog, SigNoz
 
 ## Understanding the OpenLIT Dashboard
 
-![](https://miro.medium.com/v2/resize:fit:720/format:webp/1*hC5GB5tnOg9iwucudBe--w.png)
+![OpenLIT dashboard with total requests, average duration, tokens, cost and usage charts](/static/images/blogs/observability-with-openlit/dashboard.webp)
 
 ### Overall Usage
 
@@ -168,13 +168,13 @@ The main dashboard shows total requests, request duration percentiles (p50, p95,
 
 ### Requests View
 
-![](https://miro.medium.com/v2/resize:fit:720/format:webp/1*vp6Iq_NE6fNbGx6gXxgFoA.png)
+![Requests view listing each LLM call with its provider, model, cost and tokens](/static/images/blogs/observability-with-openlit/requests.webp)
 
 The Requests view provides an integrated trace list. Each row represents one LLM call and shows model name, token counts, cost, duration, and status. Clicking any row expands to show the full prompt, the complete response, all trace attributes, and timing breakdown. You can filter by model, environment, time range, or apply custom filters on any attribute.
 
 ### Database Config
 
-![](https://miro.medium.com/v2/resize:fit:720/format:webp/1*SltxPctU3j7z4oMlTr3VRQ.png)
+![Database config form with fields for environment, host, port and database](/static/images/blogs/observability-with-openlit/database-config.webp)
 
 OpenLIT supports connecting to multiple ClickHouse databases, making it convenient to separate data from different environments (development, staging, production) or different teams within the same UI.
 

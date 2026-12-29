@@ -1,4 +1,6 @@
 import competitors from 'data/comparisons'
+import { allCoreContent, sortPosts } from './content'
+import { allBlogs } from './posts'
 import BEST_GUIDES from 'data/best-guides'
 import { HOME_TITLE } from '@/data/home'
 import { FEATURES } from 'data/features'
@@ -13,7 +15,7 @@ export type SearchItem = {
   external?: boolean
 }
 
-export const STATIC_SEARCH_ITEMS: SearchItem[] = [
+const PAGES: SearchItem[] = [
   {
     id: 'page-home',
     title: 'Home',
@@ -148,4 +150,19 @@ export const STATIC_SEARCH_ITEMS: SearchItem[] = [
     category: 'Compare' as const,
     keywords: `${competitor.name} vs openlit alternative comparison`,
   })),
+]
+
+/** Every page, feature, guide, comparison and post, newest post first. */
+export const searchItems = (): SearchItem[] => [
+  ...PAGES,
+  ...allCoreContent(sortPosts(allBlogs))
+    .filter((post) => !post.draft)
+    .map((post) => ({
+      id: `blog-${post.slug}`,
+      title: post.title,
+      description: post.summary,
+      href: `/${post.path}`,
+      category: 'Blog' as const,
+      keywords: post.tags.join(' '),
+    })),
 ]

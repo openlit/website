@@ -12,7 +12,6 @@ import { PageSlotsProvider, PageTitleBar } from './page-header'
 import { SiteSearchProvider } from './site-search'
 import { WaitlistProvider } from './waitlist'
 import { NavigationLoaderProvider } from './navigation-loader'
-import type { SearchItem } from 'lib/search-index'
 import type { Locale } from 'lib/i18n/config'
 import { SHELL } from 'lib/i18n/shell'
 import { LocaleProvider, useLocale } from '@/components/i18n/locale'
@@ -90,13 +89,10 @@ function Frame({ children }: { children: ReactNode }) {
 
 export default function SiteShell({
   children,
-  searchItems = [],
   nav = EMPTY_NAV,
   locale = 'en',
 }: {
   children: ReactNode
-  /** Everything search finds, built on the server. */
-  searchItems?: SearchItem[]
   nav?: NavData
   locale?: Locale
 }) {
@@ -106,7 +102,7 @@ export default function SiteShell({
         <SidebarLayoutProvider>
           <PageSlotsProvider>
             <NavigationLoaderProvider>
-              <SiteSearchProvider items={searchItems}>
+              <SiteSearchProvider>
                 <WaitlistProvider>
                   <Frame>{children}</Frame>
                 </WaitlistProvider>

@@ -98,11 +98,17 @@ export default async function VideoWatchPage(props: PageProps) {
   const description = video.description || video.title
   const embed = youtubeEmbedUrl(video.id)
 
-  const pageSchema = createWebPageSchema(video.title, watchUrl, description, [
-    { name: 'Home', url: 'https://openlit.io' },
-    { name: 'Videos', url: 'https://openlit.io/videos' },
-    { name: video.title, url: watchUrl },
-  ])
+  const pageSchema = createWebPageSchema(
+    video.title,
+    watchUrl,
+    clipDescription(description),
+    [
+      { name: 'Home', url: 'https://openlit.io' },
+      { name: 'Videos', url: 'https://openlit.io/videos' },
+      { name: video.title, url: watchUrl },
+    ],
+    { fields: { mainEntity: { '@id': `${watchUrl}#video` } } }
+  )
 
   const videoSchema = createVideoObjectSchema({
     name: video.title,
@@ -118,7 +124,7 @@ export default async function VideoWatchPage(props: PageProps) {
 
   return (
     <>
-      <JsonLd data={createJsonLdGraph([pageSchema, videoSchema])} />
+      <JsonLd data={createJsonLdGraph([...pageSchema, videoSchema])} />
       <VideoWatch video={video} related={related} />
     </>
   )

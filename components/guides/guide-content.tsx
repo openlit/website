@@ -179,7 +179,7 @@ export function GuideContent({ guide, locale = 'en' }: { guide: BestGuide; local
           aria-label={t.shortAnswer}
           className="mt-8 border border-fp-line2 border-s-[#fa7904] bg-fp-surface p-5"
         >
-          <h2 className="text-[13px] font-medium uppercase tracking-wide text-fp-ink3">
+          <h2 className="text-[13px] font-medium uppercase tracking-wide text-fp-ink2">
             {t.shortAnswer}
           </h2>
           <p className="mt-2 text-[16px] leading-relaxed text-fp-ink">{guide.shortAnswer}</p>

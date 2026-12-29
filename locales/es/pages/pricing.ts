@@ -17,8 +17,6 @@ export const PRICING_SCHEMA: typeof En_PRICING_SCHEMA = {
     cloud: 'Software en la nube',
   },
   catalog: 'Precios de OpenLIT',
-  freeOffer:
-    'La edición autoalojada gratuita de OpenLIT, la plataforma de costo y ROI de la IA, en tus propios servidores.',
   selfService: {
     name: 'OpenLIT autoalojado',
     type: 'Plataforma autoalojada de costo y ROI de la IA',

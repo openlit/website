@@ -99,11 +99,17 @@ export default async function ShortWatchPage(props: PageProps) {
   const description = video.description || video.title
   const embed = youtubeEmbedUrl(video.id)
 
-  const pageSchema = createWebPageSchema(video.title, watchUrl, description, [
-    { name: 'Home', url: 'https://openlit.io' },
-    { name: 'Shorts', url: 'https://openlit.io/shorts' },
-    { name: video.title, url: watchUrl },
-  ])
+  const pageSchema = createWebPageSchema(
+    video.title,
+    watchUrl,
+    clipDescription(description),
+    [
+      { name: 'Home', url: 'https://openlit.io' },
+      { name: 'Shorts', url: 'https://openlit.io/shorts' },
+      { name: video.title, url: watchUrl },
+    ],
+    { fields: { mainEntity: { '@id': `${watchUrl}#video` } } }
+  )
 
   const videoSchema = createVideoObjectSchema({
     name: video.title,
@@ -123,7 +129,7 @@ export default async function ShortWatchPage(props: PageProps) {
 
   return (
     <div className="w-full">
-      <JsonLd data={createJsonLdGraph([pageSchema, videoSchema])} />
+      <JsonLd data={createJsonLdGraph([...pageSchema, videoSchema])} />
       <ShortsFeed shorts={ordered} initialId={video.id} channelUrl={getYoutubeChannelUrl()} />
     </div>
   )

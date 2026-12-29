@@ -17,7 +17,6 @@ export const PRICING_SCHEMA: typeof En_PRICING_SCHEMA = {
     cloud: '托管软件',
   },
   catalog: 'OpenLIT 价格',
-  freeOffer: 'OpenLIT 的免费自托管版：在你自己的服务器上运行的 AI 成本与 ROI 平台。',
   selfService: {
     name: 'OpenLIT 自托管版',
     type: '自托管的 AI 成本与 ROI 平台',

@@ -1,11 +1,7 @@
-import { genPageMetadata } from 'app/seo'
+import { clipDescription, genPageMetadata } from 'app/seo'
 import VideosList from '@/components/videos/videos-list'
 import JsonLd from '@/components/json-ld'
-import {
-  createItemListSchema,
-  createJsonLdGraph,
-  createWebPageSchema,
-} from '@/components/structuredData'
+import { createListPageSchema } from '@/components/structuredData'
 import { getYoutubeCatalog } from 'lib/youtube'
 import siteMetadata from 'data/siteMetadata'
 
@@ -30,25 +26,27 @@ export const metadata = genPageMetadata({
 export default async function VideosPage() {
   const catalog = await getYoutubeCatalog()
 
-  const pageSchema = createWebPageSchema(TITLE, 'https://openlit.io/videos', DESCRIPTION, [
-    { name: 'Home', url: 'https://openlit.io' },
-    { name: 'Videos', url: 'https://openlit.io/videos' },
-  ])
-
-  const listSchema = createItemListSchema({
-    name: 'OpenLIT YouTube videos',
+  const schema = createListPageSchema({
+    name: TITLE,
     url: 'https://openlit.io/videos',
     description: DESCRIPTION,
-    items: catalog.videos.slice(0, 30).map((video) => ({
-      name: video.title,
-      url: `${siteMetadata.siteUrl}/videos/${video.id}`,
-      description: video.description,
-    })),
+    crumbs: [
+      { name: 'Home', url: 'https://openlit.io' },
+      { name: 'Videos', url: 'https://openlit.io/videos' },
+    ],
+    list: {
+      name: 'OpenLIT YouTube videos',
+      items: catalog.videos.map((video) => ({
+        name: video.title,
+        url: `${siteMetadata.siteUrl}/videos/${video.id}`,
+        description: clipDescription(video.description || video.title),
+      })),
+    },
   })
 
   return (
     <>
-      <JsonLd data={createJsonLdGraph([pageSchema, listSchema])} />
+      <JsonLd data={schema} />
       <VideosList videos={catalog.videos} error={catalog.error} />
     </>
   )

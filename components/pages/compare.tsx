@@ -3,9 +3,8 @@ import CompareIndex from 'components/compare/index'
 import ComparisonPage from 'components/compare/comparison-page'
 import {
   createComparisonPageSchema,
-  createItemListSchema,
   createJsonLdGraph,
-  createWebPageSchema,
+  createListPageSchema,
 } from '@/components/structuredData'
 import JsonLd from '@/components/json-ld'
 import { PageHeader } from '@/components/shell/page-header'
@@ -39,26 +38,24 @@ export function compareIndexMetadata(locale: Locale) {
 export function CompareIndexPage({ locale = 'en' }: { locale?: Locale }) {
   const t = copy(locale)
   const url = pageUrl(locale, '/compare')
-  const pageSchema = createWebPageSchema(
-    t.meta.title,
-    url,
-    t.meta.description,
-    crumbs(locale, t.crumbs.home, [{ name: t.crumbs.compare, path: '/compare' }]),
-    schemaLang(locale)
-  )
-  const listSchema = createItemListSchema({
-    name: t.meta.listName,
+  const schema = createListPageSchema({
+    name: t.meta.title,
     url,
     description: t.meta.description,
-    items: competitorsIn(locale).map((c) => ({
-      name: c.tagline,
-      url: pageUrl(locale, `/compare/${c.slug}`),
-      description: c.description,
-    })),
+    crumbs: crumbs(locale, t.crumbs.home, [{ name: t.crumbs.compare, path: '/compare' }]),
+    list: {
+      name: t.meta.listName,
+      items: competitorsIn(locale).map((c) => ({
+        name: c.tagline,
+        url: pageUrl(locale, `/compare/${c.slug}`),
+        description: c.description,
+      })),
+    },
+    extra: schemaLang(locale),
   })
   return (
     <>
-      <JsonLd data={createJsonLdGraph([pageSchema, listSchema])} />
+      <JsonLd data={schema} />
       <PageHeader icon={<GitCompare />} title={t.header.title} />
       <CompareIndex locale={locale} />
     </>
@@ -84,26 +81,24 @@ export function comparePage(slug: string, locale: Locale) {
   if (!competitor) return null
   const t = copy(locale)
   const url = pageUrl(locale, `/compare/${slug}`)
-  const pageSchema = {
-    ...createComparisonPageSchema({
-      name: comparePageTitle(competitor.slug, competitor.name, locale),
-      url,
-      description: competitor.description,
-      competitorName: competitor.name,
-      keywords: t.meta.slugKeywords(competitor.name),
-      dateModified: COMPARE_UPDATED,
-      breadcrumbs: crumbs(locale, t.crumbs.home, [
-        { name: t.crumbs.compare, path: '/compare' },
-        { name: competitor.tagline, path: `/compare/${slug}` },
-      ]),
-    }),
+  const pageSchema = createComparisonPageSchema({
+    name: comparePageTitle(competitor.slug, competitor.name, locale),
+    url,
+    description: competitor.description,
+    competitorName: competitor.name,
+    keywords: t.meta.slugKeywords(competitor.name),
+    dateModified: COMPARE_UPDATED,
+    breadcrumbs: crumbs(locale, t.crumbs.home, [
+      { name: t.crumbs.compare, path: '/compare' },
+      { name: competitor.tagline, path: `/compare/${slug}` },
+    ]),
     ...schemaLang(locale),
-  }
+  })
   return (
     <>
       <JsonLd
         data={createJsonLdGraph([
-          pageSchema,
+          ...pageSchema,
           createFaqPageSchema(compareFaq(competitor, locale), url),
         ])}
       />

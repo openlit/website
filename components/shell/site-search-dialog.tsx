@@ -61,6 +61,7 @@ function iconFor(href: string, dests: Dest[]): ReactNode | undefined {
   return undefined
 }
 
+const NONE: SearchItem[] = []
 const GROUP_ORDER = ['Page', 'Compare', 'Blog', 'Docs'] as const
 
 /**
@@ -71,12 +72,14 @@ const GROUP_ORDER = ['Page', 'Compare', 'Blog', 'Docs'] as const
 export default function SearchDialog({
   open,
   onOpenChange,
-  items,
+  items: loaded,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
-  items: SearchItem[]
+  /** Undefined while they load. */
+  items?: SearchItem[]
 }) {
+  const items = loaded ?? NONE
   const router = useRouter()
   const locale = useLocale()
   const m = SHELL[locale]
@@ -121,7 +124,7 @@ export default function SearchDialog({
     >
       <Command filter="contains" onAction={(value) => goTo(String(value))}>
         <CommandInput ref={inputRef} aria-label={m.searchSite} placeholder={m.searchPlaceholder} />
-        <CommandEmpty>{m.noResults}</CommandEmpty>
+        {loaded ? <CommandEmpty>{m.noResults}</CommandEmpty> : null}
         <CommandList>
           {groups.map((g) => (
             <CommandGroup key={g.category}>

@@ -43,7 +43,7 @@ export function AboutPage({ locale = 'en' }: { locale?: Locale }) {
   )
   return (
     <>
-      <JsonLd data={createJsonLdGraph([pageSchema])} />
+      <JsonLd data={createJsonLdGraph(pageSchema)} />
       <PageHeader icon={<Info />} title={t.title} />
       <AboutUsContent locale={locale} />
     </>

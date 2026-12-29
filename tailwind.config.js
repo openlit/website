@@ -87,6 +87,10 @@ module.exports = {
             'h1,h2,h3,h4,h5,h6': {
               color: theme('colors.gray.100'),
             },
+            // Indigo 500 is too dark to read on black.
+            code: {
+              color: theme('colors.indigo.400'),
+            },
           },
         },
       }),

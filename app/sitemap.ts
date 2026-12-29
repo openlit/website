@@ -4,205 +4,85 @@ import siteMetadata from 'data/siteMetadata'
 import competitors from 'data/comparisons'
 import BEST_GUIDES from 'data/best-guides'
 import { FEATURES, FEATURES_UPDATED } from 'data/features'
-import { COMPARE_UPDATED, HOME_UPDATED } from 'constants/site-dates'
+import { COMPARE_UPDATED, HOME_UPDATED, LEGAL_UPDATED, REBUILT } from 'constants/site-dates'
 import { getYoutubeCatalog } from 'lib/youtube'
 import { LANG_TAG, LOCALES, localePath } from 'lib/i18n/config'
 
+/*
+ * Every page a search engine should index, at its canonical address, with the day its
+ * content last changed. No priority or changefreq: Google ignores both, and trusts
+ * lastmod only while it is true, so a page with no known date gets none.
+ */
+
 const SITE = siteMetadata.siteUrl.replace(/\/$/, '')
-/** Stable content date for evergreen marketing pages (avoid build-time "today"). */
-const CONTENT_UPDATED = '2026-10-01'
 
-function toDate(value: string | Date | undefined) {
-  if (!value) return undefined
-  const date = value instanceof Date ? value : new Date(value)
-  if (Number.isNaN(date.getTime())) return undefined
-  return date.toISOString().slice(0, 10)
-}
+/** The newest of some dates, as YYYY-MM-DD. */
+const newest = (...dates: (string | undefined)[]) =>
+  dates
+    .filter((date): date is string => Boolean(date))
+    .map((date) => new Date(date).toISOString().slice(0, 10))
+    .sort()
+    .at(-1)
 
-function entry({
-  path,
-  lastModified,
-  changeFrequency,
-  priority,
-}: {
-  path: string
-  lastModified?: string | Date
-  changeFrequency?: MetadataRoute.Sitemap[number]['changeFrequency']
-  priority?: number
-}): MetadataRoute.Sitemap[number] {
-  return {
-    url: path ? `${SITE}/${path.replace(/^\//, '')}` : SITE,
-    lastModified: toDate(lastModified) || CONTENT_UPDATED,
-    changeFrequency,
-    priority,
+/** A page in every language: each version is listed, naming the others as its alternates. */
+function translated(path: string, lastModified?: string): MetadataRoute.Sitemap {
+  const url = (locale: (typeof LOCALES)[number]) =>
+    `${SITE}${localePath(locale, path)}`.replace(/\/$/, '')
+  const languages = {
+    ...Object.fromEntries(LOCALES.map((locale) => [LANG_TAG[locale], url(locale)])),
+    'x-default': url('en'),
   }
+  return LOCALES.map((locale) => ({ url: url(locale), lastModified, alternates: { languages } }))
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const published = allBlogs.filter((post) => !post.draft)
+  const { videos, shorts } = await getYoutubeCatalog()
+  const posts = allBlogs.filter((post) => !post.draft)
   // Reposts whose canonical is the partner's site are not ours to index.
-  const ownPosts = published.filter(
+  const ownPosts = posts.filter(
     (post) => !post.canonicalUrl || post.canonicalUrl.startsWith(`${SITE}/`)
   )
-  const latestPostDate = published.reduce<string | undefined>((latest, post) => {
-    const date = toDate(post.lastmod || post.date)
-    if (!date) return latest
-    return !latest || date > latest ? date : latest
-  }, undefined)
+  const guideDates = BEST_GUIDES.map((guide) => guide.updated)
 
-  let youtubeVideoRoutes: MetadataRoute.Sitemap = []
-  try {
-    const catalog = await getYoutubeCatalog()
-    youtubeVideoRoutes = [
-      ...catalog.videos.map((video) =>
-        entry({
-          path: `videos/${video.id}`,
-          lastModified: video.publishedAt || CONTENT_UPDATED,
-          changeFrequency: 'weekly',
-          priority: 0.7,
-        })
-      ),
-      ...catalog.shorts.map((video) =>
-        entry({
-          path: `shorts/${video.id}`,
-          lastModified: video.publishedAt || CONTENT_UPDATED,
-          changeFrequency: 'weekly',
-          priority: 0.6,
-        })
-      ),
-    ]
-  } catch {
-    youtubeVideoRoutes = []
-  }
-
-  const routes: MetadataRoute.Sitemap = [
-    entry({
-      path: '',
-      lastModified: HOME_UPDATED,
-      changeFrequency: 'weekly',
-      priority: 1,
-    }),
-    entry({
-      path: 'features',
-      lastModified: FEATURES_UPDATED,
-      changeFrequency: 'monthly',
-      priority: 0.9,
-    }),
-    ...FEATURES.map((f) =>
-      entry({
-        path: `features/${f.slug}`,
-        lastModified: FEATURES_UPDATED,
-        changeFrequency: 'monthly',
-        priority: 0.8,
-      })
+  return [
+    ...translated('/', newest(HOME_UPDATED, REBUILT)),
+    ...translated('/features', newest(FEATURES_UPDATED, REBUILT)),
+    ...FEATURES.flatMap((feature) =>
+      translated(`/features/${feature.slug}`, newest(FEATURES_UPDATED, REBUILT))
     ),
-    entry({
-      path: 'pricing',
-      lastModified: CONTENT_UPDATED,
-      changeFrequency: 'weekly',
-      priority: 0.9,
-    }),
-    entry({
-      path: 'compare',
-      lastModified: COMPARE_UPDATED,
-      changeFrequency: 'weekly',
-      priority: 0.9,
-    }),
-    entry({
-      path: 'guides',
-      lastModified: BEST_GUIDES.reduce((d, g) => (g.updated > d ? g.updated : d), CONTENT_UPDATED),
-      changeFrequency: 'weekly',
-      priority: 0.9,
-    }),
-    entry({
-      path: 'blogs',
-      lastModified: latestPostDate || CONTENT_UPDATED,
-      changeFrequency: 'weekly',
-      priority: 0.8,
-    }),
-    entry({
-      path: 'about-us',
-      lastModified: CONTENT_UPDATED,
-      changeFrequency: 'monthly',
-      priority: 0.6,
-    }),
-    entry({
-      path: 'contact',
-      lastModified: CONTENT_UPDATED,
-      changeFrequency: 'yearly',
-      priority: 0.5,
-    }),
-    entry({
-      path: 'sandbox',
-      lastModified: CONTENT_UPDATED,
-      changeFrequency: 'monthly',
-      priority: 0.7,
-    }),
+    ...translated('/pricing', REBUILT),
+    ...translated('/compare', newest(COMPARE_UPDATED, REBUILT)),
+    ...competitors.flatMap((competitor) =>
+      translated(`/compare/${competitor.slug}`, newest(COMPARE_UPDATED, REBUILT))
+    ),
+    ...translated('/guides', newest(...guideDates, REBUILT)),
+    ...BEST_GUIDES.flatMap((guide) =>
+      translated(`/guides/${guide.slug}`, newest(guide.updated, REBUILT))
+    ),
+    ...['/about-us', '/contact', '/sandbox'].flatMap((path) => translated(path, REBUILT)),
+    ...['/privacy-policy', '/terms'].flatMap((path) => translated(path, LEGAL_UPDATED)),
+
+    // English only.
+    {
+      url: `${SITE}/blogs`,
+      lastModified: newest(...posts.map((post) => post.lastmod || post.date), REBUILT),
+    },
+    ...ownPosts.map((post) => ({
+      url: `${SITE}/${post.path}`,
+      lastModified: newest(post.lastmod || post.date),
+    })),
+    {
+      url: `${SITE}/videos`,
+      lastModified: newest(...videos.map((video) => video.publishedAt), REBUILT),
+    },
     // /shorts itself redirects to the latest short, so only the short pages are listed.
-    entry({
-      path: 'videos',
-      lastModified: CONTENT_UPDATED,
-      changeFrequency: 'daily',
-      priority: 0.8,
-    }),
-    entry({
-      path: 'privacy-policy',
-      lastModified: CONTENT_UPDATED,
-      changeFrequency: 'yearly',
-      priority: 0.3,
-    }),
-    entry({
-      path: 'terms',
-      lastModified: CONTENT_UPDATED,
-      changeFrequency: 'yearly',
-      priority: 0.3,
-    }),
+    ...videos.map((video) => ({
+      url: `${SITE}/videos/${video.id}`,
+      lastModified: newest(video.publishedAt),
+    })),
+    ...shorts.map((video) => ({
+      url: `${SITE}/shorts/${video.id}`,
+      lastModified: newest(video.publishedAt),
+    })),
   ]
-
-  const compareRoutes = competitors.map((competitor) =>
-    entry({
-      path: `compare/${competitor.slug}`,
-      lastModified: COMPARE_UPDATED,
-      changeFrequency: 'monthly',
-      priority: 0.8,
-    })
-  )
-
-  const guideRoutes = BEST_GUIDES.map((guide) =>
-    entry({
-      path: `guides/${guide.slug}`,
-      lastModified: guide.updated,
-      changeFrequency: 'weekly',
-      priority: 0.9,
-    })
-  )
-
-  const blogRoutes = ownPosts.map((post) =>
-    entry({
-      path: post.path,
-      lastModified: post.lastmod || post.date,
-      changeFrequency: 'monthly',
-      priority: 0.7,
-    })
-  )
-
-  // Every page but posts and videos is also in every other language (/zh/...): list
-  // each version, naming the others as its alternates.
-  const translated = [...routes, ...guideRoutes, ...compareRoutes]
-    .filter((r) => !/^\/(blogs|videos|shorts)(\/|$)/.test(r.url.slice(SITE.length)))
-    .flatMap((r) => {
-      const path = r.url.slice(SITE.length) || '/'
-      const url = (l: (typeof LOCALES)[number]) =>
-        `${SITE}${localePath(l, path)}`.replace(/\/$/, '')
-      const languages = Object.fromEntries([
-        ...LOCALES.map((l) => [LANG_TAG[l], url(l) || SITE]),
-        ['x-default', url('en') || SITE],
-      ])
-      return LOCALES.map((l) => ({ ...r, url: url(l) || SITE, alternates: { languages } }))
-    })
-  const englishOnly = [...routes, ...blogRoutes, ...youtubeVideoRoutes].filter((r) =>
-    /^\/(blogs|videos|shorts)(\/|$)/.test(r.url.slice(SITE.length))
-  )
-
-  return [...translated, ...englishOnly]
 }

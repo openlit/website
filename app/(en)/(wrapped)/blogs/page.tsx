@@ -9,11 +9,7 @@ import { ListSearch, ListSearchStatus } from '@/components/ui/list-search'
 import { allCoreContent, sortPosts } from 'lib/content'
 import { allBlogs } from 'lib/posts'
 import { genPageMetadata } from 'app/seo'
-import {
-  createItemListSchema,
-  createJsonLdGraph,
-  createWebPageSchema,
-} from '@/components/structuredData'
+import { createListPageSchema } from '@/components/structuredData'
 import JsonLd from '@/components/json-ld'
 import { PageHeader } from '@/components/shell/page-header'
 import { Block, Frame, SectionHead } from '@/components/ui/section'
@@ -46,35 +42,29 @@ export default function BlogPage() {
   const posts = allCoreContent(sortPosts(allBlogs.filter((post) => !post.draft)))
   const published = posts.filter((post) => !post.draft)
 
-  const pageSchema = createWebPageSchema(
-    BLOG_TITLE,
-    'https://openlit.io/blogs',
-    BLOG_DESCRIPTION,
-    [
+  const schema = createListPageSchema({
+    name: BLOG_TITLE,
+    url: 'https://openlit.io/blogs',
+    description: BLOG_DESCRIPTION,
+    crumbs: [
       { name: 'Home', url: 'https://openlit.io' },
       { name: 'Blog', url: 'https://openlit.io/blogs' },
     ],
-    {
-      pageType: 'Blog',
-    }
-  )
-
-  const listSchema = createItemListSchema({
-    name: 'OpenLIT blog posts',
-    url: 'https://openlit.io/blogs',
-    description: BLOG_DESCRIPTION,
-    items: published.slice(0, 30).map((post) => ({
-      name: post.title,
-      url: `${siteMetadata.siteUrl}/${post.path}`,
-      description: post.summary,
-    })),
+    list: {
+      name: 'OpenLIT blog posts',
+      items: published.map((post) => ({
+        name: post.title,
+        url: `${siteMetadata.siteUrl}/${post.path}`,
+        description: post.summary,
+      })),
+    },
   })
 
   const [latest, ...rest] = posts
 
   return (
     <div className="cv bg-fp-bg text-fp-ink">
-      <JsonLd data={createJsonLdGraph([pageSchema, listSchema])} />
+      <JsonLd data={schema} />
       <PageHeader
         icon={<Newspaper />}
         title="Blog"

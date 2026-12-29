@@ -8,7 +8,7 @@ import {
   type Feature,
 } from '@/data/features'
 import { SHELL } from 'lib/i18n/shell'
-import { createJsonLdGraph, createWebPageSchema, SCHEMA_IDS } from '@/components/structuredData'
+import { createJsonLdGraph, createWebPageSchema, schemaDate } from '@/components/structuredData'
 import JsonLd from '@/components/json-ld'
 import { LANG_TAG, localePath, type Locale } from 'lib/i18n/config'
 import FeaturePage from './feature-page'
@@ -66,8 +66,7 @@ export function featurePage(slug: string, locale: Locale) {
     {
       inLanguage: LANG_TAG[locale],
       fields: {
-        about: { '@id': SCHEMA_IDS.software },
-        dateModified: FEATURES_UPDATED,
+        dateModified: schemaDate(FEATURES_UPDATED),
         primaryImageOfPage: { '@id': `${url}#screenshot` },
         // The share card (scripts/og-images.mjs), 1200 × 630.
         image: ogImage(`features-${f.slug}`, locale),
@@ -97,7 +96,7 @@ export function featurePage(slug: string, locale: Locale) {
   }
   return (
     <>
-      <JsonLd data={createJsonLdGraph([page, image, faq])} />
+      <JsonLd data={createJsonLdGraph([...page, image, faq])} />
       <FeaturePage feature={f} related={related} locale={locale} />
     </>
   )

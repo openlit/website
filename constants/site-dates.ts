@@ -7,3 +7,13 @@ export const HOME_UPDATED = '2026-12-12'
 
 /** Last real content change to data/comparisons.ts (the /compare/* pages). */
 export const COMPARE_UPDATED = '2026-11-26'
+
+/** The dates printed on /privacy-policy and /terms (`updated` in their data files). */
+export const LEGAL_UPDATED = '2025-03-09'
+
+/**
+ * The day the rebuilt site went live, with new copy on every page but the posts, videos
+ * and legal pages. The sitemap gives none of those an earlier lastmod. A page whose copy
+ * changes later gets a date of its own.
+ */
+export const REBUILT = '2026-12-29'

@@ -58,8 +58,6 @@ export const PRICING_SCHEMA = {
     cloud: 'Hosted software',
   },
   catalog: 'OpenLIT pricing',
-  freeOffer:
-    'The free self-hosted edition of OpenLIT, the AI cost and ROI platform, on your own servers.',
   selfService: {
     name: 'OpenLIT Self-hosted',
     type: 'Self-hosted AI cost and ROI platform',
