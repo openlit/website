@@ -4,7 +4,6 @@ import { existsSync } from 'node:fs'
 import REDIRECTS from '../data/redirects.js'
 import BEST_GUIDES from '../data/best-guides.ts'
 import { FEATURES } from '../data/features.ts'
-import { toCanonicalHost } from './canonical-host.ts'
 
 const PAGES = ['/pricing', '/guides', '/blogs', '/about-us', '/privacy-policy']
 
@@ -26,14 +25,4 @@ test('every moved address leads straight to a page that exists', () => {
     assert.ok(!exists(from), `${from} is a page, but it redirects`)
     assert.ok(!(to in REDIRECTS), `${from} → ${to} redirects again`)
   }
-})
-
-test('www moves to the bare domain, path and query kept', () => {
-  const moved = toCanonicalHost(new Request('https://www.openlit.io/pricing?utm_source=x'))
-  assert.equal(moved?.status, 308)
-  assert.equal(moved?.headers.get('location'), 'https://openlit.io/pricing?utm_source=x')
-  // A path can't send anyone to another site.
-  const odd = toCanonicalHost(new Request('https://www.openlit.io//evil.com'))
-  assert.equal(new URL(odd?.headers.get('location') ?? '').host, 'openlit.io')
-  assert.equal(toCanonicalHost(new Request('https://openlit.io/pricing')), null)
 })

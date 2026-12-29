@@ -4,7 +4,6 @@
 // time than Cloudflare's free plan allows.
 // It imports what the build writes, so tsconfig.json leaves it out.
 import prebuilt from './.open-next/prebuilt.json'
-import { toCanonicalHost } from './lib/canonical-host'
 import { answerImage, type ImageCache } from './lib/image-cache'
 import { answerPrebuilt, type Assets } from './lib/prebuilt'
 import { joinWaitlist, type Mailer } from './lib/waitlist-signup'
@@ -23,8 +22,6 @@ const worker = {
     if (request.method === 'POST' && new URL(request.url).pathname === '/api/waitlist') {
       return joinWaitlist(request, env.WAITLIST_EMAIL)
     }
-    const moved = toCanonicalHost(request)
-    if (moved) return moved
     const page = await answerPrebuilt(request, env.ASSETS, prebuilt)
     if (page) return page
     const next = async (): Promise<Response> => {
