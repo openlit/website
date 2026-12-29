@@ -361,9 +361,9 @@ export const PRICING_COMPARE: CompareGroup[] = [
         name: 'Chạy ở đâu',
         cells: [
           'Máy chủ của bạn',
-          'OpenLIT Cloud (Mỹ)',
-          'OpenLIT Cloud (Mỹ)',
-          'OpenLIT Cloud (Mỹ)',
+          'OpenLIT Cloud',
+          'OpenLIT Cloud',
+          'OpenLIT Cloud',
           'Cloud hoặc máy chủ của bạn',
         ],
       },

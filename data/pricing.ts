@@ -384,9 +384,9 @@ export const PRICING_COMPARE: CompareGroup[] = [
         name: 'Where it runs',
         cells: [
           'Your servers',
-          'OpenLIT Cloud (US)',
-          'OpenLIT Cloud (US)',
-          'OpenLIT Cloud (US)',
+          'OpenLIT Cloud',
+          'OpenLIT Cloud',
+          'OpenLIT Cloud',
           'Cloud or yours',
         ],
       },
