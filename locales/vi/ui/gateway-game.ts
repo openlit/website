@@ -9,7 +9,6 @@ const words: typeof en = {
   hintTouch: 'Kéo để di chuyển',
   goal: 'Bắn các lượt gọi đang rơi để giảm giá. Lượt nào chạm đất nguyên giá sẽ ăn vào ngân sách.',
   over: 'Vượt ngân sách!',
-  brag: (score: string) => `Mình cầm súng bắn bay ${score} khỏi hóa đơn AI. Hóa đơn gây sự trước.`,
   huge: 'PROMPT KHỔNG LỒ',
   down: (p: string) => `${p} bị sập! Hãy bắt lấy dự phòng.`,
   up: (p: string) => `${p} đã hoạt động lại.`,

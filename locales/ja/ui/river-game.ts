@@ -11,8 +11,6 @@ const words: typeof en = {
   goal: 'コインを集めて、計測を増やし支出を減らそう。赤い呼び出しは飛び越えて。',
   collected: (n: string) => `テクニック：${n}`,
   over: '予算オーバー！',
-  brag: (score: string) =>
-    `ロケットを背負ったカワウソと、AIトークンを${score}個計測しました。働いたのはほぼカワウソです。`,
   paused: '一時停止中',
   again: 'もう一度遊ぶ',
   resume: '続ける',

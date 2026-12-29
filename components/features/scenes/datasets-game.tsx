@@ -319,6 +319,7 @@ export default function DatasetsGame({ locale, onExit }: { locale: Locale; onExi
 
   return (
     <GameShell
+      name="datasets"
       game={shell}
       locale={locale}
       t={t}

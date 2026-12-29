@@ -8,8 +8,6 @@ const words: typeof en = {
   hintTouch: 'Vuốt hoặc chạm: trái là trượt, phải là đạt',
   goal: 'Cho đạt câu trả lời đúng mọi luật trên bảng. Còn lại cho trượt, trước khi hết giờ.',
   over: 'Chất lượng về 0 rồi!',
-  brag: (score: string) =>
-    `Mình chấm câu trả lời của AI chạy đua với đồng hồ và tiết kiệm được ${score}. Đám robot đang kháng cáo.`,
   newRules: 'LUẬT MỚI',
   late: 'Chậm quá!',
   wasFine: 'Câu đó ổn mà!',

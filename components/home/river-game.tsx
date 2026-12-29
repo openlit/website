@@ -742,7 +742,7 @@ export default function RiverGame({
               {fmt.int(end.tokens)} {t.score} · {t.collected(fmt.int(end.collected))}
             </p>
           ) : null}
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-2 px-3">
             <Button
               className="pointer-events-auto"
               onClick={() => {
@@ -752,8 +752,8 @@ export default function RiverGame({
             >
               {phase === 'over' ? t.again : t.resume}
             </Button>
-            {phase === 'over' && end.tokens > 0 ? (
-              <GameShare brag={t.brag(fmt.int(end.tokens))} locale={locale} />
+            {phase === 'over' ? (
+              <GameShare game="river" score={end.tokens} locale={locale} />
             ) : null}
           </div>
         </div>

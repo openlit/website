@@ -8,8 +8,6 @@ const words: typeof en = {
   hintTouch: 'Toca a la izquierda o a la derecha para golpear',
   goal: 'Cada golpe registra tokens. Llena el plan y dispara por la puerta hacia el siguiente.',
   over: '¡Sin bolas!',
-  brag: (score: string) =>
-    `Ahorré ${score} jugando al pinball y lo llamé planificar el presupuesto.`,
   open: '¡PUERTA ABIERTA!',
   shoot: 'Dispara por la puerta para subir de plan',
   top: '¡El último piso! Llénalo para el premio gordo',

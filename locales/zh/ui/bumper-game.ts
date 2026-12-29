@@ -8,7 +8,6 @@ const words: typeof en = {
   hintTouch: '拖动驾驶，轻点加速',
   goal: '账单会耗掉所属智能体的预算。把它撞下去，预算就会回升。',
   over: '游戏结束！',
-  brag: (score: string) => `我开碰碰车撞飞了 ${score} 的 AI 账单。暂时没人找我理赔。`,
   budget: '剩余预算',
   overBudget: '超预算了！',
   big: '大账单很重，加速撞它！',

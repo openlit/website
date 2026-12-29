@@ -11,8 +11,6 @@ const words: typeof en = {
   goal: '코인을 모아 더 많이 측정하고 덜 쓰세요. 빨간 호출은 날아서 피하세요.',
   collected: (n: string) => `기법: ${n}`,
   over: '예산 초과!',
-  brag: (score: string) =>
-    `로켓 단 수달과 함께 AI 토큰 ${score}개를 측정했어요. 일은 거의 수달이 했습니다.`,
   paused: '일시정지',
   again: '다시 하기',
   resume: '계속하기',

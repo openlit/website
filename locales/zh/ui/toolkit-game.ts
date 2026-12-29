@@ -8,7 +8,6 @@ const words: typeof en = {
   hintTouch: '点一下货架，抛出工具',
   goal: '在智能体走到工作台前，给它要的工具。点工具可以交换。',
   over: '智能体走到工作台了！',
-  brag: (score: string) => `我朝 AI 智能体扔工具，省下了 ${score}。它们还说了谢谢。`,
   hand: '手中',
   swap: '⇅ 交换',
   publish: '发布',

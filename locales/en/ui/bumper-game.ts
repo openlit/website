@@ -6,8 +6,6 @@ const words = {
   hintTouch: 'Drag to drive, tap to boost',
   goal: 'Bills drain their agent’s budget. Ram them off to fill it up again.',
   over: 'Game over!',
-  brag: (score: string) =>
-    `I rammed ${score} of AI bills off the road. No insurance claims so far.`,
   budget: 'budget left',
   overBudget: 'Over budget!',
   big: 'Big bills are heavy. Boost into them!',

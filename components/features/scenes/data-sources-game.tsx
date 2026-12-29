@@ -276,6 +276,7 @@ export default function DataSourcesGame({
 
   return (
     <GameShell
+      name="data-sources"
       game={shell}
       locale={locale}
       t={t}

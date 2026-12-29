@@ -10,8 +10,6 @@ const words: typeof en = {
   hintTouch: 'روشنی ڈالنے کے لیے گھسیٹیں',
   goal: 'بھوت پر روشنی رکھیں جب تک وہ پھٹ نہ جائے۔ انہیں سکے نہ لے جانے دیں۔',
   over: 'سب لٹ گیا!',
-  brag: (score: string) =>
-    `میں نے AI بجٹ کے بھوت پکڑ کر ${score} بچائے۔ اب کسی بل سے ڈر نہیں لگتا۔`,
 }
 
 export default words

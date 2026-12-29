@@ -8,8 +8,6 @@ const words: typeof en = {
   hintTouch: 'Arrastra para conducir, toca para acelerar',
   goal: 'Las facturas vacían el presupuesto de su agente. Échalas para recuperarlo.',
   over: '¡Fin del juego!',
-  brag: (score: string) =>
-    `Saqué ${score} en facturas de IA de la pista a topetazos. El seguro aún no ha llamado.`,
   budget: 'presupuesto restante',
   overBudget: '¡Fuera de presupuesto!',
   big: 'Las grandes pesan mucho. ¡Embístelas acelerando!',

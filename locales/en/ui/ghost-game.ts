@@ -8,8 +8,6 @@ const words = {
   hintTouch: 'Drag to aim the light',
   goal: 'Hold the light on a ghost until it bursts. Don’t let them carry off your coins.',
   over: 'Cleaned out!',
-  brag: (score: string) =>
-    `I hunted the ghosts haunting an AI budget and saved ${score}. I fear no invoice.`,
 }
 
 export default words

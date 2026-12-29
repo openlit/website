@@ -8,7 +8,6 @@ const words: typeof en = {
   hintTouch: '선반을 탭해 도구를 던지세요',
   goal: '에이전트가 작업대에 닿기 전에 보여 주는 도구를 주세요. 도구를 탭하면 바뀝니다.',
   over: '에이전트가 작업대에 도착했어요!',
-  brag: (score: string) => `AI 에이전트에게 도구를 던져 ${score} 아꼈어요. 고맙다고 하더라고요.`,
   hand: '손에 든 것',
   swap: '⇅ 교체',
   publish: '게시',

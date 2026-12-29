@@ -8,8 +8,6 @@ const words: typeof en = {
   hintTouch: 'Kéo tới chỗ rò rồi giữ để gõ búa',
   goal: 'Mỗi chỗ rò là một khoản lãng phí. Vá chỗ tốn nhất trước để tăng hệ số nhân. Đừng để bể cạn.',
   over: 'Bể cạn rồi!',
-  brag: (score: string) =>
-    `Mình lấy búa vá chỗ rò rỉ ngân sách và tiết kiệm được ${score}. Đừng mách thợ ống nước.`,
   tank: 'NGÂN SÁCH CÒN',
   next: 'RÒ TỐN NHẤT',
   undone: 'Rò lại rồi!',

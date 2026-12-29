@@ -9,6 +9,7 @@ import { pixelFont } from '@/components/home/pixel-font'
 import { hasPixelFont, type Locale } from 'lib/i18n/config'
 import { numbers } from 'lib/i18n/numbers'
 import { words } from 'lib/i18n/words'
+import type { GameName } from 'lib/score'
 import en from '@/locales/en/ui/game'
 import { cn } from 'lib/utils'
 
@@ -78,6 +79,7 @@ export function useGame(store: ReturnType<typeof bestScore>, restart: () => void
 }
 
 export function GameShell({
+  name,
   game,
   locale,
   t,
@@ -87,6 +89,7 @@ export function GameShell({
   onRelease,
   onExit,
 }: {
+  name: GameName
   game: ReturnType<typeof useGame>
   locale: Locale
   /** The game's own words. */
@@ -96,7 +99,6 @@ export function GameShell({
     hintTouch: string
     goal: string
     over: string
-    brag: (score: string) => string
   }
   /** What the number at the start of the top row counts, if the game has one. */
   count?: ReactNode
@@ -216,7 +218,7 @@ export function GameShell({
               ) : null}
             </p>
           ) : null}
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-2 px-3">
             <Button
               className="pointer-events-auto"
               onClick={() => {
@@ -226,9 +228,7 @@ export function GameShell({
             >
               {phase === 'over' ? g.again : g.resume}
             </Button>
-            {phase === 'over' && end.saved >= 1 ? (
-              <GameShare brag={t.brag(fmt.usd(end.saved))} locale={locale} />
-            ) : null}
+            {phase === 'over' ? <GameShare game={name} score={end.saved} locale={locale} /> : null}
           </div>
         </div>
       ) : null}

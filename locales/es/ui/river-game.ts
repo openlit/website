@@ -11,8 +11,6 @@ const words: typeof en = {
   goal: 'Atrapa monedas para medir más y gastar menos. Vuela sobre las llamadas rojas.',
   collected: (n: string) => `técnicas: ${n}`,
   over: '¡Sin presupuesto!',
-  brag: (score: string) =>
-    `Una nutria con cohetes y yo medimos ${score} tokens de IA. Casi todo lo hizo la nutria.`,
   paused: 'En pausa',
   again: 'Jugar otra vez',
   resume: 'Seguir',

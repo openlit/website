@@ -8,8 +8,6 @@ const words: typeof en = {
   hintTouch: 'Arrastra hasta una fuga y mantén pulsado',
   goal: 'Cada fuga es dinero perdido. Tapa primero la más cara para subir el multiplicador. Que no se vacíe el tanque.',
   over: '¡El tanque se vació!',
-  brag: (score: string) =>
-    `Ahorré ${score} tapando fugas del presupuesto a martillazos. No se lo digan al plomero.`,
   tank: 'PRESUPUESTO',
   next: 'LA MÁS CARA',
   undone: '¡Vuelve a gotear!',

@@ -9,7 +9,6 @@ const words: typeof en = {
   hintTouch: '拖动来甩动铁球',
   goal: '甩动铁球，在成本虫吃掉你的技术栈之前砸飞它们。',
   over: '技术栈被吃光了！',
-  brag: (score: string) => `我用大铁球砸成本虫，省下了 ${score}。它们自找的。`,
 }
 
 export default words

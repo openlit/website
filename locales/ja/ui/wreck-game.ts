@@ -9,7 +9,6 @@ const words: typeof en = {
   hintTouch: 'ドラッグで鉄球を振る',
   goal: '鉄球を振って、スタックを食べられる前にコスト虫を吹き飛ばそう。',
   over: 'スタックを食べられた！',
-  brag: (score: string) => `コストの虫に鉄球をぶつけて${score}節約しました。自業自得です。`,
 }
 
 export default words

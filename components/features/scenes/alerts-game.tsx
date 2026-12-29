@@ -216,6 +216,7 @@ export default function AlertsGame({ locale, onExit }: { locale: Locale; onExit:
 
   return (
     <GameShell
+      name="alerts"
       game={shell}
       locale={locale}
       t={t}

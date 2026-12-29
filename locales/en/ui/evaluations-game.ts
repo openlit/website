@@ -6,8 +6,6 @@ const words = {
   hintTouch: 'Swipe or tap: left fails, right passes',
   goal: 'Pass the answers that meet every rule on the board. Fail the rest, before time runs out.',
   over: 'Quality hit zero!',
-  brag: (score: string) =>
-    `I judged AI answers against the clock and saved ${score}. The robots are appealing.`,
   newRules: 'NEW RULES',
   late: 'Too slow!',
   wasFine: 'That one was fine!',

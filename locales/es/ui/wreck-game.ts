@@ -9,8 +9,6 @@ const words: typeof en = {
   hintTouch: 'Arrastra para balancear',
   goal: 'Balancea la bola. Aplasta los bichos de gasto antes de que se coman tu stack.',
   over: '¡Se comieron tu stack!',
-  brag: (score: string) =>
-    `Ahorré ${score} lanzando una bola de demolición contra los bichos del gasto. Se lo buscaron.`,
 }
 
 export default words

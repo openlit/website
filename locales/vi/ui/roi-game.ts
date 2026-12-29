@@ -8,8 +8,6 @@ const words: typeof en = {
   hintTouch: 'Kéo để chạy, chạm để đá',
   goal: 'Agent ăn dần ngân sách, đá quý chúng kiếm được sẽ bù lại. Chạy về phía đối diện để giữ xà thăng bằng, kẻo chúng trượt xuống.',
   over: 'Hết ngân sách rồi!',
-  brag: (score: string) =>
-    `Mình đá mấy AI agent ăn lương quá cao khỏi bập bênh và tiết kiệm được ${score}. Phòng nhân sự muốn hỏi chuyện.`,
   lost: 'Mất một agent!',
   paid: 'Hoàn vốn!',
   poor: 'Agent đỏ tốn nhiều hơn kiếm được. Đá nó xuống',

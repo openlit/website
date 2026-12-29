@@ -8,7 +8,6 @@ const words: typeof en = {
   hintTouch: '질문을 밀어서 베세요',
   goal: '질문이 떨어지기 전에 베세요. 같은 색을 셋 이상 이어서 베면 토픽을 찾아요.',
   over: '너무 많이 놓쳤어요!',
-  brag: (score: string) => `AI 질문을 과일처럼 썰어 ${score} 아꼈어요. 불만은 스팸만 있었습니다.`,
   spam: '스팸',
   spamCut: '스팸! −2',
   tipSpam: '빨간 건 스팸이에요. 베지 마세요',

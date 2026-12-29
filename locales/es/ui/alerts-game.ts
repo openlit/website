@@ -8,8 +8,6 @@ const words: typeof en = {
   hintTouch: 'Toca una barra cuando se ponga roja',
   goal: 'Rojo significa que el gasto pasó la línea de alerta. Golpéala antes de que llegue arriba.',
   over: '¡Adiós presupuesto!',
-  brag: (score: string) =>
-    `Aplasté ${score} en picos de gasto de IA antes de que finanzas se diera cuenta.`,
   missed: '¡Tarde!',
   false: '¡Falsa alarma!',
   close: 'Algunas solo se acercan. Espera al rojo',

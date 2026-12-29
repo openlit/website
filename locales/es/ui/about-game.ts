@@ -8,8 +8,6 @@ const words: typeof en = {
   hintTouch: 'Arrastra para guiar el anzuelo',
   goal: 'Cada pez es una llamada de IA. Esquívalos al bajar y péscalos al subir. Los que brillan son gasto inútil.',
   over: '¡Sin sedales!',
-  brag: (score: string) =>
-    `Salí a pescar gasto de IA desperdiciado y saqué ${score}. La factura sorpresa se me escapó.`,
   deep: 'Ahora pesca todo lo que puedas. ¡Las facturas sorpresa rompen el sedal!',
   whale: 'Hay algo grande ahí abajo',
   snap: '¡SEDAL ROTO!',

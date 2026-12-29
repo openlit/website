@@ -9,7 +9,6 @@ const words: typeof en = {
   hintTouch: 'اسحب للتأرجح',
   goal: 'أرجح الكرة، واسحق حشرات التكلفة قبل أن تأكل برجك.',
   over: 'أُكل البرج!',
-  brag: (score: string) => `وفّرت ${score} بضرب حشرات التكلفة بكرة هدم. هي التي جنت على نفسها.`,
 }
 
 export default words

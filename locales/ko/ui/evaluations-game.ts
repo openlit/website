@@ -8,8 +8,6 @@ const words: typeof en = {
   hintTouch: '밀거나 탭하세요. 왼쪽은 실패, 오른쪽은 통과',
   goal: '판에 적힌 규칙을 모두 지킨 답변만 통과. 나머지는 시간 안에 실패로 보내세요.',
   over: '품질이 0이 됐어요!',
-  brag: (score: string) =>
-    `시간에 쫓기며 AI 답변을 심사해 ${score} 아꼈어요. 로봇들이 항소 중입니다.`,
   newRules: '새 규칙',
   late: '너무 늦었어요!',
   wasFine: '그건 괜찮았어요!',

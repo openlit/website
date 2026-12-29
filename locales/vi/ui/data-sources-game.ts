@@ -8,8 +8,6 @@ const words: typeof en = {
   hintTouch: 'Chạm vào ống để xoay',
   goal: 'Nối kho đang sáng tới OpenLIT trước khi hết thanh thời gian. Đi qua tín hiệu để được thêm điểm.',
   over: 'Rò rỉ quá nhiều!',
-  brag: (score: string) =>
-    `Mình làm thợ ống nước dữ liệu không bằng cấp và tiết kiệm được ${score}. Coi chừng trơn trượt.`,
   joined: 'Đã nối!',
   spilled: 'Rò rỉ!',
   two: 'Giờ có thể có hai kho cùng chờ',

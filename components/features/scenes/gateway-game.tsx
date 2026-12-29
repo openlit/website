@@ -726,7 +726,7 @@ export default function GatewayGame({
               {fmt.usd(end.saved, 2)} {w.saved} · {fmt.compact(end.tokens)} {t.tokens}
             </p>
           ) : null}
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-2 px-3">
             <Button
               className="pointer-events-auto"
               onClick={() => {
@@ -736,8 +736,8 @@ export default function GatewayGame({
             >
               {phase === 'over' ? w.again : w.resume}
             </Button>
-            {phase === 'over' && end.saved > 0 ? (
-              <GameShare brag={t.brag(fmt.usd(end.saved, 2))} locale={locale} />
+            {phase === 'over' ? (
+              <GameShare game="gateway" score={end.saved} locale={locale} />
             ) : null}
           </div>
         </div>

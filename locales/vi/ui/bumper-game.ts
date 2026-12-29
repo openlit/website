@@ -8,7 +8,6 @@ const words: typeof en = {
   hintTouch: 'Kéo để lái, chạm để tăng tốc',
   goal: 'Hóa đơn rút cạn ngân sách của agent. Húc chúng rơi để đầy lại.',
   over: 'Hết lượt!',
-  brag: (score: string) => `Mình lái xe điện húc văng ${score} hóa đơn AI. Chưa ai đòi bảo hiểm.`,
   budget: 'ngân sách còn lại',
   overBudget: 'Vượt ngân sách!',
   big: 'Hóa đơn lớn rất nặng. Tăng tốc mà húc!',

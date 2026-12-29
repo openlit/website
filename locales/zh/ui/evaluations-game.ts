@@ -8,7 +8,6 @@ const words: typeof en = {
   hintTouch: '滑动或点按：左边不通过，右边通过',
   goal: '符合牌子上每条规则的回答才通过，其余都不通过。时间有限。',
   over: '质量归零了！',
-  brag: (score: string) => `我掐着表给 AI 的回答当评委，省下了 ${score}。机器人正在上诉。`,
   newRules: '新规则',
   late: '太慢了！',
   wasFine: '这个没问题！',
