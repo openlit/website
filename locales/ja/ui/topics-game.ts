@@ -8,6 +8,8 @@ const words: typeof en = {
   hintTouch: '質問をスワイプで切ろう',
   goal: '落ちる前に質問を切ろう。同じ色を3つ以上続けて切るとトピック発見。',
   over: '逃しすぎた！',
+  brag: (score: string) =>
+    `AIへの質問をフルーツみたいに斬って${score}節約しました。文句を言ったのはスパムだけです。`,
   spam: 'スパム',
   spamCut: 'スパム！−2',
   tipSpam: '赤いのはスパム。切らないで',

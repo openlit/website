@@ -8,6 +8,8 @@ const words: typeof en = {
   hintTouch: 'スワイプかタップ：左は不合格、右は合格',
   goal: 'ボードのルールをすべて満たす回答だけ合格。ほかは時間内に不合格に。',
   over: '品質がゼロに！',
+  brag: (score: string) =>
+    `時間に追われながらAIの回答を審査して${score}節約しました。ロボットたちは控訴中です。`,
   newRules: '新ルール',
   late: 'おそい！',
   wasFine: 'それは合格だった！',

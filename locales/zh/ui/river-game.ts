@@ -11,6 +11,8 @@ const words: typeof en = {
   goal: '收集金币：计量更多，花费更少。飞越红色的调用。',
   collected: (n: string) => `技巧：${n}`,
   over: '超预算了！',
+  brag: (score: string) =>
+    `我和一只背着火箭的水獭一起计量了 ${score} 个 AI token。活儿主要是水獭干的。`,
   paused: '已暂停',
   again: '再玩一次',
   resume: '继续',

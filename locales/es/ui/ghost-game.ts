@@ -10,6 +10,8 @@ const words: typeof en = {
   hintTouch: 'Arrastra para apuntar la luz',
   goal: 'Mantén la luz sobre un fantasma hasta que estalle. Que no se lleven tus monedas.',
   over: '¡Te desvalijaron!',
+  brag: (score: string) =>
+    `Cacé a los fantasmas de un presupuesto de IA y ahorré ${score}. Ya no me asusta ninguna factura.`,
 }
 
 export default words

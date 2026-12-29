@@ -8,6 +8,8 @@ const words: typeof en = {
   hintTouch: 'Toca un tubo para girarlo',
   goal: 'Lleva el almacén iluminado hasta OpenLIT antes de que se agote su barra. Pasa por las señales para ganar más.',
   over: '¡Demasiadas fugas!',
+  brag: (score: string) =>
+    `Ahorré ${score} como plomero de datos sin licencia. Cuidado con los charcos.`,
   joined: '¡Conectado!',
   spilled: '¡Fuga!',
   two: 'Ahora pueden esperar dos almacenes a la vez',

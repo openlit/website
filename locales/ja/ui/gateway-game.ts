@@ -9,6 +9,8 @@ const words: typeof en = {
   hintTouch: 'ドラッグで移動',
   goal: '落ちてくる呼び出しを撃ってコストを削減。定価のまま着地すると予算が減ります。',
   over: '予算オーバー！',
+  brag: (score: string) =>
+    `AIの請求書をブラスターで${score}分撃ち落としました。先に手を出したのは請求書です。`,
   huge: '巨大プロンプト',
   down: (p: string) => `${p}がダウン！フォールバックを取ろう。`,
   up: (p: string) => `${p}が復旧しました。`,

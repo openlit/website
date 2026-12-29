@@ -11,6 +11,8 @@ const words: typeof en = {
   goal: 'Nhặt xu để đo nhiều hơn, chi ít hơn. Bay qua các lượt gọi màu đỏ.',
   collected: (n: string) => `kỹ thuật: ${n}`,
   over: 'Vượt ngân sách!',
+  brag: (score: string) =>
+    `Mình và một chú rái cá gắn tên lửa đã đo ${score} token AI. Rái cá làm gần hết.`,
   paused: 'Tạm dừng',
   again: 'Chơi lại',
   resume: 'Chơi tiếp',

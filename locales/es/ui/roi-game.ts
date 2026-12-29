@@ -8,6 +8,8 @@ const words: typeof en = {
   hintTouch: 'Arrastra para correr, toca para patear',
   goal: 'Los agentes consumen el presupuesto y las gemas que ganan lo rellenan. Corre al lado contrario del peso para nivelar la viga o se caerán.',
   over: '¡Se acabó el presupuesto!',
+  brag: (score: string) =>
+    `Tiré de un subibaja a agentes de IA que cobraban de más y ahorré ${score}. Recursos Humanos quiere hablar conmigo.`,
   lost: '¡Agente perdido!',
   paid: '¡Amortizado!',
   poor: 'Los agentes rojos cuestan más de lo que aportan. Échalos de una patada',

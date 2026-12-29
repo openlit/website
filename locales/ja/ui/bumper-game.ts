@@ -8,6 +8,8 @@ const words: typeof en = {
   hintTouch: 'ドラッグで運転、タップで加速',
   goal: '請求書はそのエージェントの予算を減らす。突き落とせば予算が戻る。',
   over: 'ゲームオーバー！',
+  brag: (score: string) =>
+    `バンパーカーでAIの請求書を${score}分はじき飛ばしました。保険の請求はまだ来ていません。`,
   budget: '残り予算',
   overBudget: '予算オーバー！',
   big: '大きい請求書は重い。加速してぶつかろう！',

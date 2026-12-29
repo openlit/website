@@ -8,6 +8,7 @@ const words: typeof en = {
   hintTouch: '棒が赤くなったらタップ',
   goal: '赤は支出がアラートの線を超えた合図。てっぺんに届く前にたたこう。',
   over: '予算がなくなった！',
+  brag: (score: string) => `経理に気づかれる前に、AIコストの急増を${score}分たたきました。`,
   missed: 'おそい！',
   false: '誤報！',
   close: '近づくだけの棒もある。赤くなるまで待とう',

@@ -6,6 +6,7 @@ const words = {
   hintTouch: 'Tap a shelf to throw your tool',
   goal: 'Give each agent the tool it shows, before it reaches the bench. Tap the tools to swap.',
   over: 'The agents reached the bench!',
+  brag: (score: string) => `I threw tools at AI agents and saved ${score}. They said thank you.`,
   hand: 'IN HAND',
   swap: '⇅ SWAP',
   publish: 'PUBLISH',

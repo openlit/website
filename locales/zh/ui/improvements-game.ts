@@ -8,6 +8,7 @@ const words: typeof en = {
   hintTouch: '拖到漏点上，按住敲锤',
   goal: '每个漏点都是浪费。先堵最贵的，倍数就会上涨。别让金库见底。',
   over: '金库见底了！',
+  brag: (score: string) => `我抡锤子堵预算漏洞，省下了 ${score}。别告诉水管工。`,
   tank: '剩余预算',
   next: '最贵的漏点',
   undone: '又漏了！',

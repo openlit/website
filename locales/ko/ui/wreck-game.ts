@@ -9,6 +9,8 @@ const words: typeof en = {
   hintTouch: '드래그로 휘두르기',
   goal: '쇠공을 휘둘러 비용 벌레가 스택을 먹기 전에 날려 버리세요.',
   over: '스택이 다 먹혔어요!',
+  brag: (score: string) =>
+    `비용 벌레에게 철구를 휘둘러 ${score} 아꼈어요. 벌레들이 자초한 일이에요.`,
 }
 
 export default words

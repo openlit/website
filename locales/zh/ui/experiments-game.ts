@@ -7,6 +7,7 @@ const words: typeof en = {
   hintTouch: '点一个模型就换上它',
   goal: '模型要配路况：好走用小的，陡坡用大的。正好在分界处更换会加速，别被基线甩开。',
   over: '基线跑远了！',
+  brag: (score: string) => `我在比赛途中换 AI 模型，省下了 ${score}。维修组要求加薪。`,
   lead: '领先',
   sizes: ['小', '中', '大'],
   baseline: '基线',

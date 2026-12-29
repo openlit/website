@@ -10,6 +10,22 @@ const words: typeof en = {
   again: 'もう一度遊ぶ',
   resume: '続ける',
   exit: 'ゲームを終了',
+  share: {
+    button: 'シェア',
+    menu: 'スコアをシェア',
+    copy: 'メッセージをコピー',
+    more: 'その他のアプリ',
+    copied: 'コピーしました',
+    notCopied: 'コピーできませんでした',
+    message: {
+      x: (brag: string) => `${brag}このスコアを超えてみて：`,
+      linkedin: (brag: string) =>
+        `キャリアに関するご報告です。${brag}\n\nブラウザゲームの話ですが、職務経歴書に書くつもりです。このスコアを超えられますか？`,
+      reddit: (brag: string) => `${brag}このブラウザゲームで私のスコアを超えられる人はいますか？`,
+      whatsapp: (brag: string) => `${brag}このスコアは超えられないと思うな 😏`,
+      telegram: (brag: string) => `🕹️ ${brag}次はあなたの番です。`,
+    },
+  },
 }
 
 export default words

@@ -8,6 +8,7 @@ const words: typeof en = {
   hintTouch: 'Chạm bên trái hoặc phải để gạt',
   goal: 'Mỗi cú chạm ghi lại token. Làm đầy gói, rồi bắn bóng qua cổng lên gói tiếp theo.',
   over: 'Hết bóng rồi!',
+  brag: (score: string) => `Mình chơi pinball, tiết kiệm được ${score} và gọi đó là lập ngân sách.`,
   open: 'CỔNG MỞ!',
   shoot: 'Bắn bóng qua cổng để lên gói tiếp theo',
   top: 'Tầng cao nhất! Làm đầy để trúng lớn',

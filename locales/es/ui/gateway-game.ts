@@ -9,6 +9,7 @@ const words: typeof en = {
   hintTouch: 'Arrastra para moverte',
   goal: 'Dispara a las llamadas que caen para bajar su costo. Las que caen a precio completo se comen tu presupuesto.',
   over: '¡Sin presupuesto!',
+  brag: (score: string) => `Le quité ${score} a una factura de IA a disparos. Empezó ella.`,
   huge: 'PROMPT GIGANTE',
   down: (p: string) => `¡${p} se cayó! Atrapa el respaldo.`,
   up: (p: string) => `${p} ya funciona.`,

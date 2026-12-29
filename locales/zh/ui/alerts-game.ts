@@ -8,6 +8,7 @@ const words: typeof en = {
   hintTouch: '柱子变红就点它',
   goal: '变红说明花费越过了告警线。在它冲到顶之前敲下去。',
   over: '预算花光了！',
+  brag: (score: string) => `我赶在财务发现之前，敲掉了 ${score} 的 AI 开支尖峰。`,
   missed: '太晚了！',
   false: '误报！',
   close: '有些只是接近，等变红再敲',

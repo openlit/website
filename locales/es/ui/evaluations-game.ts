@@ -8,6 +8,8 @@ const words: typeof en = {
   hintTouch: 'Desliza o toca: izquierda rechaza, derecha aprueba',
   goal: 'Aprueba las que cumplen todas las reglas del tablero. Rechaza el resto antes de que acabe el tiempo.',
   over: '¡La calidad llegó a cero!',
+  brag: (score: string) =>
+    `Juzgué respuestas de IA contrarreloj y ahorré ${score}. Los robots van a apelar.`,
   newRules: 'REGLAS NUEVAS',
   late: '¡Muy lento!',
   wasFine: '¡Esa estaba bien!',

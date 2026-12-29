@@ -6,6 +6,7 @@ const words = {
   hintTouch: 'Tap a pipe to turn it',
   goal: 'Lead the lit store to OpenLIT before its bar runs out. Pick up signals for more.',
   over: 'Too many spills!',
+  brag: (score: string) => `I saved ${score} as an unlicensed data plumber. Mind the puddles.`,
   joined: 'Connected!',
   spilled: 'Spilled!',
   two: 'Two stores can ask at once now',

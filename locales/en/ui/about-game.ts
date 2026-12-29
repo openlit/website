@@ -6,6 +6,8 @@ const words = {
   hintTouch: 'Drag to steer the hook',
   goal: 'Every fish is an AI call. Dodge them on the way down, catch them on the way up. Glowing ones are wasted spend.',
   over: 'Out of lines!',
+  brag: (score: string) =>
+    `I went fishing for wasted AI spend and reeled in ${score}. The surprise bill got away.`,
   deep: 'Now catch all you can. Surprise bills snap the line!',
   whale: 'Something big is swimming down there',
   snap: 'LINE SNAPPED!',

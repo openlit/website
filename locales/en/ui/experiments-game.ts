@@ -5,6 +5,8 @@ const words = {
   hintTouch: 'Tap a model to change to it',
   goal: 'Match the model to the road: small for easy, big for steep. Change right on the line for a boost, and stay ahead of the baseline.',
   over: 'The baseline got away!',
+  brag: (score: string) =>
+    `I swapped AI models mid-race and saved ${score}. The pit crew wants a raise.`,
   lead: 'lead',
   sizes: ['Small', 'Medium', 'Big'],
   baseline: 'baseline',

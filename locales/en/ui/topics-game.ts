@@ -6,6 +6,8 @@ const words = {
   hintTouch: 'Swipe through the questions',
   goal: 'Slash the questions before they fall. Three or more of one color in a row is a topic found.',
   over: 'Too many got away!',
+  brag: (score: string) =>
+    `I sliced AI questions like fruit and saved ${score}. Only the spam complained.`,
   spam: 'SPAM',
   spamCut: 'Spam! −2',
   tipSpam: 'Red ones are spam. Don’t cut them',

@@ -7,6 +7,8 @@ const words: typeof en = {
   hintTouch: 'Toca un modelo para cambiar',
   goal: 'Elige el modelo para cada tramo: pequeño si es fácil, grande si es cuesta. Cambia justo en la línea para acelerar y ve por delante de la línea base.',
   over: '¡La línea base se escapó!',
+  brag: (score: string) =>
+    `Cambié de modelo de IA en plena carrera y ahorré ${score}. Los mecánicos piden un aumento.`,
   lead: 'ventaja',
   sizes: ['Pequeño', 'Mediano', 'Grande'],
   baseline: 'línea base',

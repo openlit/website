@@ -6,6 +6,7 @@ const words = {
   hintTouch: 'Tap a bar when it turns red',
   goal: 'Red means spend has crossed the alert line. Hit it before it reaches the top.',
   over: 'The budget is gone!',
+  brag: (score: string) => `I whacked ${score} of AI spending spikes before finance noticed.`,
   missed: 'Too late!',
   false: 'False alarm!',
   close: 'Some only come close. Wait for red',

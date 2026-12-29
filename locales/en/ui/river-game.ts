@@ -9,6 +9,8 @@ const words = {
   goal: 'Grab the coins to measure more and spend less. Fly over the red calls.',
   collected: (n: string) => `techniques: ${n}`,
   over: 'Over budget!',
+  brag: (score: string) =>
+    `An otter on rocket boosters and I measured ${score} AI tokens. The otter did most of the work.`,
   paused: 'Paused',
   again: 'Play again',
   resume: 'Keep going',

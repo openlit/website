@@ -9,6 +9,7 @@ const words: typeof en = {
   hintTouch: '拖动来移动',
   goal: '击中落下的调用，砍掉成本。原价落地的调用会吃掉你的预算。',
   over: '超预算了！',
+  brag: (score: string) => `我用激光枪从 AI 账单上打掉了 ${score}。是账单先动的手。`,
   huge: '超长提示词',
   down: (p: string) => `${p} 宕机了！接住故障转移。`,
   up: (p: string) => `${p} 已恢复。`,

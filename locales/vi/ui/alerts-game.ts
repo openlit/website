@@ -8,6 +8,8 @@ const words: typeof en = {
   hintTouch: 'Chạm vào cột khi nó chuyển đỏ',
   goal: 'Màu đỏ nghĩa là chi tiêu đã vượt ngưỡng cảnh báo. Đập trước khi nó chạm đỉnh.',
   over: 'Hết sạch ngân sách!',
+  brag: (score: string) =>
+    `Mình đã đập ${score} chi phí AI tăng vọt trước khi phòng tài chính kịp nhận ra.`,
   missed: 'Muộn rồi!',
   false: 'Báo động nhầm!',
   close: 'Có cột chỉ tới gần. Hãy đợi màu đỏ',

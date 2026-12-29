@@ -10,6 +10,7 @@ const words: typeof en = {
   hintTouch: '拖动来瞄准灯光',
   goal: '用灯光照住幽灵，直到它爆开。别让它们把金币搬走。',
   over: '金币被偷光了！',
+  brag: (score: string) => `我抓住了 AI 预算里闹事的鬼，省下了 ${score}。现在什么账单都吓不倒我。`,
 }
 
 export default words

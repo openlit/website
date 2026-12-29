@@ -10,6 +10,8 @@ const words: typeof en = {
   hintTouch: 'ドラッグして光を向けよう',
   goal: 'はじけるまでゴーストに光を当て続けよう。コインを持ち去られないように。',
   over: '全部盗まれた！',
+  brag: (score: string) =>
+    `AI予算に取りついたおばけを退治して${score}節約しました。もうどんな請求書も怖くありません。`,
 }
 
 export default words

@@ -8,6 +8,8 @@ const words: typeof en = {
   hintTouch: 'Toca un estante para lanzar tu herramienta',
   goal: 'Dale a cada agente la herramienta que pide antes de que llegue al banco. Toca las herramientas para cambiarlas.',
   over: '¡Los agentes llegaron al banco!',
+  brag: (score: string) =>
+    `Les lancé herramientas a unos agentes de IA y ahorré ${score}. Me dieron las gracias.`,
   hand: 'EN MANO',
   swap: '⇅ CAMBIAR',
   publish: 'PUBLICAR',

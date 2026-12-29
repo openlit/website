@@ -10,6 +10,8 @@ const words: typeof en = {
   hintTouch: 'Kéo để rọi đèn',
   goal: 'Giữ ánh đèn trên con ma cho đến khi nó nổ. Đừng để chúng mang xu đi.',
   over: 'Bị vét sạch!',
+  brag: (score: string) =>
+    `Mình săn đám ma ám ngân sách AI và tiết kiệm được ${score}. Giờ hóa đơn nào mình cũng không sợ.`,
 }
 
 export default words

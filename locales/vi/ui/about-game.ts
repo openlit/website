@@ -8,6 +8,8 @@ const words: typeof en = {
   hintTouch: 'Kéo để lái lưỡi câu',
   goal: 'Mỗi con cá là một lượt gọi AI. Né chúng khi thả xuống, bắt chúng khi kéo lên. Con phát sáng là khoản chi lãng phí.',
   over: 'Hết dây câu rồi!',
+  brag: (score: string) =>
+    `Mình đi câu chi phí AI lãng phí và kéo lên được ${score}. Hóa đơn bất ngờ thì sổng mất.`,
   deep: 'Giờ bắt càng nhiều càng tốt. Hóa đơn bất ngờ sẽ làm đứt dây!',
   whale: 'Có con gì rất to dưới đó',
   snap: 'ĐỨT DÂY!',

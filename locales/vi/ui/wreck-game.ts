@@ -9,6 +9,8 @@ const words: typeof en = {
   hintTouch: 'Kéo để vung',
   goal: 'Vung quả cầu. Đập bay bọ chi phí trước khi chúng ăn hết stack của bạn.',
   over: 'Stack bị ăn hết rồi!',
+  brag: (score: string) =>
+    `Mình vung quả cầu sắt vào lũ bọ chi phí và tiết kiệm được ${score}. Tại chúng cả.`,
 }
 
 export default words

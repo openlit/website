@@ -8,6 +8,8 @@ const words: typeof en = {
   hintTouch: 'パイプをタップして回す',
   goal: '時間切れの前に、光るストアを OpenLIT につなごう。シグナルを通ると得点アップ。',
   over: 'こぼしすぎた！',
+  brag: (score: string) =>
+    `無免許のデータ配管工として${score}節約しました。足元の水たまりにご注意を。`,
   joined: 'つながった！',
   spilled: 'こぼれた！',
   two: '2つのストアが同時に待つことも',
