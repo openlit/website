@@ -10,6 +10,7 @@
   // Every deploy puts the site on these names, replacing their DNS records.
   "routes": [
     { "pattern": "openlit.io", "custom_domain": true },
+    // Only redirects to the name above (lib/prebuilt.ts).
     { "pattern": "www.openlit.io", "custom_domain": true },
   ],
   "assets": {
