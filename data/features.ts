@@ -1714,7 +1714,7 @@ export function featureShot(slug: string, theme: 'dark' | 'light') {
   }
 }
 
-export const FEATURES_UPDATED = '2026-12-24'
+export const FEATURES_UPDATED = '2026-12-29'
 
 /** The /features page's own words. */
 export const FEATURES_INDEX = {

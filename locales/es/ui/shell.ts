@@ -23,6 +23,8 @@ const words: typeof en = {
   searchPlaceholder: 'Busca páginas, blog, comparativas…',
   searchGroups: { Page: 'Páginas', Compare: 'Comparativas', Blog: 'Blog', Docs: 'Docs' },
   noResults: 'Sin resultados',
+  searchFailed: 'No se pudo cargar la búsqueda.',
+  tryAgain: 'Reintentar',
   close: 'Cerrar',
   closeNamed: (name: string) => `Cerrar ${name}`,
   openMenu: 'Abrir menú',

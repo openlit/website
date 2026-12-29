@@ -23,6 +23,8 @@ const words: typeof en = {
   searchPlaceholder: '搜索页面、博客、对比…',
   searchGroups: { Page: '页面', Compare: '对比', Blog: '博客', Docs: '文档' },
   noResults: '没有结果',
+  searchFailed: '搜索未能加载。',
+  tryAgain: '重试',
   close: '关闭',
   closeNamed: (name: string) => `关闭${name}`,
   openMenu: '打开菜单',

@@ -11,7 +11,7 @@ import { LANG_TAG, LOCALES, localePath } from 'lib/i18n/config'
 /*
  * Every page a search engine should index, at its canonical address, with the day its
  * content last changed. No priority or changefreq: Google ignores both, and trusts
- * lastmod only while it is true, so a page with no known date gets none.
+ * lastmod only while it is true, so a page that prints a date gives the same one here.
  */
 
 const SITE = siteMetadata.siteUrl.replace(/\/$/, '')
@@ -45,20 +45,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const guideDates = BEST_GUIDES.map((guide) => guide.updated)
 
   return [
-    ...translated('/', newest(HOME_UPDATED, REBUILT)),
-    ...translated('/features', newest(FEATURES_UPDATED, REBUILT)),
-    ...FEATURES.flatMap((feature) =>
-      translated(`/features/${feature.slug}`, newest(FEATURES_UPDATED, REBUILT))
-    ),
+    ...translated('/', HOME_UPDATED),
+    ...translated('/features', FEATURES_UPDATED),
+    ...FEATURES.flatMap((feature) => translated(`/features/${feature.slug}`, FEATURES_UPDATED)),
     ...translated('/pricing', REBUILT),
-    ...translated('/compare', newest(COMPARE_UPDATED, REBUILT)),
+    ...translated('/compare', COMPARE_UPDATED),
     ...competitors.flatMap((competitor) =>
-      translated(`/compare/${competitor.slug}`, newest(COMPARE_UPDATED, REBUILT))
+      translated(`/compare/${competitor.slug}`, COMPARE_UPDATED)
     ),
-    ...translated('/guides', newest(...guideDates, REBUILT)),
-    ...BEST_GUIDES.flatMap((guide) =>
-      translated(`/guides/${guide.slug}`, newest(guide.updated, REBUILT))
-    ),
+    ...translated('/guides', newest(...guideDates)),
+    ...BEST_GUIDES.flatMap((guide) => translated(`/guides/${guide.slug}`, guide.updated)),
     ...['/about-us', '/contact', '/sandbox'].flatMap((path) => translated(path, REBUILT)),
     ...['/privacy-policy', '/terms'].flatMap((path) => translated(path, LEGAL_UPDATED)),
 

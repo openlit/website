@@ -337,7 +337,7 @@ const COMMON_CRITERIA = [
   },
 ]
 
-const UPDATED = '2026-11-18'
+const UPDATED = '2026-12-29'
 
 const BEST_GUIDES: BestGuide[] = [
   {

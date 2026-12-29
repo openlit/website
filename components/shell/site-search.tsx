@@ -33,18 +33,21 @@ export function useSiteSearch() {
 const loadDialog = () => import('./site-search-dialog')
 const SearchDialog = dynamic(loadDialog, { ssr: false })
 
-// What it searches (app/search.json) is fetched once. A failed fetch is tried again
-// the next time.
-let items: Promise<SearchItem[]> | undefined
+/** What it searches, or 'failed' when that didn't load. */
+export type Found = SearchItem[] | 'failed'
+
+// Fetched once, from app/search.json. A failed fetch is tried again the next time.
+let items: Promise<Found> | undefined
 const loadItems = () =>
   (items ??= fetch('/search.json')
     .then((response) => {
       if (!response.ok) throw new Error(`/search.json answered ${response.status}`)
       return response.json() as Promise<SearchItem[]>
     })
-    .catch(() => {
+    .catch((error: unknown): Found => {
+      console.error('Search did not load', error)
       items = undefined
-      return []
+      return 'failed'
     }))
 
 // Hovering or focusing a search button fetches both ahead of the click.
@@ -55,18 +58,6 @@ const preload = () => {
 
 export function SiteSearchProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false)
-  /** Undefined while they load. */
-  const [found, setFound] = useState<SearchItem[]>()
-
-  useEffect(() => {
-    if (!open) return
-    let current = true
-    void loadItems().then((list) => current && setFound(list))
-    return () => {
-      current = false
-    }
-  }, [open])
-
   const openSearch = useCallback(() => setOpen(true), [])
   const closeSearch = useCallback(() => setOpen(false), [])
 
@@ -89,7 +80,7 @@ export function SiteSearchProvider({ children }: { children: ReactNode }) {
   return (
     <SearchContext.Provider value={value}>
       {children}
-      {open ? <SearchDialog open={open} onOpenChange={setOpen} items={found} /> : null}
+      {open ? <SearchDialog open={open} onOpenChange={setOpen} load={loadItems} /> : null}
     </SearchContext.Provider>
   )
 }

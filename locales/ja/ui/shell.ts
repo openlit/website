@@ -23,6 +23,8 @@ const words: typeof en = {
   searchPlaceholder: 'ページ、ブログ、比較を検索…',
   searchGroups: { Page: 'ページ', Compare: '比較', Blog: 'ブログ', Docs: 'ドキュメント' },
   noResults: '該当なし',
+  searchFailed: '検索を読み込めませんでした。',
+  tryAgain: '再試行',
   close: '閉じる',
   closeNamed: (name: string) => `${name}を閉じる`,
   openMenu: 'メニューを開く',

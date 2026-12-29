@@ -509,6 +509,8 @@
     "words.searchGroups.Blog": "69e22757",
     "words.searchGroups.Docs": "d900cf74",
     "words.noResults": "cb8d3cac",
+    "words.searchFailed": "882efb4b",
+    "words.tryAgain": "515135e1",
     "words.close": "01c5189c",
     "words.closeNamed": "98bcd951",
     "words.openMenu": "d4cf27ff",

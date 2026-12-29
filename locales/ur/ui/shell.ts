@@ -23,6 +23,8 @@ const words: typeof en = {
   searchPlaceholder: 'صفحات، بلاگ، موازنے تلاش کریں…',
   searchGroups: { Page: 'صفحات', Compare: 'موازنے', Blog: 'بلاگ', Docs: 'ڈاکس' },
   noResults: 'کوئی نتیجہ نہیں ملا',
+  searchFailed: 'تلاش لوڈ نہیں ہو سکی۔',
+  tryAgain: 'دوبارہ کوشش کریں',
   close: 'بند کریں',
   closeNamed: (name: string) => `${name} بند کریں`,
   openMenu: 'مینو کھولیں',

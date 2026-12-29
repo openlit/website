@@ -13,6 +13,8 @@ import { authorizationServerMetadata, protectedResourceMetadata } from './oauth-
 import { authorizeResult, tokenResult } from './oauth-handlers.ts'
 import { handlePublicApi } from './public-api.ts'
 import { scopeNames } from './scopes.ts'
+import { GET as searchJson } from '../../app/search.json/route.ts'
+import { FEATURES } from '../../data/features.ts'
 import { CONTACT_MARKDOWN, PRIVACY_MARKDOWN, SANDBOX_MARKDOWN, plainLength } from './trust-copy.ts'
 import { HOME_OVERVIEW, overviewPlainText } from '../../constants/home-overview.ts'
 
@@ -259,4 +261,21 @@ test('a blog post reads well as Markdown', () => {
   assert.match(markdown, /https:\/\/www\.youtube\.com\/watch\?v=abc/)
   assert.doesNotMatch(markdown, /<YoutubeEmbed|\]\(\//)
   assert.match(postLinks([post]), /\(https:\/\/openlit\.io\/blogs\/a-post\.md\)/)
+})
+
+test('search.json lists every kind of page as JSON, and stays out of search engines', async () => {
+  const response = searchJson()
+  assert.equal(response.status, 200)
+  assert.match(response.headers.get('content-type') ?? '', /^application\/json/)
+  assert.equal(response.headers.get('x-robots-tag'), 'noindex')
+  const items = (await response.json()) as Record<string, string>[]
+  for (const item of items) {
+    assert.ok(item.id && item.title && item.category, JSON.stringify(item))
+    assert.match(item.href, item.external ? /^https:/ : /^\//)
+  }
+  assert.equal(new Set(items.map((item) => item.id)).size, items.length)
+  const pages = items.map((item) => item.href)
+  for (const page of ['/', '/pricing', ...FEATURES.map((f) => `/features/${f.slug}`)]) {
+    assert.ok(pages.includes(page), `${page} can't be found by search`)
+  }
 })
