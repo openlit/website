@@ -1,11 +1,19 @@
 import { MARKDOWN_NOT_FOUND_HEADERS, markdownNotFoundBody } from 'lib/agent/not-found-markdown'
 import { allBlogs } from 'lib/posts'
 import { postMarkdown } from 'lib/llms/blog'
-import { getMarkdownBySlug } from 'lib/llms/pages'
+import { getMarkdownBySlug, markdownSlugs } from 'lib/llms/pages'
 import { textResponse } from 'lib/llms/response'
 
 type Params = {
   params: Promise<{ slug?: string[] }>
+}
+
+// Every Markdown copy is built once per deploy. Anything else is a 404, written on request.
+export const dynamic = 'force-static'
+
+export function generateStaticParams() {
+  const posts = allBlogs.filter((post) => !post.draft).map((post) => ['blogs', post.slug])
+  return [...markdownSlugs(), ...posts].map((slug) => ({ slug }))
 }
 
 /** /blogs/<slug>: the post itself. */

@@ -2,6 +2,8 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   // The site runs as a Worker built by OpenNext (yarn deploy), behind worker.ts.
   "main": "worker.ts",
+  // Turns the built pages into files worker.ts can send by itself.
+  "build": { "command": "node scripts/prebuilt-pages.mjs" },
   "name": "website",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],

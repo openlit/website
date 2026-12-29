@@ -11,6 +11,11 @@ export async function generateMetadata({ params }: LocaleProps) {
   }
 }
 
+/** Built once per language: worker.ts answers missing pages with it (scripts/prebuilt-pages.mjs). */
+export function generateStaticParams() {
+  return [{ notFound: ['not-found'] }]
+}
+
 // Catch-all so unknown /<code>/… URLs render not-found.tsx inside that language's shell.
 export default function CatchAllNotFound() {
   notFound()

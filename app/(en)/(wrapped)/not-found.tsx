@@ -3,7 +3,7 @@ import NotFoundContent from '@/components/not-found-content'
 import { NOT_FOUND } from '@/data/not-found'
 
 export const metadata: Metadata = {
-  title: NOT_FOUND.metaTitle,
+  title: { absolute: NOT_FOUND.metaTitle },
   robots: { index: false, follow: true },
 }
 
