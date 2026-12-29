@@ -37,7 +37,7 @@ One entry in `data/` makes the page, and with it the metadata, JSON-LD, sitemap,
 **A feature** (`/features/<slug>`)
 
 1. **Words:** add it to `FEATURES` in `data/features.ts`, within the lengths its types give. Update the number of tools in `FEATURES_INDEX.sub` and bump `FEATURES_UPDATED`.
-2. **Scene:** `components/features/scenes/<slug>.tsx`, listed in `scenes/index.tsx`. It shows the feature itself at work. A game is a bonus: only if it's fun, is about the feature, has a score, and the player starts it.
+2. **Scene:** `components/features/scenes/<slug>.tsx`, listed in `scenes/index.tsx`. It shows the feature itself at work. A game is a bonus: only if it's fun, is about the feature, has a score, and the player starts it. Name it in `GAME_PAGES` (`lib/score.ts`) and give it a name and a `brag` in `locales/en/ui/game.ts`, then `node --experimental-strip-types scripts/score-cards.mjs` draws the card its shared scores show.
 3. **Screenshots:** the one panel of the product that shows its value, light and dark, as `public/static/images/features/screens/<slug>-<theme>-<960|1600>.webp`, with its size in `SHOT_SIZE`.
 4. **Links:** name it in the `related` of two or three features. If a plan limits it, add it to `data/pricing.ts`.
 5. **Languages:** all seven (`locales/README.md`), then `node scripts/og-images.mjs` for the share images.
@@ -63,7 +63,7 @@ One entry in `data/` makes the page, and with it the metadata, JSON-LD, sitemap,
 3. `yarn verify`, then `yarn lighthouse /<page>`.
 4. Open `/<page>.md` and find the page in `/llms.txt` and `/sitemap.xml`.
 
-A new kind of page needs those four outputs wired up once (`lib/llms/pages.ts`, `app/sitemap.ts`, `lib/search-index.ts`, `next.config.js` for `.md`), with a test, and its own list here.
+A new kind of page needs those four outputs wired up once (`lib/llms/pages.ts`, `app/sitemap.ts`, `lib/search-index.ts`, `next.config.js` for `.md`), with a test, and its own list here. Shared game scores (`/play/<game>/<score>`, `lib/score-page.ts`) are the exception: there's no end of them, so they're `noindex` and in none of the four.
 
 ## Working here
 

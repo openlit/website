@@ -4,10 +4,12 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent, type React
 import { XIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useAway, type bestScore } from '@/components/home/game-kit'
+import { GameShare } from '@/components/home/game-share'
 import { pixelFont } from '@/components/home/pixel-font'
 import { hasPixelFont, type Locale } from 'lib/i18n/config'
 import { numbers } from 'lib/i18n/numbers'
 import { words } from 'lib/i18n/words'
+import type { GameName } from 'lib/score'
 import en from '@/locales/en/ui/game'
 import { cn } from 'lib/utils'
 
@@ -77,6 +79,7 @@ export function useGame(store: ReturnType<typeof bestScore>, restart: () => void
 }
 
 export function GameShell({
+  name,
   game,
   locale,
   t,
@@ -86,10 +89,17 @@ export function GameShell({
   onRelease,
   onExit,
 }: {
+  name: GameName
   game: ReturnType<typeof useGame>
   locale: Locale
   /** The game's own words. */
-  t: { name: string; hint: string; hintTouch: string; goal: string; over: string }
+  t: {
+    name: string
+    hint: string
+    hintTouch: string
+    goal: string
+    over: string
+  }
   /** What the number at the start of the top row counts, if the game has one. */
   count?: ReactNode
   canvasClass: string
@@ -208,15 +218,18 @@ export function GameShell({
               ) : null}
             </p>
           ) : null}
-          <Button
-            className="pointer-events-auto"
-            onClick={() => {
-              act()
-              box.current?.focus({ preventScroll: true })
-            }}
-          >
-            {phase === 'over' ? g.again : g.resume}
-          </Button>
+          <div className="flex flex-wrap items-center justify-center gap-2 px-3">
+            <Button
+              className="pointer-events-auto"
+              onClick={() => {
+                act()
+                box.current?.focus({ preventScroll: true })
+              }}
+            >
+              {phase === 'over' ? g.again : g.resume}
+            </Button>
+            {phase === 'over' ? <GameShare game={name} score={end.saved} locale={locale} /> : null}
+          </div>
         </div>
       ) : null}
     </div>

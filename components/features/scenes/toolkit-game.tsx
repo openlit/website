@@ -253,6 +253,7 @@ export default function ToolkitGame({ locale, onExit }: { locale: Locale; onExit
 
   return (
     <GameShell
+      name="toolkit"
       game={shell}
       locale={locale}
       t={t}

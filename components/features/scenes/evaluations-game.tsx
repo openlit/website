@@ -314,6 +314,7 @@ export default function EvaluationsGame({
 
   return (
     <GameShell
+      name="evaluations"
       game={shell}
       locale={locale}
       t={t}

@@ -292,6 +292,7 @@ export default function ExperimentsGame({
 
   return (
     <GameShell
+      name="experiments"
       game={shell}
       locale={locale}
       t={t}

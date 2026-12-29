@@ -522,6 +522,7 @@ export default function WreckGame({
 
   return (
     <GameShell
+      name="wreck"
       game={shell}
       locale={locale}
       t={t}

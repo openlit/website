@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { prefersReducedMotion } from 'lib/motion'
 import { XIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { GameShare } from '@/components/home/game-share'
 import {
   age,
   bake,
@@ -725,15 +726,20 @@ export default function GatewayGame({
               {fmt.usd(end.saved, 2)} {w.saved} · {fmt.compact(end.tokens)} {t.tokens}
             </p>
           ) : null}
-          <Button
-            className="pointer-events-auto"
-            onClick={() => {
-              act()
-              box.current?.focus({ preventScroll: true })
-            }}
-          >
-            {phase === 'over' ? w.again : w.resume}
-          </Button>
+          <div className="flex flex-wrap items-center justify-center gap-2 px-3">
+            <Button
+              className="pointer-events-auto"
+              onClick={() => {
+                act()
+                box.current?.focus({ preventScroll: true })
+              }}
+            >
+              {phase === 'over' ? w.again : w.resume}
+            </Button>
+            {phase === 'over' ? (
+              <GameShare game="gateway" score={end.saved} locale={locale} />
+            ) : null}
+          </div>
         </div>
       ) : null}
     </div>

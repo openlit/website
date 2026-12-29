@@ -53,7 +53,8 @@ export function Menu({
         side={side === 'right' && dirOf(locale) === 'rtl' ? 'left' : side}
         align={side === 'right' ? 'end' : align}
         sideOffset={side === 'right' ? 8 : 4}
-        className="outline-hidden z-50 m-0 min-w-56 origin-top rounded-lg border border-shell-border bg-shell-bg p-1 text-shell-fg shadow-lg"
+        // Pressable even where what's around the trigger lets presses through (a game's end screen).
+        className="outline-hidden pointer-events-auto z-50 m-0 min-w-56 origin-top rounded-lg border border-shell-border bg-shell-bg p-1 text-shell-fg shadow-lg"
       >
         {children}
       </MenuContent>

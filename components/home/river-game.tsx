@@ -22,6 +22,7 @@ import {
 } from 'lib/river-game'
 import { cn } from 'lib/utils'
 import { age, bake, bestScore, keysElsewhere, useAway } from './game-kit'
+import { GameShare } from './game-share'
 import { pixelFont } from './pixel-font'
 import { FAR, H, NARROW_VW, NARROW_VX, NEAR, peak, VW, VX, W, WATER } from './river-land'
 
@@ -741,15 +742,20 @@ export default function RiverGame({
               {fmt.int(end.tokens)} {t.score} · {t.collected(fmt.int(end.collected))}
             </p>
           ) : null}
-          <Button
-            className="pointer-events-auto"
-            onClick={() => {
-              act()
-              box.current?.focus({ preventScroll: true })
-            }}
-          >
-            {phase === 'over' ? t.again : t.resume}
-          </Button>
+          <div className="flex flex-wrap items-center justify-center gap-2 px-3">
+            <Button
+              className="pointer-events-auto"
+              onClick={() => {
+                act()
+                box.current?.focus({ preventScroll: true })
+              }}
+            >
+              {phase === 'over' ? t.again : t.resume}
+            </Button>
+            {phase === 'over' ? (
+              <GameShare game="river" score={end.tokens} locale={locale} />
+            ) : null}
+          </div>
         </div>
       ) : null}
     </div>

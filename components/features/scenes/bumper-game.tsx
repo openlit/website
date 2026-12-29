@@ -352,6 +352,7 @@ export default function BumperGame({ locale, onExit }: { locale: Locale; onExit:
 
   return (
     <GameShell
+      name="bumper"
       game={shell}
       locale={locale}
       t={t}

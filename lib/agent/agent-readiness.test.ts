@@ -14,6 +14,7 @@ import { authorizeResult, tokenResult } from './oauth-handlers.ts'
 import { handlePublicApi } from './public-api.ts'
 import { scopeNames } from './scopes.ts'
 import { GET as searchJson } from '../../app/search.json/route.ts'
+import { answerScore } from '../score-page.ts'
 import { FEATURES } from '../../data/features.ts'
 import { CONTACT_MARKDOWN, PRIVACY_MARKDOWN, SANDBOX_MARKDOWN, plainLength } from './trust-copy.ts'
 import { HOME_OVERVIEW, overviewPlainText } from '../../constants/home-overview.ts'
@@ -278,4 +279,11 @@ test('search.json lists every kind of page as JSON, and stays out of search engi
   for (const page of ['/', '/pricing', ...FEATURES.map((f) => `/features/${f.slug}`)]) {
     assert.ok(pages.includes(page), `${page} can't be found by search`)
   }
+})
+
+test('a shared game score links to its game without JavaScript, and stays out of search', async () => {
+  const request = new Request('https://openlit.io/play/alerts/265')
+  const page = await answerScore(request, { fetch: async () => new Response() })
+  assert.equal(page?.headers.get('x-robots-tag'), 'noindex')
+  assert.match((await page?.text()) ?? '', /<a href="\/features\/alerts">\$265 in Whack-a-Spike/)
 })
