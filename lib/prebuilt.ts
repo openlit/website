@@ -43,6 +43,13 @@ const PLAIN_PATH = /^(\/[\w.~-]+)+$/
 const own = <T>(record: Record<string, T> | undefined, key: string) =>
   record && Object.hasOwn(record, key) ? record[key] : undefined
 
+/** One address per page: www.openlit.io/pricing → openlit.io/pricing, for good. */
+function toMainAddress(url: URL) {
+  const to = new URL(url)
+  to.hostname = url.hostname.slice('www.'.length)
+  return new Response(null, { status: 308, headers: { location: to.href } })
+}
+
 let nextPaths: RegExp | undefined
 
 export async function answerPrebuilt(
@@ -52,9 +59,11 @@ export async function answerPrebuilt(
 ): Promise<Response | null> {
   const asked = request.headers
   if (request.method !== 'GET' && request.method !== 'HEAD') return null
+  const url = new URL(request.url)
+  if (url.hostname.startsWith('www.')) return toMainAddress(url)
   if (NEXT_HEADERS.some((name) => asked.has(name))) return null
   if (PREVIEW_COOKIE.test(asked.get('cookie') ?? '')) return null
-  const { hostname, pathname } = new URL(request.url)
+  const { hostname, pathname } = url
   if (isPreviewHost(hostname)) return null
 
   const send = async (file: string, status: number, headers: Record<string, string>) => {

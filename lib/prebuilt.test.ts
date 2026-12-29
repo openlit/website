@@ -123,6 +123,29 @@ test('what needs a decision is left to Next', async () => {
   assert.equal(await ask('/pricing', { cookie: '__prerender_bypass=x' }), null)
 })
 
+test('www is sent to the main address, on the same page', async () => {
+  const www = (path: string, method = 'GET', headers = {}) =>
+    answerPrebuilt(new Request(`https://www.openlit.io${path}`, { method, headers }), assets, site)
+  for (const path of [
+    '/',
+    '/pricing?utm_source=x',
+    '/nope',
+    '/zh/pricing',
+    '/api/x',
+    '/robots.txt',
+  ]) {
+    for (const method of ['GET', 'HEAD']) {
+      const answer = await www(path, method, { accept: 'text/markdown' })
+      assert.equal(answer?.status, 308, path)
+      assert.equal(answer?.headers.get('location'), `https://openlit.io${path}`)
+    }
+  }
+  // Never the host someone typed into the path.
+  const odd = await www('//example.com/x')
+  assert.equal(odd?.headers.get('location'), 'https://openlit.io//example.com/x')
+  assert.equal(await www('/api/waitlist', 'POST'), null)
+})
+
 test('workers.dev goes through the proxy, which adds noindex', async () => {
   const request = new Request('https://website.openlit.workers.dev/pricing')
   assert.equal(await answerPrebuilt(request, assets, site), null)
