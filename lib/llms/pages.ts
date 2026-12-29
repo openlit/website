@@ -663,6 +663,13 @@ export function getMarkdownBySlug(slug: string[] | undefined): string | null {
   return markdownForPathname(path)
 }
 
+/** Every page with a Markdown copy, as app/markdown names it: [] is home, ['features', 'roi'] a feature. */
+export function markdownSlugs(): string[][] {
+  return LLM_PAGES.map(({ mdPath }) =>
+    mdPath === '/index.md' ? [] : mdPath.slice(1, -'.md'.length).split('/')
+  )
+}
+
 const LLMS_KEY_PAGES: { label: string; href: string; note?: string }[] = [
   { label: 'Features', href: `${SITE}/features`, note: FEATURES_INDEX.description },
   ...FEATURES.map((f) => ({ label: f.name, href: featureUrl(f.slug), note: f.line })),
