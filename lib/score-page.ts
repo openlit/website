@@ -22,7 +22,7 @@ import { CARD, drawScore } from './score-card'
  */
 
 const WORDS = { ar, en, es, ja, ko, ur, vi, zh }
-const ADDRESS = /^\/play\/([a-z-]+)\/([1-9]\d{0,8}|\d{1,9}\.\d\d)(\.png)?$/
+const ADDRESS = /^\/play\/([a-z-]+)\/(\d{1,9}(?:\.\d\d)?)(\.png)?$/
 
 const escape = (text: string) => text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
 
@@ -33,16 +33,21 @@ export async function answerScore(request: Request, assets: Assets): Promise<Res
   // lib/prebuilt.ts sends www to the main address.
   if (url.hostname.startsWith('www.')) return null
   const { locale, path } = splitLocale(url.pathname)
-  const [, name, number, image] = ADDRESS.exec(path) ?? []
-  if (!name || !Object.hasOwn(GAME_PAGES, name) || !Number(number)) return null
+  const [, name, number, image = ''] = ADDRESS.exec(path) ?? []
+  if (!name || !Object.hasOwn(GAME_PAGES, name)) return null
   const game = name as GameName
   const score = Number(number)
+  // One address a score, as the game writes it, and only scores it lets people share.
+  if (score < 1 || url.pathname !== scorePath(locale, game, score) + image) return null
   const reply = (body: BodyInit, type: string) =>
     new Response(request.method === 'HEAD' ? null : body, {
       headers: {
         'content-type': type,
         'cache-control': 'public, max-age=604800',
         'x-content-type-options': 'nosniff',
+        // Not inside another site's page, like the rest of the site (next.config.js).
+        'content-security-policy': "frame-ancestors 'none'",
+        'x-frame-options': 'DENY',
         // Endless scores: for link previews, not for search.
         'x-robots-tag': 'noindex',
       },
@@ -51,7 +56,7 @@ export async function answerScore(request: Request, assets: Assets): Promise<Res
   if (image) {
     const card = await assets.fetch(`${url.origin}/static/images/scores/${locale}/${game}.png`)
     if (!card.ok) return null
-    const png = drawScore(new Uint8Array(await card.arrayBuffer()), scoreText('en', game, score))
+    const png = drawScore(new Uint8Array(await card.arrayBuffer()), scoreText(locale, game, score))
     return reply(png, 'image/png')
   }
 

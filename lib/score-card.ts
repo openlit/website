@@ -19,6 +19,8 @@ export const DIGITS: Record<string, string[]> = {
   9: ['.###.', '#...#', '#...#', '.####', '....#', '....#', '.###.'],
   '.': ['.', '.', '.', '.', '.', '.', '#'],
   ',': ['..', '..', '..', '..', '..', '.#', '.#', '#.'],
+  // The space before the $ in Vietnamese.
+  '\u00a0': ['.', '.', '.', '.', '.', '.', '.'],
   $: ['..#..', '.####', '#.#..', '.###.', '..#.#', '####.', '..#..'],
 }
 
@@ -27,19 +29,23 @@ export const CARD = { width: 1200, height: 630, top: 154, band: 146 }
 /** Places in every card's palette: the ground, the digits and their shadow. */
 export const PALETTE = { ground: 0, ink: 1, shadow: 2 }
 
+/** The most a pixel of a digit can measure, and the room a long score keeps at each side. */
 const CELL = 15
-const SHADOW = 9
+const MARGIN = 24
 
 /** The band's rows as PNG stores them (a zero, then a place in the palette per pixel). */
 function drawBand(score: string) {
   const row = CARD.width + 1
   const pixels = new Uint8Array(row * CARD.band)
-  const glyphs = [...score].map((c) => DIGITS[c] ?? [])
-  const cells = glyphs.reduce((n, g) => n + (g[0]?.length ?? 0) + 1, -1)
-  const left = Math.round((CARD.width - cells * CELL) / 2)
-  const top = Math.round((CARD.band - 7 * CELL - SHADOW) / 2)
+  // Arabic and Urdu scores start with a mark that has no shape.
+  const glyphs = [...score].flatMap((c) => (DIGITS[c] ? [DIGITS[c]] : []))
+  const cells = glyphs.reduce((n, g) => n + g[0].length + 1, -1)
+  const cell = Math.min(CELL, Math.floor((CARD.width - 2 * MARGIN) / cells))
+  const depth = Math.round(cell * 0.6)
+  const left = Math.round((CARD.width - cells * cell) / 2)
+  const top = Math.round((CARD.band - 7 * cell - depth) / 2)
   for (const [shift, color] of [
-    [SHADOW, PALETTE.shadow],
+    [depth, PALETTE.shadow],
     [0, PALETTE.ink],
   ]) {
     let x = left + shift
@@ -47,13 +53,13 @@ function drawBand(score: string) {
       g.forEach((line, y) => {
         for (let i = 0; i < line.length; i++) {
           if (line[i] !== '#') continue
-          for (let r = 0; r < CELL; r++) {
-            const at = (top + shift + y * CELL + r) * row + 1 + x + i * CELL
-            pixels.fill(color, at, at + CELL)
+          for (let r = 0; r < cell; r++) {
+            const at = (top + shift + y * cell + r) * row + 1 + x + i * cell
+            pixels.fill(color, at, at + cell)
           }
         }
       })
-      x += ((g[0]?.length ?? 0) + 1) * CELL
+      x += (g[0].length + 1) * cell
     }
   }
   return pixels

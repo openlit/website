@@ -5,6 +5,7 @@ import { inflateSync } from 'node:zlib'
 import sharp from 'sharp'
 import { LOCALES } from './i18n/config.ts'
 import { GAME_PAGES, scorePath, type GameName } from './score.ts'
+import { CARD } from './score-card.ts'
 import { answerScore } from './score-page.ts'
 
 const GAMES = Object.keys(GAME_PAGES) as GameName[]
@@ -54,6 +55,43 @@ test('the score is on the card', async () => {
   assert.ok(a.equals(again))
 })
 
+test('the longest score fits its card, in every language', async () => {
+  for (const locale of LOCALES) {
+    const path = scorePath(locale, 'gateway', 999999999.99)
+    const image = sharp(Buffer.from(await (await ask(`${path}.png`))!.arrayBuffer()))
+    const { data, info } = await image.removeAlpha().raw().toBuffer({ resolveWithObject: true })
+    // The band's edges are the ground's colour, and what's between them isn't.
+    const at = (x: number, y: number) => data.readUIntBE((y * info.width + x) * 3, 3)
+    const ground = at(0, CARD.top)
+    let drawn = 0
+    for (let y = CARD.top; y < CARD.top + CARD.band; y++)
+      for (let x = 0; x < info.width; x++) {
+        if (at(x, y) === ground) continue
+        assert.ok(x >= 10 && x < info.width - 10, `${path} at ${x}, ${y}`)
+        drawn++
+      }
+    assert.ok(drawn > 10000, path)
+  }
+})
+
+test("a card writes its score the way the game's language does", async () => {
+  const band = async (path: string) => {
+    const png = Buffer.from(await (await ask(path))!.arrayBuffer())
+    const area = { left: 0, top: CARD.top, width: CARD.width, height: CARD.band }
+    return sharp(png).extract(area).removeAlpha().raw().toBuffer()
+  }
+  const english = await band('/play/alerts/1234.png')
+  // "1.234 $" in Vietnamese; Arabic's has an unseen mark that mustn't move it.
+  assert.ok(!english.equals(await band('/vi/play/alerts/1234.png')))
+  assert.ok(english.equals(await band('/ar/play/alerts/1234.png')))
+})
+
+test("another site can't put a shared score in a frame", async () => {
+  const page = await ask('/play/alerts/5')
+  assert.equal(page!.headers.get('x-frame-options'), 'DENY')
+  assert.equal(page!.headers.get('content-security-policy'), "frame-ancestors 'none'")
+})
+
 test('only a real game and a plain score are answered', async () => {
   for (const path of [
     '/play/nope/5',
@@ -61,6 +99,11 @@ test('only a real game and a plain score are answered', async () => {
     '/play/alerts',
     '/play/alerts/0',
     '/play/alerts/0.00',
+    '/play/alerts/0.40',
+    '/play/alerts/5.00',
+    '/play/gateway/5',
+    '/play/gateway/0.40',
+    '/play/gateway/0005.00',
     '/play/alerts/007',
     '/play/alerts/1234567890',
     '/play/alerts/<b>',

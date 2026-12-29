@@ -63,7 +63,7 @@ One entry in `data/` makes the page, and with it the metadata, JSON-LD, sitemap,
 3. `yarn verify`, then `yarn lighthouse /<page>`.
 4. Open `/<page>.md` and find the page in `/llms.txt` and `/sitemap.xml`.
 
-A new kind of page needs those four outputs wired up once (`lib/llms/pages.ts`, `app/sitemap.ts`, `lib/search-index.ts`, `next.config.js` for `.md`), with a test, and its own list here.
+A new kind of page needs those four outputs wired up once (`lib/llms/pages.ts`, `app/sitemap.ts`, `lib/search-index.ts`, `next.config.js` for `.md`), with a test, and its own list here. Shared game scores (`/play/<game>/<score>`, `lib/score-page.ts`) are the exception: there's no end of them, so they're `noindex` and in none of the four.
 
 ## Working here
 
