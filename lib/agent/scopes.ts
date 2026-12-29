@@ -4,10 +4,10 @@
  * limited to a subset of these names.
  * https://docs.openlit.io/latest/openlit/developer-resources/api-reference/introduction
  */
-export const API_SCOPES = [
+const API_SCOPES = [
   {
     name: 'ingest',
-    description: 'Submit OTLP traces, metrics, and logs to a self-hosted OpenLIT receiver.',
+    description: 'Submit traces, metrics, and logs to a self-hosted OpenLIT receiver.',
   },
   {
     name: 'telemetry',
@@ -42,8 +42,6 @@ export const API_SCOPES = [
     description: 'Read database connector configuration for the active project.',
   },
 ] as const
-
-export type ApiScopeName = (typeof API_SCOPES)[number]['name']
 
 export function scopeMap(): Record<string, string> {
   return Object.fromEntries(API_SCOPES.map((scope) => [scope.name, scope.description]))

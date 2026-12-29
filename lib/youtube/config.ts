@@ -1,9 +1,9 @@
 import siteMetadata from 'data/siteMetadata'
 
 /** OpenLIT YouTube channel (`@openlit`). */
-export const DEFAULT_YOUTUBE_CHANNEL_ID = 'UCu2sVCs3BHaQiyWoWwlJ3rg'
+const DEFAULT_YOUTUBE_CHANNEL_ID = 'UCu2sVCs3BHaQiyWoWwlJ3rg'
 
-export const YOUTUBE_CHANNEL_HANDLE = '@openlit'
+const YOUTUBE_CHANNEL_HANDLE = '@openlit'
 
 export function getYoutubeChannelId() {
   return (
@@ -45,6 +45,3 @@ export function youtubeEmbedUrl(id: string, opts?: { autoplay?: boolean; mute?: 
 export function youtubeThumbnailUrl(id: string) {
   return `https://i.ytimg.com/vi/${id}/hqdefault.jpg`
 }
-
-/** Hourly ISR / fetch revalidation. */
-export const YOUTUBE_REVALIDATE_SECONDS = 3600

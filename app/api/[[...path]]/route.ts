@@ -1,8 +1,6 @@
 import { handlePublicApi } from 'lib/agent/public-api'
 import SUPPORTED_INTEGRATIONS from 'constants/integrations'
 
-export const runtime = 'edge'
-
 function jsonResponse(status: number, body: unknown, extra?: Record<string, string>) {
   return new Response(JSON.stringify(body), {
     status,

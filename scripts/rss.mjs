@@ -1,13 +1,14 @@
-import { writeFileSync, mkdirSync, readFileSync } from 'fs'
+import { writeFileSync, mkdirSync } from 'fs'
 import path from 'path'
 import { slug } from 'github-slugger'
-import { escape } from 'pliny/utils/htmlEscaper.js'
 import siteMetadata from '../data/siteMetadata.js'
-import { allBlogs } from '../.contentlayer/generated/index.mjs'
+import allBlogs from '../.content/blogs.json' with { type: 'json' }
 
-// Cloudflare Pages runs Node 18.17, which rejects `with`. Node 22+ rejects `assert`.
-const tagData = JSON.parse(readFileSync(new URL('../app/tag-data.json', import.meta.url), 'utf8'))
-import { sortPosts } from 'pliny/utils/contentlayer.js'
+const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }
+const escape = (s) => s.replace(/[&<>'"]/g, (c) => HTML_ESCAPES[c])
+
+/** Newest first. */
+const sortPosts = (posts) => posts.sort((a, b) => (a.date > b.date ? -1 : a.date < b.date ? 1 : 0))
 
 const generateRssItem = (config, post) => `
   <item>
@@ -46,7 +47,8 @@ async function generateRSS(config, allBlogs, page = 'feed.xml') {
   }
 
   if (publishPosts.length > 0) {
-    for (const tag of Object.keys(tagData)) {
+    const tags = new Set(publishPosts.flatMap((post) => post.tags.map((t) => slug(t))))
+    for (const tag of tags) {
       const filteredPosts = allBlogs.filter((post) => post.tags.map((t) => slug(t)).includes(tag))
       const rss = generateRss(config, filteredPosts, `tags/${tag}/${page}`)
       const rssPath = path.join('public', 'tags', tag)

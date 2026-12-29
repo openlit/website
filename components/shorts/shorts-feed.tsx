@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { ChevronDown, ChevronUp, ExternalLink, Link2, Share2, Volume2, VolumeX } from 'lucide-react'
 import { cn } from 'lib/utils'
+import { ButtonBase } from 'components/ui/button'
 import type { YoutubeVideo } from 'lib/youtube/types'
 import { youtubeEmbedUrl, youtubeShortsUrl } from 'lib/youtube/config'
 import siteMetadata from 'data/siteMetadata'
@@ -346,7 +347,7 @@ export default function ShortsFeed({
   }
 
   return (
-    <div className="relative flex h-[calc(100dvh-3.25rem)] min-h-[28rem] w-full flex-col bg-white text-stone-950 dark:bg-stone-950 dark:text-stone-50 md:h-[calc(100dvh-3.5rem)]">
+    <div className="min-h-112 relative flex h-[calc(100dvh-3.25rem)] w-full flex-col bg-white text-stone-950 dark:bg-stone-950 dark:text-stone-50 md:h-[calc(100dvh-3.5rem)]">
       <div
         ref={scrollerRef}
         role="feed"
@@ -410,7 +411,7 @@ export default function ShortsFeed({
                   className="absolute inset-0 h-full w-full [&>div]:h-full [&>div]:w-full [&>iframe]:h-full [&>iframe]:w-full"
                 />
 
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-4 pb-6 pt-24 text-white">
+                <div className="bg-linear-to-t pointer-events-none absolute inset-x-0 bottom-0 z-10 from-black/85 via-black/45 to-transparent px-4 pb-6 pt-24 text-white">
                   <div className="pointer-events-auto max-w-[85%]">
                     {/* The short this URL is about is the page's H1; the rest are H2s. */}
                     {index === startIndex ? (
@@ -428,7 +429,7 @@ export default function ShortsFeed({
                     <div className="mt-3 flex flex-wrap gap-2">
                       <Link
                         href="/videos"
-                        className="rounded-md bg-white/10 px-2.5 py-1 text-xs font-medium backdrop-blur hover:bg-white/20"
+                        className="rounded-md bg-white/10 px-2.5 py-1 text-xs font-medium backdrop-blur-sm hover:bg-white/20"
                       >
                         All videos
                       </Link>
@@ -436,7 +437,7 @@ export default function ShortsFeed({
                         href={youtubeShortsUrl(video.id)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-md bg-white/10 px-2.5 py-1 text-xs font-medium backdrop-blur hover:bg-white/20"
+                        className="inline-flex items-center gap-1 rounded-md bg-white/10 px-2.5 py-1 text-xs font-medium backdrop-blur-sm hover:bg-white/20"
                       >
                         YouTube
                         <ExternalLink className="size-3" aria-hidden />
@@ -446,28 +447,26 @@ export default function ShortsFeed({
                 </div>
 
                 <div className="absolute bottom-28 right-3 z-20 flex flex-col items-center gap-3 sm:bottom-32">
-                  <button
-                    type="button"
+                  <ButtonBase
                     onClick={toggleMute}
-                    className="flex size-11 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur transition hover:bg-black/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brandPrimary"
+                    className="focus-visible:outline-hidden flex size-11 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition hover:bg-black/75 focus-visible:ring-2 focus-visible:ring-brandPrimary"
                     aria-label={muted ? 'Unmute' : 'Mute'}
                     aria-pressed={!muted}
                   >
                     {muted ? <VolumeX className="size-5" /> : <Volume2 className="size-5" />}
-                  </button>
-                  <button
-                    type="button"
+                  </ButtonBase>
+                  <ButtonBase
                     onClick={shareCurrent}
-                    className="flex size-11 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur transition hover:bg-black/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brandPrimary"
+                    className="focus-visible:outline-hidden flex size-11 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition hover:bg-black/75 focus-visible:ring-2 focus-visible:ring-brandPrimary"
                     aria-label="Share this Short"
                   >
                     <Share2 className="size-5" />
-                  </button>
+                  </ButtonBase>
                   <a
                     href={youtubeShortsUrl(video.id)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex size-11 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur transition hover:bg-black/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brandPrimary"
+                    className="focus-visible:outline-hidden flex size-11 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition hover:bg-black/75 focus-visible:ring-2 focus-visible:ring-brandPrimary"
                     aria-label="Open on YouTube"
                   >
                     <Link2 className="size-5" />
@@ -480,27 +479,25 @@ export default function ShortsFeed({
       </div>
 
       <div className="pointer-events-none absolute right-4 top-1/2 z-30 hidden -translate-y-1/2 flex-col gap-2 md:flex">
-        <button
-          type="button"
-          className="pointer-events-auto flex size-10 items-center justify-center rounded-full border border-stone-200 bg-white/90 text-stone-950 shadow-sm backdrop-blur transition hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brandPrimary disabled:opacity-40 dark:border-white/20 dark:bg-black/50 dark:text-white dark:hover:bg-black/70"
+        <ButtonBase
+          className="shadow-xs focus-visible:outline-hidden data-disabled:opacity-40 pointer-events-auto flex size-10 items-center justify-center rounded-full border border-stone-200 bg-white/90 text-stone-950 backdrop-blur-sm transition hover:bg-stone-100 focus-visible:ring-2 focus-visible:ring-brandPrimary disabled:opacity-40 dark:border-white/20 dark:bg-black/50 dark:text-white dark:hover:bg-black/70"
           onClick={() => scrollToIndex(activeIndex - 1)}
           disabled={activeIndex <= 0}
           aria-label="Previous Short"
         >
           <ChevronUp className="size-5" />
-        </button>
-        <button
-          type="button"
-          className="pointer-events-auto flex size-10 items-center justify-center rounded-full border border-stone-200 bg-white/90 text-stone-950 shadow-sm backdrop-blur transition hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brandPrimary disabled:opacity-40 dark:border-white/20 dark:bg-black/50 dark:text-white dark:hover:bg-black/70"
+        </ButtonBase>
+        <ButtonBase
+          className="shadow-xs focus-visible:outline-hidden data-disabled:opacity-40 pointer-events-auto flex size-10 items-center justify-center rounded-full border border-stone-200 bg-white/90 text-stone-950 backdrop-blur-sm transition hover:bg-stone-100 focus-visible:ring-2 focus-visible:ring-brandPrimary disabled:opacity-40 dark:border-white/20 dark:bg-black/50 dark:text-white dark:hover:bg-black/70"
           onClick={() => scrollToIndex(activeIndex + 1)}
           disabled={activeIndex >= shorts.length - 1}
           aria-label="Next Short"
         >
           <ChevronDown className="size-5" />
-        </button>
+        </ButtonBase>
       </div>
 
-      <div className="pointer-events-none absolute left-3 top-3 z-30 rounded-md border border-stone-200 bg-white/90 px-2 py-1 text-xs text-stone-700 shadow-sm backdrop-blur dark:border-transparent dark:bg-black/50 dark:text-white/80">
+      <div className="shadow-xs pointer-events-none absolute left-3 top-3 z-30 rounded-md border border-stone-200 bg-white/90 px-2 py-1 text-xs text-stone-700 backdrop-blur-sm dark:border-transparent dark:bg-black/50 dark:text-white/80">
         {activeIndex + 1} / {shorts.length}
         {shareStatus ? (
           <span className="ml-2 text-brandPrimary dark:text-orange-300">{shareStatus}</span>

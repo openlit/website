@@ -6,7 +6,7 @@
     "role": "owner",
     "name": "OpenLIT",
     "email": "contact@openlit.io",
-    "description": "OpenLIT builds the open-source agent harness engineering platform: trace, evaluate, guard, and improve everything around the model in your AI agents, on OpenTelemetry. OpenLIT is free to self-host under Apache 2.0.",
+    "description": "OpenLIT builds an AI cost and ROI platform that prices every AI agent run and shows what it earned. Free to self-host under Apache 2.0.",
     "webpageUrl": {
       "url": "https://openlit.io"
     }
@@ -15,7 +15,7 @@
     {
       "guid": "openlit",
       "name": "OpenLIT",
-      "description": "OpenLIT is the open-source agent harness engineering platform: trace, evaluate, guard, and improve everything around the model in your AI agents, on OTEL.\n\nIt gives teams OpenTelemetry-native tracing, evaluations, guardrails, prompt and context management, and cost and GPU monitoring for the harness around their AI agents and coding agents, so every agent failure can be traced, scored, and turned into a harness fix. OpenLIT works with any model, framework, or harness: Claude Code, Codex, Cursor, OpenAI Agents SDK, LangGraph, CrewAI, and 70+ more integrations.",
+      "description": "OpenLIT is an AI cost and ROI platform. It prices every AI agent run, ties it to the outcome it produced, and shows ROI per agent, so teams can cut wasted AI spend and prove the value of the AI they keep. It reads the AI calls you already log, or one line of the OpenLIT SDK, and adds a gateway, dashboards, alerts, evaluations and experiments. Free to self-host under Apache 2.0.",
       "webpageUrl": {
         "url": "https://openlit.io"
       },
@@ -27,7 +27,8 @@
         "spdx:Apache-2.0"
       ],
       "tags": [
-        "agent-harness-engineering",
+        "ai-cost",
+        "ai-roi",
         "ai-observability",
         "llm-observability",
         "opentelemetry",

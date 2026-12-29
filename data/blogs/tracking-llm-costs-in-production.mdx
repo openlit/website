@@ -1,15 +1,14 @@
 ---
 title: 'Tracking LLM Costs in Production: Per-Model, Per-Request, Per-User Attribution'
+seoTitle: "Tracking LLM Costs per Model, Request and User"
 date: '2026-03-31'
 lastmod: '2026-03-31'
 tags: ['openlit', 'cost-tracking', 'finops', 'llm', 'opentelemetry', 'production']
 draft: false
-summary: Break down LLM costs by model, service, user, and environment using OpenLIT. Auto-calculated token costs exported as OpenTelemetry metrics to Grafana, Datadog, or any backend.
+summary: 'Break down LLM costs by model, service, user and environment with OpenLIT. Token costs are worked out for every call and sent to Grafana, Datadog or elsewhere.'
 authors: ['OpenLIT']
 images: ['/static/images/llm-cost-tracking-production.png']
 ---
-
-# Tracking LLM Costs in Production: Per-Model, Per-Request, Per-User Attribution
 
 **TL;DR:** OpenLIT auto-calculates the cost of every LLM call based on model, token count, and a configurable pricing table. Costs are exported as OpenTelemetry metrics, so you can break them down by service, environment, model, or any custom attribute — and send the data to Grafana, Datadog, or wherever you already monitor things.
 

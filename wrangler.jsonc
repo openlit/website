@@ -1,0 +1,32 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // The site runs as a Worker built by OpenNext (yarn deploy), behind worker.ts.
+  "main": "worker.ts",
+  "name": "website",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // Every deploy puts the site on these names, replacing their DNS records.
+  "routes": [
+    { "pattern": "openlit.io", "custom_domain": true },
+    { "pattern": "www.openlit.io", "custom_domain": true },
+  ],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+  },
+  "images": {
+    "binding": "IMAGES",
+  },
+  "send_email": [
+    {
+      // Waitlist sign-ups (lib/waitlist-signup.ts). Needs openlit.io in Email
+      // Sending and contact@openlit.io as a verified destination (README.md).
+      "name": "WAITLIST_EMAIL",
+      "destination_address": "contact@openlit.io",
+    },
+  ],
+  // What the code logs, kept for 7 days. Requests aren't logged: they hold visitors' IP addresses.
+  "observability": {
+    "logs": { "enabled": true, "invocation_logs": false },
+  },
+}

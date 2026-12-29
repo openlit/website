@@ -1,8 +1,6 @@
 import { authorizeResult } from 'lib/agent/oauth-handlers'
 import { apiError } from 'lib/agent/json-error'
 
-export const runtime = 'edge'
-
 function json(status: number, body: unknown, extra?: Record<string, string>) {
   return Response.json(body, {
     status,

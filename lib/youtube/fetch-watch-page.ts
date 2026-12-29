@@ -1,4 +1,4 @@
-import { youtubeWatchUrl, YOUTUBE_REVALIDATE_SECONDS } from './config'
+import { youtubeWatchUrl } from './config'
 
 export type WatchPageDetails = {
   description?: string
@@ -33,7 +33,6 @@ function secondsToIso(seconds: number) {
 export async function fetchWatchPageDetails(id: string): Promise<WatchPageDetails | null> {
   try {
     const response = await fetch(`${youtubeWatchUrl(id)}&hl=en&gl=US`, {
-      next: { revalidate: YOUTUBE_REVALIDATE_SECONDS * 24 },
       headers: {
         'User-Agent':
           'Mozilla/5.0 (compatible; OpenLITBot/1.0; +https://openlit.io) AppleWebKit/537.36',

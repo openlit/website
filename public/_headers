@@ -1,0 +1,9 @@
+# Cloudflare static assets (OpenNext): hashed Next.js chunks never change.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Images, favicons and other files under public/static: not hashed, so a day
+# fresh and a week stale-while-revalidate (as next.config.js headers() says;
+# Cloudflare serves these files without running Next, so it needs them here).
+/static/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

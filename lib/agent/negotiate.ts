@@ -1,3 +1,5 @@
+import { TRANSLATED } from '../i18n/config'
+
 /** Paths that must stay on their own handlers (JSON, metadata, assets). */
 const MACHINE_PREFIXES = ['/api', '/.well-known', '/oauth', '/markdown', '/_next']
 const MACHINE_EXACT = new Set([
@@ -10,8 +12,19 @@ const MACHINE_EXACT = new Set([
   '/feed.xml',
 ])
 
-/** HTML pages that do not have a Markdown twin. Unknown paths are Markdown 404s. */
-const HTML_PREFIXES = ['/blogs', '/videos', '/shorts', '/static', '/tag']
+/**
+ * HTML pages that do not have a Markdown twin: an agent that asks for
+ * Markdown gets the HTML page instead. Unknown paths are Markdown 404s.
+ * Translated pages (/zh, /ko, …) are HTML only; their English twins have Markdown.
+ */
+const HTML_PREFIXES = [
+  '/blogs',
+  '/videos',
+  '/shorts',
+  '/static',
+  '/tag',
+  ...TRANSLATED.map((l) => `/${l}`),
+]
 const HTML_EXACT = new Set(['/terms', '/privacy-policy'])
 
 export function normalizePathname(pathname: string) {
@@ -34,7 +47,7 @@ export function isHtmlOnlyPath(pathname: string) {
   return false
 }
 
-export type Negotiation = 'next' | 'markdown' | 'not-found'
+type Negotiation = 'next' | 'markdown' | 'post' | 'not-found'
 
 export function decideNegotiation(input: {
   pathname: string
@@ -45,6 +58,8 @@ export function decideNegotiation(input: {
   if (isMachinePath(path)) return 'next'
   if (!input.wantsMarkdown) return 'next'
   if (input.hasMarkdown) return 'markdown'
+  // A blog post: app/markdown has its text (too much to carry in the proxy).
+  if (/^\/blogs\/[^/.]+$/.test(path)) return 'post'
   if (isHtmlOnlyPath(path)) return 'next'
   return 'not-found'
 }

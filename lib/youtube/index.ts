@@ -1,5 +1,5 @@
 import type { YoutubeCatalog, YoutubeVideo } from './types'
-import { getYoutubeApiKey, getYoutubeChannelId, YOUTUBE_REVALIDATE_SECONDS } from './config'
+import { getYoutubeApiKey, getYoutubeChannelId } from './config'
 import { parseYoutubeAtomFeed } from './parse-rss'
 import { enrichShortFlags } from './shorts-detect'
 import { fetchYoutubeViaApi } from './fetch-api'
@@ -7,27 +7,11 @@ import { fetchChannelPlaylistIds, fetchYoutubeViaChannelPages } from './fetch-ch
 import { fetchWatchPageDetails, type WatchPageDetails } from './fetch-watch-page'
 import videoDetailsSnapshot from 'constants/youtube-video-details.json'
 
-export type { YoutubeCatalog, YoutubeVideo } from './types'
-
-export {
-  DEFAULT_YOUTUBE_CHANNEL_ID,
-  getYoutubeChannelId,
-  getYoutubeChannelUrl,
-  getYoutubeApiKey,
-  youtubeEmbedUrl,
-  youtubeThumbnailUrl,
-  youtubeWatchUrl,
-  youtubeShortsUrl,
-  YOUTUBE_REVALIDATE_SECONDS,
-  YOUTUBE_CHANNEL_HANDLE,
-} from './config'
-
-export { parseIsoDurationSeconds } from './duration'
+export { getYoutubeChannelUrl, youtubeEmbedUrl, youtubeWatchUrl, youtubeShortsUrl } from './config'
 
 async function fetchAtomFeed(query: string): Promise<YoutubeVideo[]> {
   const feedUrl = `https://www.youtube.com/feeds/videos.xml?${query}`
   const response = await fetch(feedUrl, {
-    next: { revalidate: YOUTUBE_REVALIDATE_SECONDS },
     headers: {
       Accept: 'application/atom+xml, application/xml, text/xml, */*',
       'User-Agent': 'Mozilla/5.0 (compatible; OpenLITBot/1.0; +https://openlit.io)',
@@ -157,8 +141,8 @@ async function fetchMergedCatalog(channelId: string, errors: string[]) {
   const needsDetails = items.filter((item) => !isIsoDate(item.publishedAt) || !item.description)
   if (needsDetails.length) {
     const details = new Map<string, Awaited<ReturnType<typeof fetchWatchPageDetails>>>()
-    // Every video gets its lookup, a few at a time. These are cached for a
-    // day, so only new videos cost a request on later catalog loads.
+    // Every video gets its lookup, a few at a time. The build
+    // shares the responses between pages, so each costs one request.
     for (let i = 0; i < needsDetails.length; i += WATCH_PAGE_CONCURRENCY) {
       const batch = needsDetails.slice(i, i + WATCH_PAGE_CONCURRENCY)
       const results = await Promise.all(
@@ -216,16 +200,6 @@ export async function getYoutubeCatalog(): Promise<YoutubeCatalog> {
   }
 }
 
-export async function getLongFormVideos() {
-  const catalog = await getYoutubeCatalog()
-  return { ...catalog, items: catalog.videos }
-}
-
-export async function getShortsVideos() {
-  const catalog = await getYoutubeCatalog()
-  return { ...catalog, items: catalog.shorts }
-}
-
 export async function getVideoById(id: string): Promise<{
   video: YoutubeVideo | null
   catalog: YoutubeCatalog
@@ -236,6 +210,18 @@ export async function getVideoById(id: string): Promise<{
     catalog.shorts.find((item) => item.id === id) ||
     null
   return { video, catalog }
+}
+
+/**
+ * Every video's ID, for both /videos/[id] and /shorts/[id]: each page redirects
+ * an ID of the other kind. Stops the build when YouTube gives nothing, because
+ * deploying that would take every video page down until the next deploy.
+ */
+export async function getVideoParams() {
+  const { videos, shorts, error } = await getYoutubeCatalog()
+  const params = [...videos, ...shorts].map(({ id }) => ({ id }))
+  if (!params.length) throw new Error(`No videos from YouTube: ${error || 'the channel is empty'}`)
+  return params
 }
 
 /** Format ISO duration or return undefined for schema.org. */

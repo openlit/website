@@ -1,8 +1,7 @@
-import { getYoutubeCatalog, YOUTUBE_REVALIDATE_SECONDS } from 'lib/youtube'
+import { getYoutubeCatalog } from 'lib/youtube'
 import siteMetadata from 'data/siteMetadata'
 
-export const revalidate = YOUTUBE_REVALIDATE_SECONDS
-export const runtime = 'edge'
+export const dynamic = 'force-static'
 
 const SITE = siteMetadata.siteUrl.replace(/\/$/, '')
 
@@ -100,7 +99,7 @@ ${[...longForm, ...shorts].join('\n')}
   return new Response(xml, {
     headers: {
       'Content-Type': 'application/xml; charset=utf-8',
-      'Cache-Control': `public, s-maxage=${YOUTUBE_REVALIDATE_SECONDS}, stale-while-revalidate=86400`,
+      'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400',
     },
   })
 }

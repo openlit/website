@@ -5,12 +5,9 @@ import {
   youtubeEmbedUrl,
   youtubeThumbnailUrl,
   youtubeWatchUrl,
-  YOUTUBE_REVALIDATE_SECONDS,
 } from './config'
 import { looksLikeShort } from './parse-rss'
 import { parseIsoDurationSeconds } from './duration'
-
-export { parseIsoDurationSeconds } from './duration'
 
 type ApiSnippet = {
   title?: string
@@ -63,7 +60,6 @@ async function youtubeApiGet<T>(path: string, params: Record<string, string>): P
   url.searchParams.set('key', key)
 
   const response = await fetch(url.toString(), {
-    next: { revalidate: YOUTUBE_REVALIDATE_SECONDS },
     headers: { Accept: 'application/json' },
   })
 

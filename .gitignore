@@ -2,32 +2,20 @@
 
 # dependencies
 /node_modules
-/.pnp
-.pnp.js
 /.yarn/*
 !/.yarn/releases
 !/.yarn/plugins
 !/.yarn/sdks
 !/.yarn/patches
 
-# testing
-/coverage
-
 # next.js
 /.next/
-/out/
 public/sitemap.xml
-.vercel
 
-# production
-/build
 *.xml
 
 # rss feed
 /public/feed.xml
-
-# search
-/public/search.json
 
 # misc
 .DS_Store
@@ -44,8 +32,13 @@ yarn-error.log*
 .env.test.local
 .env.production.local
 
-# Contentlayer
-.contentlayer
+# Written by scripts/content.mjs
+.content
 
-# rive runtime (copied at build time by scripts/copy-rive-wasm.mjs)
-/public/static/rive/rive-*.wasm
+# OpenNext for Cloudflare
+.open-next
+.wrangler
+.dev.vars
+
+# TypeScript incremental build cache
+*.tsbuildinfo

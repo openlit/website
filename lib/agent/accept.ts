@@ -1,10 +1,10 @@
-export type AcceptRange = {
+type AcceptRange = {
   type: string
   q: number
 }
 
 /** Parse an Accept header into media ranges with quality values (RFC 9110). */
-export function parseAccept(header: string | null | undefined): AcceptRange[] {
+function parseAccept(header: string | null | undefined): AcceptRange[] {
   if (!header) return []
   return header
     .split(',')

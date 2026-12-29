@@ -1,15 +1,24 @@
 import { MARKDOWN_NOT_FOUND_HEADERS, markdownNotFoundBody } from 'lib/agent/not-found-markdown'
+import { allBlogs } from 'lib/posts'
+import { postMarkdown } from 'lib/llms/blog'
 import { getMarkdownBySlug } from 'lib/llms/pages'
 import { textResponse } from 'lib/llms/response'
 
-export const runtime = 'edge'
-
 type Params = {
-  params: { slug?: string[] }
+  params: Promise<{ slug?: string[] }>
 }
 
-export function GET(_request: Request, { params }: Params) {
-  const markdown = getMarkdownBySlug(params.slug)
+/** /blogs/<slug>: the post itself. */
+function blogPost(slug: string[] = []) {
+  if (slug[0] !== 'blogs') return null
+  const name = slug.slice(1).join('/')
+  const post = allBlogs.find((p) => p.slug === name && !p.draft)
+  return post ? postMarkdown(post) : null
+}
+
+export async function GET(_request: Request, props: Params) {
+  const params = await props.params
+  const markdown = blogPost(params.slug) ?? getMarkdownBySlug(params.slug)
   if (!markdown) {
     const path = !params.slug || params.slug.length === 0 ? '/' : `/${params.slug.join('/')}`
     return new Response(markdownNotFoundBody(path), {

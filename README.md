@@ -1,11 +1,11 @@
 <div align="center">
 <img src="https://github.com/openlit/.github/blob/main/profile/assets/wide-logo-no-bg.png?raw=true" alt="OpenLIT Logo" width="30%"><h1>
-OpenLIT: the open-source agent harness engineering platform</h1>
+OpenLIT: AI cost and ROI for every AI agent</h1>
 
 **[Documentation](https://docs.openlit.io/) | [OpenLIT](https://github.com/openlit/openlit/) | [Website](https://openlit.io)**
 
 [![OpenLIT](https://img.shields.io/badge/OpenLIT-orange)](https://github.com/openlit/openlit)
-[![License](https://img.shields.io/github/license/openlit/openlit?label=License&logo=github&color=f80&logoColor=white)](https://github.com/openlit/openlit/blob/main/LICENSE)
+[![License](https://img.shields.io/github/license/openlit/website?label=License&logo=github&color=f80&logoColor=white)](LICENSE)
 [![Downloads](https://static.pepy.tech/badge/openlit/month)](https://pepy.tech/project/openlit)
 [![GitHub Last Commit](https://img.shields.io/github/last-commit/openlit/openlit)](https://github.com/openlit/openlit/pulse)
 [![GitHub Contributors](https://img.shields.io/github/contributors/openlit/openlit)](https://github.com/openlit/openlit/graphs/contributors)
@@ -18,38 +18,48 @@ OpenLIT: the open-source agent harness engineering platform</h1>
 
 ![OpenLIT Banner](https://github.com/openlit/.github/blob/main/profile/assets/github-readme-repo-banner.png?raw=true)
 
-**OpenLIT is the open-source agent harness engineering platform: trace, evaluate, guard, and improve everything around the model in your AI agents, on OpenTelemetry.**
-
 This repository is the source for [openlit.io](https://openlit.io), the marketing site for OpenLIT. The product itself lives in [openlit/openlit](https://github.com/openlit/openlit).
 
-OpenLIT gives teams OpenTelemetry-native agent observability, evaluations, guardrails, prompt management, and cost and GPU monitoring for AI agents and coding agents. It is free to self-host under Apache 2.0.
+OpenLIT prices every AI agent run, ties it to the outcome it produced, and shows ROI per agent. It is free to self-host under Apache 2.0.
 
-## What does "LIT" mean in OpenLIT?
+**Changing the site?** The rules are in [AGENTS.md](AGENTS.md), the components in [components/ui](components/ui/README.md), and the languages in [locales](locales/README.md).
 
-**OpenLIT** is the product name for this open-source agent harness engineering platform. It is **not** Google's Learning Interpretability Tool (LIT). If you are looking for Google's model-interpretability UI, see the [Learning Interpretability Tool glossary entry](https://developers.google.com/machine-learning/glossary#learning-interpretability-tool-lit).
+## Run it
 
-## ⚡ Features of this website
+You need Node.js 22 or newer.
 
-- Marketing pages for OpenLIT: home, pricing, compare, blogs, about
-- Concept pages: [agent harness engineering](https://openlit.io/agent-harness-engineering) and [glossary](https://openlit.io/glossary)
-- Machine-readable surfaces: `llms.txt`, `llms-full.txt`, and Markdown mirrors of key pages
-- SEO/AEO metadata and JSON-LD for Organization, SoftwareApplication, FAQPage, and DefinedTerm
+```bash
+yarn            # install
+yarn dev        # http://localhost:3000
+yarn verify     # lint, types, translations, tests and the build
+yarn lighthouse # score the build: 95 or more everywhere (needs Chrome)
+```
 
-## 🌱 Contributing
+No keys are needed. `.env.example` lists the two optional ones, for the videos page.
 
-Whether it's big or small, we love contributions 💚. Check out our [Contribution guide](https://github.com/openlit/openlit/blob/main/CONTRIBUTING.md) to get started.
+## Deploy it
 
-Unsure where to start? Here are a few ways to get involved:
+The site is a Next.js app that runs as a Cloudflare Worker, through [OpenNext](https://opennext.js.org/cloudflare).
 
-- Join our [Slack channel](https://join.slack.com/t/openlit/shared_invite/zt-2etnfttwg-TjP_7BZXfYg84oAukY8QRQ) to discuss ideas, share feedback, and connect with both our team and the wider OpenLIT community.
+```bash
+yarn preview    # build the Worker and run it here
+yarn deploy     # build it and deploy it
+```
 
-## 💚 Community & Support
+The videos pages are built from the YouTube channel on each deploy, so a new upload shows up after the next one.
 
-- 🌟 If you like it, leave a star on our [GitHub](https://github.com/openlit/openlit/)
-- 🌍 Join our [Slack](https://join.slack.com/t/openlit/shared_invite/zt-2etnfttwg-TjP_7BZXfYg84oAukY8QRQ) community
-- 🐞 Report bugs on our [GitHub Issues](https://github.com/openlit/openlit/issues)
-- 𝕏 Follow us on [X](https://twitter.com/openlit)
+Pushing to `main` deploys the Worker `website` through Workers Builds, with the build command `npx opennextjs-cloudflare build` and the deploy command `npx opennextjs-cloudflare deploy`. `YOUTUBE_API_KEY`, if used, is a build variable there: the videos are read only during the build.
+
+`wrangler.jsonc` puts the Worker on openlit.io, so `yarn deploy` publishes to the live site.
+
+`worker.ts` is the Worker's entry: it answers the waitlist form itself and passes everything else to the site. The project's **Observability** tab shows how long each waitlist email took, and why one failed.
+
+Waitlist sign-ups are emailed to `contact@openlit.io`, a verified destination address in Cloudflare's Email Service. Don't turn on Email Routing for openlit.io: it replaces the Zoho mail records, and the inbox would stop receiving.
+
+## Get involved
+
+Read the [contribution guide](https://github.com/openlit/openlit/blob/main/CONTRIBUTING.md), ask on [Slack](https://join.slack.com/t/openlit/shared_invite/zt-2etnfttwg-TjP_7BZXfYg84oAukY8QRQ), or [report a problem with the site](https://github.com/openlit/website/issues).
 
 ## License
 
-OpenLIT is available under the [Apache-2.0 license](LICENSE).
+This website is available under the [AGPL-3.0 license](LICENSE). OpenLIT itself has [its own license](https://github.com/openlit/openlit/blob/main/LICENSE).

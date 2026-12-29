@@ -28,7 +28,11 @@ function args() {
 }
 
 const esc = (s) =>
-  String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+  String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
 
 /** Greedy word wrap by an approximate character budget. */
 function wrap(text, maxChars) {
@@ -81,7 +85,11 @@ async function main() {
     console.error('Usage: --slug <slug> --title "<title>" [--kicker "<kicker>"] [--chips "A,B,C"]')
     process.exit(1)
   }
-  const chips = (a.chips || '').split(',').map((c) => c.trim()).filter(Boolean).slice(0, 5)
+  const chips = (a.chips || '')
+    .split(',')
+    .map((c) => c.trim())
+    .filter(Boolean)
+    .slice(0, 5)
   const kicker = (a.kicker || 'OpenLIT Blog').toUpperCase()
 
   const titleLines = wrap(a.title, 24).slice(0, 3)

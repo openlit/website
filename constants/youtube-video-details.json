@@ -34,6 +34,11 @@
     "description": "Learn how to use the Bar Chart Widget in OpenLIT to compare categorical data with ease. Use dynamic filters and bind values to parameters directly in your ClickHouse query for real-time insights. Bar charts are perfect for breakdowns like usage by region, errors by type, or revenue by plan.\n\n📌 What you’ll learn:\n\nAdding a Bar Chart widget to a dashboard\n\nQuerying grouped data using ClickHouse\n\nCustom styling: colors\n\nReal-world use cases in business and product dashboards\n💻 Check out the project on GitHub → https://github.com/openlit/openlit\n\n#OpenLIT #BarChart #CustomDashboards #DataBreakdown #ClickHouse #DashboardVisualization",
     "duration": "PT55S"
   },
+  "8xlvKlljwtQ": {
+    "publishedAt": "2026-11-29T22:30:17-08:00",
+    "description": "Your AI agents talk to customers every day. Who is watching what they say and do? Here is what it looks like to put customer-facing AI agents on camera.\n\n#Shorts #AIAgents #LLMObservability #OpenLIT",
+    "duration": "PT1M19S"
+  },
   "9E90kUOnQBY": {
     "publishedAt": "2026-10-13T23:23:33-07:00",
     "description": "OpenLIT Enterprise is open source LLM observability on OpenTelemetry, plus RBAC, audit logs, per-feature API keys and alerts to Slack, PagerDuty and Datadog.\n\nBook a call with the founder: https://cal.com/aman.openlit/30min\nGitHub: https://github.com/openlit/openlit\nEnterprise docs: https://docs.openlit.io/latest/openlit/enterprise\nSite: https://openlit.io\n\nSomeone changed a member's role on Tuesday at 5:48 PM. Who did it? The audit log knows: every privileged change is recorded, and nobody can edit or delete entries.\n\nOpenLIT Enterprise is the same Apache 2.0 OpenLIT, plus organisation-wide governance, compliance and alerting, unlocked per organisation with a signed license.\n\nWhat Enterprise adds:\n- Role-based access control (RBAC): custom role groups and direct user permissions\n- Per-feature API key access: restrict each key to only the features it needs\n- Audit logs: who did what, to which resource, and when\n- Alerts to Slack, email, webhook, Discord, PagerDuty, Opsgenie and Datadog the moment an API key, a Vault secret or someone's access changes\n- Datadog and New Relic data sources: read their traces, logs and metrics inside OpenLIT\n- GPUs page: fleet health, workloads, kernels, errors and cost\n\nThe community edition stays free and Apache 2.0. Want Enterprise? Book a call with the founder: https://cal.com/aman.openlit/30min\n\nChapters\n0:00 Who changed this role at 5:48 PM?\n0:07 Same OpenLIT, plus governance\n0:14 Audit logs\n0:24 Role-based access control\n0:30 Restrict an API key per feature\n0:36 Alerts to Slack, PagerDuty and more\n0:44 Datadog and New Relic\n0:49 GPU fleet health and cost\n0:52 Community vs Enterprise\n0:55 Book a call with the founder, star on GitHub\n1:00 One question for you\n\nEvery screen in this video is a real screenshot of the OpenLIT Enterprise build (v2.1.1), taken from the enterprise docs. Test and user emails are blurred. The 3D pillar transition is stylized.\n\nMusic: Happy Beats & Business Moves Vol. 12 by Sascha Ende, ende.app, CC BY 4.0.\nSound effects by Kenney, CC0.\n\n#OpenLIT #LLMObservability #OpenTelemetry #AuditLogs #RBAC\n\nWho changed what in your AI stack last week? Could you prove it? Tell us in the comments.\n\n#Shorts",
@@ -79,10 +84,20 @@
     "description": "Want to land directly on your most important dashboard every time you log in? In this video, learn how to set any dashboard as your main (home) board on OpenLIT. This helps streamline your workflow and ensures your key insights are always front and center.\n\n🏠 What you'll learn:\n\nHow to mark a dashboard as the main/home board\n\nWhat happens when a dashboard is set as main\n\nUse cases for setting team-specific or project-specific home dashboards\n\nTips for switching or resetting your main dashboard\n\nThis feature is perfect for teams who need quick access to critical KPIs, live metrics, or central dashboards.\n\n💻 Check out the project on GitHub → https://github.com/openlit/openlit\n\n#OpenLIT #MainDashboard #HomeBoard #DashboardTips #ClickHouse #OpenLITTutorial #CustomDashboards #DataVisualization",
     "duration": "PT21S"
   },
+  "FOHvw6oZA6I": {
+    "publishedAt": "2026-12-03T06:34:55-08:00",
+    "description": "An Anthropic incident, told in a retro pop style: the Claude add-in for Microsoft 365 went missing.\n\n#Anthropic #Claude #Microsoft365",
+    "duration": "PT1M3S"
+  },
   "foYnZK_ORDs": {
     "publishedAt": "2026-09-29T09:15:28-07:00",
     "description": "What is OpenTelemetry, and how does OpenLIT use it for LLM observability? Docs: https://docs.openlit.io\n\nGitHub: https://github.com/openlit/openlit\nSite: https://openlit.io\nOTLP receiver docs: https://docs.openlit.io/latest/openlit/otlp-receiver\n\nOpenTelemetry (OTel) is the open, vendor-neutral CNCF standard for traces, metrics, and logs. It gives you one protocol (OTLP), language SDKs, and the OpenTelemetry Collector, so you can instrument once and send your telemetry anywhere.\n\nOpenLIT is built natively on OpenTelemetry. Add one line, openlit.init(), and it auto-instruments your LLMs, vector databases, AI agent frameworks, and GPUs. Every span follows the OpenTelemetry GenAI semantic conventions, so your LLM monitoring data works in OpenLIT or any OTel backend like Grafana or Jaeger. No vendor lock-in.\n\nThe OpenLIT platform also includes a built-in OTLP receiver (gRPC 4317, HTTP 4318), so any OpenTelemetry source can send straight to it. Open source and self-hosted.\n\nChapters:\n0:00 What is OpenTelemetry\n0:14 OpenLIT: one-line auto-instrumentation\n0:27 Export anywhere + built-in OTLP receiver\n\n#OpenTelemetry #LLMObservability #OpenLIT #GenAI",
     "duration": "PT48S"
+  },
+  "j3TukCgKghM": {
+    "publishedAt": "2026-11-30T22:47:29-08:00",
+    "description": "OpenAI incident on 30 November 2026: errors in ChatGPT Work and Codex.",
+    "duration": "PT1M24S"
   },
   "J9TFEWmVczI": {
     "publishedAt": "2025-07-14T11:13:05-07:00",
@@ -123,6 +138,11 @@
     "publishedAt": "2026-09-25T09:40:10-07:00",
     "description": "Docs: https://docs.openlit.io/latest/openlit/coding-agents/overview\nGitHub: https://github.com/openlit/openlit\nDocs: https://docs.openlit.io\nSite: https://openlit.io\n\nYour coding agent just ran for 40 minutes. What did it actually do? OpenLIT traces Claude Code, Cursor, and Codex with one command (openlit coding install --vendor=all): no SDK, no code changes. Every session lands in the Coding Agents tab with tokens, cost, tool calls, code changed, acceptance %, commits, and pull requests. Self-hosted, built on OpenTelemetry.\n\nWhich coding agent do you use? Tell me in the comments.\n\n#Shorts #ClaudeCode #Cursor #Codex #CodingAgents #OpenLIT #OpenTelemetry #AIAgents",
     "duration": "PT24S"
+  },
+  "PvMmK6zJFp4": {
+    "publishedAt": "2026-12-11T04:59:04-08:00",
+    "description": "On December 5 the Model Context Protocol reference servers shipped a release fixing 32 security advisories. Five were critical, all in the git server, all the same shape: a repo's own git config can name a program for git to run, so a repository an agent only cloned to read can get code to run through the git tool.\n\nIt was the fourth release in a row to close flaws of that shape. I ran a test agent that clones and inspects repos and recorded every git tool call with OpenLIT. The agent that ran a program from a repo config looked healthy, no errors. The only sign was the span I recorded, and an alert on it fired in about five seconds. The patched server and a guard held at zero.\n\nOpenLIT is the intelligent layer for the ROI of AI agents.\nBook a call with the founder: https://cal.com/aman.openlit/30min\n\n#AI #AIagents #MCP #security #observability #Shorts",
+    "duration": "PT1M24S"
   },
   "SIQCU8eU5IQ": {
     "publishedAt": "2025-07-14T11:12:34-07:00",

@@ -1,0 +1,14 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "website",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "node ./scripts/content.mjs && node ./scripts/blog-image-sizes.mjs && node_modules/.bin/next dev --webpack -p 3002"
+      ],
+      "port": 3002
+    }
+  ]
+}
