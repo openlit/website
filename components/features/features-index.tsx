@@ -9,12 +9,7 @@ import { NightSky } from '@/components/home/river-scene'
 import { HeroCtas } from '@/components/home/cv-hero-bits'
 import { pixelFont } from '@/components/home/pixel-font'
 import CfCta from '@/components/home/cf-cta'
-import {
-  createItemListSchema,
-  createJsonLdGraph,
-  createWebPageSchema,
-  SCHEMA_IDS,
-} from '@/components/structuredData'
+import { createListPageSchema, schemaDate } from '@/components/structuredData'
 import JsonLd from '@/components/json-ld'
 import { hasPixelFont, LANG_TAG, localePath, type Locale } from 'lib/i18n/config'
 import { ui } from 'lib/i18n/ui'
@@ -55,31 +50,27 @@ export default function FeaturesIndex({ locale }: { locale: Locale }) {
   return (
     <div className="cv bg-fp-bg text-fp-ink">
       <JsonLd
-        data={createJsonLdGraph([
-          createWebPageSchema(
-            c.title,
-            url,
-            c.description,
-            [
-              { name: SHELL[locale].dests.home, url: `${SITE}${localePath(locale, '/')}` },
-              { name: SHELL[locale].dests.features, url },
-            ],
-            {
-              inLanguage: LANG_TAG[locale],
-              fields: { about: { '@id': SCHEMA_IDS.software }, dateModified: FEATURES_UPDATED },
-            }
-          ),
-          createItemListSchema({
+        data={createListPageSchema({
+          name: c.title,
+          url,
+          description: c.description,
+          crumbs: [
+            { name: SHELL[locale].dests.home, url: `${SITE}${localePath(locale, '/')}` },
+            { name: SHELL[locale].dests.features, url },
+          ],
+          list: {
             name: c.title,
-            url,
-            description: c.description,
             items: all.map((f) => ({
               name: f.name,
               url: `${SITE}${localePath(locale, `/features/${f.slug}`)}`,
               description: f.line,
             })),
-          }),
-        ])}
+          },
+          extra: {
+            inLanguage: LANG_TAG[locale],
+            fields: { dateModified: schemaDate(FEATURES_UPDATED) },
+          },
+        })}
       />
       <PageHeader icon={<LayoutGridIcon />} title={t.allFeatures} />
 

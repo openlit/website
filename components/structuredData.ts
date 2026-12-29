@@ -5,7 +5,6 @@ import {
   HOME_KEYWORDS,
   HOME_SCHEMA,
 } from '@/data/home'
-import { PRICING_SCHEMA } from '@/data/pricing'
 import { pageWords } from 'lib/i18n/words'
 import { LANG_TAG, LOCALES, type Locale } from 'lib/i18n/config'
 import { ORGANIZATION_ADDRESS, ORGANIZATION_CONTACT } from '../lib/agent/organization'
@@ -34,7 +33,7 @@ export const SCHEMA_IDS = {
   serviceCloud: `${SITE}/pricing#service-cloud`,
 }
 
-/** The site-wide JSON-LD's words in a language (data/home.ts, data/pricing.ts). */
+/** The site-wide JSON-LD's words in a language (data/home.ts). */
 function wordsIn(locale: Locale) {
   const home = pageWords(locale, 'home', {
     HOME_DEFINITION,
@@ -49,7 +48,6 @@ function wordsIn(locale: Locale) {
     features: home.HOME_FEATURE_LIST,
     keywords: home.HOME_KEYWORDS,
     schema: home.HOME_SCHEMA,
-    pricing: pageWords(locale, 'pricing', { PRICING_SCHEMA }).PRICING_SCHEMA,
   }
 }
 
@@ -84,8 +82,8 @@ function organisationSchema(locale: Locale) {
       '@type': 'ImageObject',
       '@id': `${SITE}/#logo`,
       url: LOGO,
-      width: 512,
-      height: 512,
+      width: 500,
+      height: 500,
     },
     image: SHARE_IMAGE,
     description: definition,
@@ -111,23 +109,6 @@ function organisationSchema(locale: Locale) {
     knowsAbout: schema.knowsAbout,
     keywords: schema.knowsAbout.join(', '),
     areaServed: 'Worldwide',
-  }
-}
-
-function ossOffer(locale: Locale) {
-  const { pricing } = wordsIn(locale)
-  return {
-    '@type': 'Offer',
-    '@id': SCHEMA_IDS.offerOss,
-    name: pricing.selfService.name,
-    category: pricing.categories.self,
-    price: '0',
-    priceCurrency: 'USD',
-    availability: 'https://schema.org/InStock',
-    url: `${SITE}/pricing`,
-    description: pricing.freeOffer,
-    seller: { '@id': SCHEMA_IDS.org },
-    itemOffered: { '@id': SCHEMA_IDS.software },
   }
 }
 
@@ -222,7 +203,8 @@ function productSchema(locale: Locale, url: string) {
     category: 'DeveloperApplication',
     url,
     sku: 'openlit-oss',
-    offers: ossOffer(locale),
+    // The Offer itself is in the same graph (createPricingGraph).
+    offers: { '@id': SCHEMA_IDS.offerOss },
   }
 }
 
@@ -255,34 +237,72 @@ export function siteGraphIn(locale: Locale) {
   ])
 }
 
-function breadcrumbList(url: string, breadcrumbItems?: { name: string; url: string }[]) {
-  if (!breadcrumbItems || breadcrumbItems.length === 0) return undefined
+/** A date as schema.org and Google want it: with a time zone, so no one has to guess one. */
+export const schemaDate = (date: string) => new Date(date).toISOString()
+
+/**
+ * Who wrote a guide or a post, spelled out where it is used: Google reads an author's
+ * name and page from the article itself.
+ */
+export function authorSchema(author: {
+  slug?: string
+  name: string
+  occupation?: string
+  company?: string
+  avatar?: string
+  github?: string
+  twitter?: string
+  linkedin?: string
+}) {
+  // Posts by "OpenLIT" are written by the organization, not a person.
+  if (author.slug === 'OpenLIT') {
+    return { '@type': 'Organization', '@id': SCHEMA_IDS.org, name: 'OpenLIT', url: SITE }
+  }
+  // Every page describes the founder in full (founderPersonSchema).
+  if (author.slug === 'Aman') {
+    return {
+      '@type': 'Person',
+      '@id': SCHEMA_IDS.founder,
+      name: author.name,
+      url: `${SITE}/about-us`,
+    }
+  }
+  const sameAs = [author.github, author.twitter, author.linkedin].filter(Boolean)
   return {
-    '@type': 'BreadcrumbList',
-    '@id': `${url}#breadcrumb`,
-    itemListElement: breadcrumbItems.map((item, i) => ({
-      '@type': 'ListItem',
-      position: i + 1,
-      name: item.name,
-      item: item.url,
-    })),
+    '@type': 'Person',
+    '@id': `${SITE}/#person-${author.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+    name: author.name,
+    ...(author.occupation && { jobTitle: author.occupation }),
+    ...(author.company && {
+      worksFor:
+        author.company === 'OpenLIT'
+          ? { '@id': SCHEMA_IDS.org }
+          : { '@type': 'Organization', name: author.company },
+    }),
+    ...(author.avatar && { image: `${SITE}${author.avatar}` }),
+    ...(sameAs.length > 0 && { sameAs }),
   }
 }
 
+/**
+ * A page, and its breadcrumb as a node of its own. Home has no breadcrumb: a trail
+ * needs two steps.
+ */
 export function createWebPageSchema(
   name: string,
   url: string,
   description: string,
-  breadcrumbItems?: { name: string; url: string }[],
+  breadcrumbItems: { name: string; url: string }[] = [],
   extra: {
-    pageType?: string
-    about?: Record<string, unknown>
+    pageType?: 'WebPage' | 'CollectionPage' | 'AboutPage' | 'ContactPage'
     fields?: Record<string, unknown>
     /** BCP 47 language of the page. */
     inLanguage?: string
   } = {}
-) {
-  const schema: Record<string, unknown> = {
+): Record<string, unknown>[] {
+  const breadcrumb = { '@id': `${url}#breadcrumb` }
+  const hasTrail = breadcrumbItems.length > 1
+  const page = {
     '@type': extra.pageType || 'WebPage',
     '@id': `${url}#webpage`,
     name,
@@ -290,16 +310,53 @@ export function createWebPageSchema(
     description,
     inLanguage: extra.inLanguage || LANG_TAG.en,
     isPartOf: { '@id': SCHEMA_IDS.website },
-    about: extra.about || { '@id': SCHEMA_IDS.software },
+    about: { '@id': SCHEMA_IDS.software },
     publisher: { '@id': SCHEMA_IDS.org },
+    ...(hasTrail && { breadcrumb }),
     ...extra.fields,
   }
-  const crumbs = breadcrumbList(url, breadcrumbItems)
-  if (crumbs) schema.breadcrumb = crumbs
-  return schema
+  if (!hasTrail) return [page]
+  return [
+    page,
+    {
+      '@type': 'BreadcrumbList',
+      ...breadcrumb,
+      itemListElement: breadcrumbItems.map((item, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: item.name,
+        item: item.url,
+      })),
+    },
+  ]
 }
 
-export function createItemListSchema({
+/** A page that lists others (the blog, the guides, …): the page, its breadcrumb and the list. */
+export function createListPageSchema({
+  list,
+  crumbs,
+  extra,
+  ...page
+}: {
+  name: string
+  url: string
+  description: string
+  crumbs: { name: string; url: string }[]
+  list: { name: string; items: { name: string; url: string; description?: string }[] }
+  extra?: { fields?: Record<string, unknown>; inLanguage?: string }
+}) {
+  const itemList = createItemListSchema({ ...page, ...list })
+  return createJsonLdGraph([
+    ...createWebPageSchema(page.name, page.url, page.description, crumbs, {
+      ...extra,
+      pageType: 'CollectionPage',
+      fields: { ...extra?.fields, mainEntity: { '@id': itemList['@id'] } },
+    }),
+    itemList,
+  ])
+}
+
+function createItemListSchema({
   name,
   url,
   description,
@@ -340,6 +397,7 @@ export function createComparisonPageSchema({
   breadcrumbs,
   dateModified,
   keywords,
+  inLanguage,
 }: {
   name: string
   url: string
@@ -349,11 +407,12 @@ export function createComparisonPageSchema({
   dateModified?: string
   /** In the page's language (data/compare.ts COMPARE.meta.slugKeywords). */
   keywords: string[]
+  inLanguage?: string
 }) {
   return createWebPageSchema(name, url, description, breadcrumbs, {
+    inLanguage,
     fields: {
-      ...(dateModified ? { dateModified } : {}),
-      about: { '@id': SCHEMA_IDS.software },
+      ...(dateModified ? { dateModified: schemaDate(dateModified) } : {}),
       mentions: {
         '@type': 'SoftwareApplication',
         name: competitorName,
@@ -370,6 +429,8 @@ export type PricingOffer = {
   name: string
   description: string
   price?: string
+  /** The price is for a month. */
+  monthly?: boolean
   availability: 'InStock' | 'PreOrder'
   category: string
 }
@@ -381,9 +442,8 @@ export function createPricingGraph({
   words,
   url = `${SITE}/pricing`,
   locale = 'en',
-  inLanguage,
 }: {
-  webpage: Record<string, unknown>
+  webpage: Record<string, unknown>[]
   faq: Record<string, unknown>
   /** The catalog's and Services' words in the page's language (data/pricing.ts PRICING_SCHEMA). */
   words: {
@@ -396,25 +456,31 @@ export function createPricingGraph({
   url?: string
   /** The language of the Product node's words. */
   locale?: Locale
-  inLanguage?: string
 }) {
-  const lang = inLanguage ? { inLanguage } : {}
   const nodes = offers.map((o) => ({
     '@type': 'Offer',
     '@id': `${SITE}/pricing#offer-${o.id}`,
     name: o.name,
     category: o.category,
     ...(o.price !== undefined ? { price: o.price, priceCurrency: 'USD' } : {}),
+    ...(o.monthly && {
+      priceSpecification: {
+        '@type': 'UnitPriceSpecification',
+        price: o.price,
+        priceCurrency: 'USD',
+        // UN/CEFACT code for a month.
+        unitCode: 'MON',
+      },
+    }),
     availability: `https://schema.org/${o.availability}`,
     url,
     description: o.description,
     seller: { '@id': SCHEMA_IDS.org },
     itemOffered: { '@id': SCHEMA_IDS.software },
-    ...lang,
   }))
   const ref = (id: string) => ({ '@id': `${SITE}/pricing#offer-${id}` })
   return createJsonLdGraph([
-    webpage,
+    ...webpage,
     productSchema(locale, url),
     ...nodes,
     {
@@ -437,7 +503,6 @@ export function createPricingGraph({
       description: words.selfService.description,
       provider: { '@id': SCHEMA_IDS.org },
       areaServed: 'Worldwide',
-      ...lang,
       offers: offers.filter((o) => o.id.startsWith('self')).map((o) => ref(o.id)),
       termsOfService: `${SITE}/terms`,
     },
@@ -449,20 +514,10 @@ export function createPricingGraph({
       description: words.cloudService.description,
       provider: { '@id': SCHEMA_IDS.org },
       areaServed: 'Worldwide',
-      ...lang,
       offers: offers.filter((o) => o.id.startsWith('cloud')).map((o) => ref(o.id)),
     },
     faq,
   ])
-}
-
-export function personIdForAuthor(slug: string | undefined, name: string | undefined) {
-  if (slug === 'Aman' || name === 'Aman Agarwal') return SCHEMA_IDS.founder
-  const key = String(slug || name || 'author')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
-  return `${SITE}/#person-${key}`
 }
 
 export function createVideoObjectSchema({
@@ -499,37 +554,7 @@ export function createVideoObjectSchema({
     publisher: { '@id': SCHEMA_IDS.org },
   }
   if (contentUrl) schema.contentUrl = contentUrl
-  if (uploadDate) schema.uploadDate = uploadDate
+  if (uploadDate) schema.uploadDate = schemaDate(uploadDate)
   if (duration) schema.duration = duration
   return schema
-}
-
-export function createAuthorPersonSchema(author: {
-  slug?: string
-  name: string
-  occupation?: string
-  company?: string
-  avatar?: string
-  github?: string
-  twitter?: string
-  linkedin?: string
-}) {
-  const sameAs = [author.github, author.twitter, author.linkedin].filter(Boolean)
-  const person: Record<string, unknown> = {
-    '@type': 'Person',
-    '@id': personIdForAuthor(author.slug, author.name),
-    name: author.name,
-  }
-  if (author.occupation) person.jobTitle = author.occupation
-  if (author.company) {
-    person.worksFor =
-      author.company === 'OpenLIT'
-        ? { '@id': SCHEMA_IDS.org }
-        : { '@type': 'Organization', name: author.company }
-  }
-  if (author.avatar) {
-    person.image = author.avatar.startsWith('http') ? author.avatar : `${SITE}${author.avatar}`
-  }
-  if (sameAs.length) person.sameAs = sameAs
-  return person
 }

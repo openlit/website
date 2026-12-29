@@ -1,6 +1,11 @@
 import CvHome from '@/components/home/cv-home'
 import { genPageMetadata, ogImage } from 'app/seo'
-import { createJsonLdGraph, createWebPageSchema, SCHEMA_IDS } from '@/components/structuredData'
+import {
+  createJsonLdGraph,
+  createWebPageSchema,
+  schemaDate,
+  SCHEMA_IDS,
+} from '@/components/structuredData'
 import JsonLd from '@/components/json-ld'
 import { HOME_DEFINITION, HOME_DESCRIPTION, HOME_FAQ, HOME_KEYWORDS, HOME_TITLE } from '@/data/home'
 import { HOME_UPDATED } from 'constants/site-dates'
@@ -17,21 +22,15 @@ export const metadata = genPageMetadata({
   path: '/',
 })
 
-const homepageSchema = createWebPageSchema(
-  `OpenLIT - ${HOME_TITLE}`,
-  URL,
-  HOME_DESCRIPTION,
-  [{ name: 'Home', url: URL }],
-  {
-    fields: {
-      abstract: HOME_DEFINITION,
-      mainEntity: { '@id': SCHEMA_IDS.software },
-      image: ogImage('home'),
-      dateModified: HOME_UPDATED,
-      author: { '@type': 'Organization', '@id': SCHEMA_IDS.org, name: 'OpenLIT' },
-    },
-  }
-)
+const homepageSchema = createWebPageSchema(`OpenLIT - ${HOME_TITLE}`, URL, HOME_DESCRIPTION, [], {
+  fields: {
+    abstract: HOME_DEFINITION,
+    mainEntity: { '@id': SCHEMA_IDS.software },
+    image: ogImage('home'),
+    dateModified: schemaDate(HOME_UPDATED),
+    author: { '@type': 'Organization', '@id': SCHEMA_IDS.org, name: 'OpenLIT' },
+  },
+})
 
 // The same questions and answers the page shows (components/ui/faq.tsx).
 const faqSchema = {
@@ -47,7 +46,7 @@ const faqSchema = {
 export default function Page() {
   return (
     <>
-      <JsonLd data={createJsonLdGraph([homepageSchema, faqSchema])} />
+      <JsonLd data={createJsonLdGraph([...homepageSchema, faqSchema])} />
       <CvHome locale="en" />
     </>
   )

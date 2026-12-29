@@ -10,12 +10,13 @@ import PostLayout from '@/layouts/post-layout'
 import { Metadata } from 'next'
 import siteMetadata from 'data/siteMetadata'
 import { notFound } from 'next/navigation'
+import { LANG_TAG } from 'lib/i18n/config'
 import {
-  createAuthorPersonSchema,
+  authorSchema,
   createJsonLdGraph,
   createWebPageSchema,
-  personIdForAuthor,
   SCHEMA_IDS,
+  schemaDate,
 } from '@/components/structuredData'
 import JsonLd from '@/components/json-ld'
 
@@ -34,9 +35,6 @@ function priorityBodyImage(raw: string, layout?: string) {
   if (!match || match.index === undefined || match.index > ABOVE_FOLD_CHARS) return undefined
   return match[1] || match[2]
 }
-
-// Posts by "OpenLIT" are written by the organization, not a person.
-const ORG_AUTHOR_SLUG = 'OpenLIT'
 
 function resolveAuthors(slugs: string[]) {
   return slugs
@@ -130,35 +128,22 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
     '@type': 'BlogPosting',
     '@id': `${url}#article`,
     headline: post.title,
-    datePublished: post.date,
-    dateModified: post.lastmod || post.date,
+    datePublished: schemaDate(post.date),
+    dateModified: schemaDate(post.lastmod || post.date),
     description: post.summary,
     image: image.startsWith('http') ? image : `${siteMetadata.siteUrl}${image}`,
     url,
-    inLanguage: 'en-US',
+    inLanguage: LANG_TAG.en,
     wordCount: post.readingTime.words,
     ...(post.tags.length > 0 && { keywords: post.tags.join(', ') }),
-    author: authorDetails.map((author) => ({
-      '@id':
-        author.slug === ORG_AUTHOR_SLUG
-          ? SCHEMA_IDS.org
-          : personIdForAuthor(author.slug, author.name),
-    })),
+    author: authorDetails.map(authorSchema),
     publisher: { '@id': SCHEMA_IDS.org },
     isPartOf: { '@id': SCHEMA_IDS.website },
     about: { '@id': SCHEMA_IDS.software },
     mainEntityOfPage: { '@id': `${url}#webpage` },
   }
 
-  const authorNodes = authorDetails
-    .filter(
-      (author) =>
-        author.slug !== ORG_AUTHOR_SLUG &&
-        personIdForAuthor(author.slug, author.name) !== SCHEMA_IDS.founder
-    )
-    .map(createAuthorPersonSchema)
-
-  const breadcrumbSchema = createWebPageSchema(
+  const pageSchema = createWebPageSchema(
     post.title,
     `${siteMetadata.siteUrl}/${post.path}`,
     post.summary || '',
@@ -187,7 +172,7 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
       />
       <div className="w-full px-4 md:mx-auto md:max-w-[70%] md:pl-8 md:pr-4">
         <section className="relative py-6">
-          <JsonLd data={createJsonLdGraph([jsonLd, ...authorNodes, breadcrumbSchema])} />
+          <JsonLd data={createJsonLdGraph([jsonLd, ...pageSchema])} />
           <PostLayout content={mainContent} authorDetails={authorDetails} next={next} prev={prev}>
             {null}
             <SafeMdxRenderer

@@ -23,6 +23,8 @@ const words: typeof en = {
   searchPlaceholder: '페이지, 블로그, 비교 검색…',
   searchGroups: { Page: '페이지', Compare: '비교', Blog: '블로그', Docs: '문서' },
   noResults: '검색 결과 없음',
+  searchFailed: '검색을 불러오지 못했습니다.',
+  tryAgain: '다시 시도',
   close: '닫기',
   closeNamed: (name: string) => `${name} 닫기`,
   openMenu: '메뉴 열기',

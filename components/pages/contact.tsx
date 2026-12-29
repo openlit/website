@@ -32,7 +32,7 @@ export function ContactPage({ locale = 'en' }: { locale?: Locale }) {
   )
   return (
     <div className="mx-auto max-w-4xl px-4 py-20">
-      <JsonLd data={createJsonLdGraph([pageSchema])} />
+      <JsonLd data={createJsonLdGraph(pageSchema)} />
       <article className="max-w-3xl">
         <h1 className="mb-4 text-4xl font-bold">{t.h1}</h1>
         <p className="mb-8 text-lg leading-relaxed text-stone-600 dark:text-stone-300">

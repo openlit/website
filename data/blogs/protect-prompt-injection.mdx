@@ -1,19 +1,16 @@
 ---
 title: 'How to Protect OpenAI and LLM Apps from Prompt Injection: Untrusted Tool Outputs and System Prompt Leaks'
-seoTitle: "How to Protect LLM Apps from Prompt Injection"
+seoTitle: 'How to Protect LLM Apps from Prompt Injection'
 date: '2024-10-23'
 lastmod: '2026-11-24'
 tags: ['openlit', 'langchain', 'observability', 'prompt injection', 'openai']
 draft: false
 summary: 'Protect LLM apps from prompt injection: treat tool outputs and documents as untrusted, keep system prompts private, check outputs, catch attacks with OpenLIT.'
 authors: ['Aman']
-images:
-  [
-    'https://github.com/openlit/.github/blob/main/profile/assets/blogs/prompt-injection-banner.jpg?raw=true',
-  ]
+images: ['/static/images/blogs/protect-prompt-injection/header.webp']
 ---
 
-![](https://github.com/openlit/.github/blob/main/profile/assets/blogs/prompt-injection-banner.jpg?raw=true)
+![A malicious prompt added to an app's template makes the LLM reveal company revenue](/static/images/blogs/protect-prompt-injection/header.webp)
 
 **Short answer:** Treat everything that is not your own instruction (user input, tool outputs, retrieved documents, web pages, and file contents) as untrusted data, never as instructions. Wrap that data in clear delimiters or structured formats such as JSON, YAML, or XML, keep secrets out of the system prompt, validate model output before acting on it, and detect injection attempts at runtime. OpenLIT's open-source `openlit.guard.PromptInjection` guardrail flags injection and jailbreak attempts, and its OpenTelemetry traces show every prompt, tool call, and response so you can investigate.
 
@@ -271,7 +268,7 @@ OpenLIT also ships Sensitive Topics, Topic Restriction, and PII redaction guardr
 
 ## Leveraging Monitoring to Detect Injection Attempts
 
-![](https://github.com/openlit/.github/blob/main/profile/assets/openlit-client-2.png?raw=true)
+![OpenLIT requests list with the provider, model, cost and tokens of each LLM call](/static/images/blogs/protect-prompt-injection/requests.webp)
 
 The strategies above reduce the risk of successful injection, but sophisticated attacks may still slip through. Monitoring gives you the visibility to detect anomalous patterns and respond quickly.
 

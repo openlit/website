@@ -1,4 +1,5 @@
 const { initOpenNextCloudflareForDev } = require('@opennextjs/cloudflare')
+const REDIRECTS = require('./data/redirects.js')
 
 // Gives `next dev` the Cloudflare bindings (wrangler.jsonc) the Worker has.
 initOpenNextCloudflareForDev()
@@ -70,28 +71,19 @@ module.exports = () => {
       formats: ['image/avif', 'image/webp'],
       // Resized images are kept a week (4 hours by default): fewer paid resizes,
       // faster repeat visits. A changed picture needs a new file name.
+      // On Cloudflare lib/image-cache.ts does it: OpenNext ignores this.
       minimumCacheTTL: 604800,
       remotePatterns: [
         // The videos page's lead thumbnail (components/videos/video-card.tsx).
         { protocol: 'https', hostname: '*.ytimg.com', pathname: '/vi/**' },
-        {
-          protocol: 'https',
-          hostname: 'github.com',
-        },
-        {
-          protocol: 'https',
-          hostname: 'miro.medium.com',
-        },
       ],
     },
     async redirects() {
-      return [
-        // What people type: one address per page.
-        { source: '/blog', destination: '/blogs', permanent: true },
-        { source: '/blog/:slug*', destination: '/blogs/:slug*', permanent: true },
-        { source: '/about', destination: '/about-us', permanent: true },
-        { source: '/privacy', destination: '/privacy-policy', permanent: true },
-      ]
+      return Object.entries(REDIRECTS).map(([source, destination]) => ({
+        source,
+        destination,
+        permanent: true,
+      }))
     },
     async rewrites() {
       return [

@@ -21,6 +21,8 @@ const words = {
   searchPlaceholder: 'Search pages, blogs, comparisons…',
   searchGroups: { Page: 'Pages', Compare: 'Comparisons', Blog: 'Blog', Docs: 'Docs' },
   noResults: 'No results',
+  searchFailed: 'Search didn’t load.',
+  tryAgain: 'Try again',
   close: 'Close',
   closeNamed: (name: string) => `Close ${name}`,
   openMenu: 'Open menu',

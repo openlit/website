@@ -67,6 +67,12 @@ export async function answerPrebuilt(
   if (isPreviewHost(hostname)) return null
 
   const send = async (file: string, status: number, headers: Record<string, string>) => {
+    // The browser already has this very file: say so instead of sending it again.
+    // Cloudflare marks the ETag weak (W/) when it compresses the page.
+    const known = asked.get('if-none-match')?.split(',')
+    if (headers.etag && known?.some((tag) => tag.trim().replace(/^W\//, '') === headers.etag)) {
+      return new Response(null, { status: 304, headers })
+    }
     if (request.method === 'HEAD') return new Response(null, { status, headers })
     const stored = await assets.fetch(`http://assets.local/cdn-cgi/prebuilt/${file}`)
     // Never an error because of a missing file: Next can still answer.

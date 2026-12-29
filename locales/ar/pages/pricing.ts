@@ -17,8 +17,6 @@ export const PRICING_SCHEMA: typeof En_PRICING_SCHEMA = {
     cloud: 'برمجيات مستضافة',
   },
   catalog: 'أسعار OpenLIT',
-  freeOffer:
-    'نسخة الاستضافة الذاتية المجانية من OpenLIT، منصة تكلفة الذكاء الاصطناعي وعائده، على خوادمك.',
   selfService: {
     name: 'OpenLIT باستضافة ذاتية',
     type: 'منصة لتكلفة الذكاء الاصطناعي وعائده باستضافة ذاتية',

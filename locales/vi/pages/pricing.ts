@@ -27,8 +27,6 @@ export const PRICING_SCHEMA: typeof En_PRICING_SCHEMA = {
     cloud: 'Phần mềm trên cloud',
   },
   catalog: 'Bảng giá OpenLIT',
-  freeOffer:
-    'Bản tự host miễn phí của OpenLIT, nền tảng đo chi phí và ROI của AI, trên máy chủ của bạn.',
   selfService: {
     name: 'OpenLIT tự host',
     type: 'Nền tảng chi phí và ROI cho AI, tự host',

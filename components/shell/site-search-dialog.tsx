@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useMemo, useRef, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { useNavigationLoader } from './navigation-loader'
 import {
@@ -16,6 +16,7 @@ import {
   Smartphone,
 } from 'lucide-react'
 import { useAllDests, type Dest } from './site-sidebar'
+import { Button } from '@/components/ui/button'
 import { FlowOverlay } from '@/components/ui/flow-overlay'
 import {
   Command,
@@ -28,12 +29,13 @@ import {
   CommandList,
 } from '@/components/ui/command'
 import type { SearchItem } from 'lib/search-index'
+import type { Found } from './site-search'
 import { useLocale } from '@/components/i18n/locale'
 import { hrefIn, SHELL } from 'lib/i18n/shell'
 
 /*
  * The search dialog, in its own chunk: site-search.tsx loads it when the
- * dialog first opens (or once the page is idle), so the command menu's code
+ * dialog first opens (or someone heads for search), so the command menu's code
  * stays out of every page's first load.
  */
 
@@ -61,6 +63,7 @@ function iconFor(href: string, dests: Dest[]): ReactNode | undefined {
   return undefined
 }
 
+const NONE: SearchItem[] = []
 const GROUP_ORDER = ['Page', 'Compare', 'Blog', 'Docs'] as const
 
 /**
@@ -71,12 +74,24 @@ const GROUP_ORDER = ['Page', 'Compare', 'Blog', 'Docs'] as const
 export default function SearchDialog({
   open,
   onOpenChange,
-  items,
+  load,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
-  items: SearchItem[]
+  /** Fetches what it searches: again after a failure, otherwise once. */
+  load: () => Promise<Found>
 }) {
+  /** Undefined while it loads, which is each time it is cleared. */
+  const [found, setFound] = useState<Found>()
+  useEffect(() => {
+    if (found) return
+    let current = true
+    void load().then((result) => current && setFound(result))
+    return () => {
+      current = false
+    }
+  }, [found, load])
+  const items = Array.isArray(found) ? found : NONE
   const router = useRouter()
   const locale = useLocale()
   const m = SHELL[locale]
@@ -121,7 +136,15 @@ export default function SearchDialog({
     >
       <Command filter="contains" onAction={(value) => goTo(String(value))}>
         <CommandInput ref={inputRef} aria-label={m.searchSite} placeholder={m.searchPlaceholder} />
-        <CommandEmpty>{m.noResults}</CommandEmpty>
+        {Array.isArray(found) ? <CommandEmpty>{m.noResults}</CommandEmpty> : null}
+        {found === 'failed' ? (
+          <CommandEmpty>
+            {m.searchFailed}{' '}
+            <Button variant="link" size="sm" onClick={() => setFound(undefined)}>
+              {m.tryAgain}
+            </Button>
+          </CommandEmpty>
+        ) : null}
         <CommandList>
           {groups.map((g) => (
             <CommandGroup key={g.category}>

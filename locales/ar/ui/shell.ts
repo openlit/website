@@ -23,6 +23,8 @@ const words: typeof en = {
   searchPlaceholder: 'ابحث في الصفحات والمدونة والمقارنات…',
   searchGroups: { Page: 'الصفحات', Compare: 'المقارنات', Blog: 'المدونة', Docs: 'الوثائق' },
   noResults: 'لا توجد نتائج',
+  searchFailed: 'تعذّر تحميل البحث.',
+  tryAgain: 'حاول مرة أخرى',
   close: 'إغلاق',
   closeNamed: (name: string) => `إغلاق ${name}`,
   openMenu: 'فتح القائمة',

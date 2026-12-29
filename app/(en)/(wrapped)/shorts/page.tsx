@@ -2,13 +2,8 @@ import { redirect } from 'next/navigation'
 import { genPageMetadata } from 'app/seo'
 import ShortsFeed from '@/components/shorts/shorts-feed'
 import JsonLd from '@/components/json-ld'
-import {
-  createItemListSchema,
-  createJsonLdGraph,
-  createWebPageSchema,
-} from '@/components/structuredData'
+import { createListPageSchema } from '@/components/structuredData'
 import { getYoutubeCatalog, getYoutubeChannelUrl } from 'lib/youtube'
-import siteMetadata from 'data/siteMetadata'
 
 const TITLE = 'OpenLIT Shorts: Quick Agent Observability Tips'
 const DESCRIPTION =
@@ -34,25 +29,20 @@ export default async function ShortsIndexPage() {
     redirect(`/shorts/${catalog.shorts[0].id}`)
   }
 
-  const pageSchema = createWebPageSchema(TITLE, 'https://openlit.io/shorts', DESCRIPTION, [
-    { name: 'Home', url: 'https://openlit.io' },
-    { name: 'Shorts', url: 'https://openlit.io/shorts' },
-  ])
-
-  const listSchema = createItemListSchema({
-    name: 'OpenLIT YouTube Shorts',
+  const schema = createListPageSchema({
+    name: TITLE,
     url: 'https://openlit.io/shorts',
     description: DESCRIPTION,
-    items: catalog.shorts.slice(0, 30).map((video) => ({
-      name: video.title,
-      url: `${siteMetadata.siteUrl}/shorts/${video.id}`,
-      description: video.description,
-    })),
+    crumbs: [
+      { name: 'Home', url: 'https://openlit.io' },
+      { name: 'Shorts', url: 'https://openlit.io/shorts' },
+    ],
+    list: { name: 'OpenLIT YouTube Shorts', items: [] },
   })
 
   return (
     <div className="w-full">
-      <JsonLd data={createJsonLdGraph([pageSchema, listSchema])} />
+      <JsonLd data={schema} />
       <ShortsFeed shorts={catalog.shorts} channelUrl={getYoutubeChannelUrl()} />
     </div>
   )

@@ -23,6 +23,8 @@ const words: typeof en = {
   searchPlaceholder: 'Tìm trang, blog, bài so sánh…',
   searchGroups: { Page: 'Trang', Compare: 'So sánh', Blog: 'Blog', Docs: 'Tài liệu' },
   noResults: 'Không có kết quả',
+  searchFailed: 'Chưa tải được tìm kiếm.',
+  tryAgain: 'Thử lại',
   close: 'Đóng',
   closeNamed: (name: string) => `Đóng ${name}`,
   openMenu: 'Mở menu',

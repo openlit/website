@@ -1,10 +1,12 @@
-import { genPageMetadata } from 'app/seo'
+import { genPageMetadata, ogImage } from 'app/seo'
 import { GuideContent, GuidesIndexContent } from '@/components/guides/guide-content'
 import {
-  createItemListSchema,
+  authorSchema,
   createJsonLdGraph,
+  createListPageSchema,
   createWebPageSchema,
   SCHEMA_IDS,
+  schemaDate,
 } from '@/components/structuredData'
 import JsonLd from '@/components/json-ld'
 import { PageHeader } from '@/components/shell/page-header'
@@ -14,7 +16,7 @@ import { GUIDES } from '@/data/guides'
 import { pageWords } from 'lib/i18n/words'
 import { createFaqPageSchema } from 'constants/home-faq'
 import { ListOrdered } from 'lucide-react'
-import type { Locale } from 'lib/i18n/config'
+import { LANG_TAG, type Locale } from 'lib/i18n/config'
 import { crumbs, pageUrl, schemaLang } from './shared'
 
 /* /guides and /guides/<slug>, in every language. */
@@ -37,26 +39,24 @@ export function guidesIndexMetadata(locale: Locale) {
 export function GuidesIndexPage({ locale = 'en' }: { locale?: Locale }) {
   const t = copy(locale)
   const url = pageUrl(locale, '/guides')
-  const pageSchema = createWebPageSchema(
-    t.meta.title,
-    url,
-    t.meta.description,
-    crumbs(locale, t.crumbs.home, [{ name: t.crumbs.guides, path: '/guides' }]),
-    schemaLang(locale)
-  )
-  const listSchema = createItemListSchema({
+  const schema = createListPageSchema({
     name: t.meta.title,
     url,
     description: t.meta.description,
-    items: bestGuidesIn(locale).map((guide) => ({
-      name: guide.title,
-      url: `${url}/${guide.slug}`,
-      description: guide.description,
-    })),
+    crumbs: crumbs(locale, t.crumbs.home, [{ name: t.crumbs.guides, path: '/guides' }]),
+    list: {
+      name: t.meta.title,
+      items: bestGuidesIn(locale).map((guide) => ({
+        name: guide.title,
+        url: `${url}/${guide.slug}`,
+        description: guide.description,
+      })),
+    },
+    extra: schemaLang(locale),
   })
   return (
     <>
-      <JsonLd data={createJsonLdGraph([pageSchema, listSchema])} />
+      <JsonLd data={schema} />
       <PageHeader
         icon={<ListOrdered />}
         title={t.header.title}
@@ -107,20 +107,26 @@ export function guidePage(slug: string, locale: Locale) {
       { name: t.crumbs.guides, path: '/guides' },
       { name: guide.name, path: `/guides/${guide.slug}` },
     ]),
-    {
-      pageType: 'Article',
-      about: { '@type': 'Thing', name: guide.name },
-      fields: {
-        headline: guide.title,
-        datePublished: guide.published,
-        dateModified: guide.updated,
-        author: { '@id': SCHEMA_IDS.founder },
-        keywords: guide.keywords.join(', '),
-        mainEntity: { '@id': `${url}#itemlist` },
-      },
-      ...schemaLang(locale),
-    }
+    { fields: { mainEntity: { '@id': `${url}#article` } }, ...schemaLang(locale) }
   )
+  const articleSchema = {
+    '@type': 'Article',
+    '@id': `${url}#article`,
+    headline: guide.title,
+    description: guide.description,
+    // The page's share card (guideMetadata).
+    image: ogImage('home', locale),
+    datePublished: schemaDate(guide.published),
+    dateModified: schemaDate(guide.updated),
+    // As the page's byline says.
+    author: authorSchema({ slug: 'OpenLIT', name: 'OpenLIT' }),
+    publisher: { '@id': SCHEMA_IDS.org },
+    about: { '@type': 'Thing', name: guide.name },
+    keywords: guide.keywords.join(', '),
+    inLanguage: LANG_TAG[locale],
+    mainEntityOfPage: { '@id': `${url}#webpage` },
+    hasPart: { '@id': `${url}#itemlist` },
+  }
   const listSchema = {
     '@type': 'ItemList',
     '@id': `${url}#itemlist`,
@@ -146,7 +152,7 @@ export function guidePage(slug: string, locale: Locale) {
 
   return (
     <>
-      <JsonLd data={createJsonLdGraph([pageSchema, listSchema, faqSchema])} />
+      <JsonLd data={createJsonLdGraph([...pageSchema, articleSchema, listSchema, faqSchema])} />
       <GuideContent guide={guide} locale={locale} />
     </>
   )

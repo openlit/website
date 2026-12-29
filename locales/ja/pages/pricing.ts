@@ -17,8 +17,6 @@ export const PRICING_SCHEMA: typeof En_PRICING_SCHEMA = {
     cloud: 'ホスト型ソフトウェア',
   },
   catalog: 'OpenLITの料金',
-  freeOffer:
-    'AIのコストとROIを測るプラットフォーム、OpenLITの無料セルフホスト版。自社サーバーで動きます。',
   selfService: {
     name: 'OpenLIT セルフホスト',
     type: 'セルフホスト型のAIコスト・ROIプラットフォーム',

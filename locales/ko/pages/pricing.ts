@@ -17,7 +17,6 @@ export const PRICING_SCHEMA: typeof En_PRICING_SCHEMA = {
     cloud: '호스팅 소프트웨어',
   },
   catalog: 'OpenLIT 요금제',
-  freeOffer: 'AI 비용·ROI 플랫폼 OpenLIT을 내 서버에서 운영하는 무료 셀프 호스팅 에디션입니다.',
   selfService: {
     name: 'OpenLIT 셀프 호스팅',
     type: '셀프 호스팅 AI 비용·ROI 플랫폼',
