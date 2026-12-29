@@ -210,7 +210,7 @@ function websiteSchema(locale: Locale) {
   }
 }
 
-function productSchema(locale: Locale) {
+function productSchema(locale: Locale, url: string) {
   return {
     '@type': 'Product',
     '@id': SCHEMA_IDS.product,
@@ -220,7 +220,7 @@ function productSchema(locale: Locale) {
     brand: { '@id': SCHEMA_IDS.org },
     manufacturer: { '@id': SCHEMA_IDS.org },
     category: 'DeveloperApplication',
-    url: SITE,
+    url,
     sku: 'openlit-oss',
     offers: ossOffer(locale),
   }
@@ -415,7 +415,7 @@ export function createPricingGraph({
   const ref = (id: string) => ({ '@id': `${SITE}/pricing#offer-${id}` })
   return createJsonLdGraph([
     webpage,
-    { ...productSchema(locale), url },
+    productSchema(locale, url),
     ...nodes,
     {
       '@type': 'OfferCatalog',
