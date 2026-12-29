@@ -291,9 +291,9 @@ export const PRICING_COMPARE: CompareGroup[] = [
         name: '运行在哪里',
         cells: [
           '你的服务器',
-          'OpenLIT Cloud（美国）',
-          'OpenLIT Cloud（美国）',
-          'OpenLIT Cloud（美国）',
+          'OpenLIT Cloud',
+          'OpenLIT Cloud',
+          'OpenLIT Cloud',
           'Cloud 或你的服务器',
         ],
       },

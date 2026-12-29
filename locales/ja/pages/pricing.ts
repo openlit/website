@@ -357,9 +357,9 @@ export const PRICING_COMPARE: CompareGroup[] = [
         name: '動作環境',
         cells: [
           '自社サーバー',
-          'OpenLIT Cloud（米国）',
-          'OpenLIT Cloud（米国）',
-          'OpenLIT Cloud（米国）',
+          'OpenLIT Cloud',
+          'OpenLIT Cloud',
+          'OpenLIT Cloud',
           'Cloudまたは自社',
         ],
       },

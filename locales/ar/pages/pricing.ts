@@ -345,13 +345,7 @@ export const PRICING_COMPARE: CompareGroup[] = [
     rows: [
       {
         name: 'مكان التشغيل',
-        cells: [
-          'خوادمك',
-          'OpenLIT Cloud (الولايات المتحدة)',
-          'OpenLIT Cloud (الولايات المتحدة)',
-          'OpenLIT Cloud (الولايات المتحدة)',
-          'Cloud أو خوادمك',
-        ],
+        cells: ['خوادمك', 'OpenLIT Cloud', 'OpenLIT Cloud', 'OpenLIT Cloud', 'Cloud أو خوادمك'],
       },
       { name: 'المقاعد', cells: ['بلا حدود', '1', '5', 'بلا حدود', 'بالاتفاق معك'] },
       { name: 'المشاريع', cells: ['بلا حدود', '2', '10', 'بلا حدود', 'بلا حدود'] },

@@ -326,13 +326,7 @@ export const PRICING_COMPARE: CompareGroup[] = [
     rows: [
       {
         name: '운영 위치',
-        cells: [
-          '내 서버',
-          'OpenLIT Cloud(미국)',
-          'OpenLIT Cloud(미국)',
-          'OpenLIT Cloud(미국)',
-          'Cloud 또는 내 서버',
-        ],
+        cells: ['내 서버', 'OpenLIT Cloud', 'OpenLIT Cloud', 'OpenLIT Cloud', 'Cloud 또는 내 서버'],
       },
       { name: '사용자 수', cells: ['무제한', '1', '5', '무제한', '협의'] },
       { name: '프로젝트', cells: ['무제한', '2', '10', '무제한', '무제한'] },

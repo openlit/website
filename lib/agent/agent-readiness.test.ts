@@ -227,13 +227,10 @@ test('onboarding and CLI payloads are self-serve', () => {
   assert.match(cli.homebrew.formula_url, /homebrew-openlit/)
 })
 
-test('only Cloudflare preview and workers.dev hosts are treated as previews', () => {
+test('only workers.dev hosts are treated as previews', () => {
   assert.equal(isPreviewHost('website.openlit.workers.dev'), true)
   assert.equal(isPreviewHost('3f2a91c0-website.openlit.workers.dev'), true)
-  assert.equal(isPreviewHost('665236bc.website-9f7.pages.dev'), true)
-  assert.equal(isPreviewHost('competitors.website-9f7.pages.dev'), true)
-  assert.equal(isPreviewHost('Feat-X.Website-9f7.pages.dev:443'), true)
-  assert.equal(isPreviewHost('website-9f7.pages.dev'), false)
+  assert.equal(isPreviewHost('Website.OpenLIT.workers.dev:443'), true)
   assert.equal(isPreviewHost('openlit.io'), false)
   assert.equal(isPreviewHost('www.openlit.io'), false)
   assert.equal(isPreviewHost('localhost:3000'), false)
