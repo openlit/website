@@ -371,6 +371,7 @@ export default function TopicsGame({ locale, onExit }: { locale: Locale; onExit:
 
   return (
     <GameShell
+      name="topics"
       game={shell}
       locale={locale}
       t={t}

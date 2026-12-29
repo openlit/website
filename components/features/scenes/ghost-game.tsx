@@ -516,6 +516,7 @@ export default function GhostGame({ locale, onExit }: { locale: Locale; onExit: 
 
   return (
     <GameShell
+      name="ghost"
       game={shell}
       locale={locale}
       t={t}

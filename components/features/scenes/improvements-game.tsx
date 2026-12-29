@@ -299,6 +299,7 @@ export default function ImprovementsGame({
 
   return (
     <GameShell
+      name="improvements"
       game={shell}
       locale={locale}
       t={t}

@@ -302,6 +302,7 @@ export default function AboutGame({ locale, onExit }: { locale: Locale; onExit: 
 
   return (
     <GameShell
+      name="about"
       game={shell}
       locale={locale}
       t={t}

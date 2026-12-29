@@ -286,6 +286,7 @@ export default function RoiGame({ locale, onExit }: { locale: Locale; onExit: ()
 
   return (
     <GameShell
+      name="roi"
       game={shell}
       locale={locale}
       t={t}

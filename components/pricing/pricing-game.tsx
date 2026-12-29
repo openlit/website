@@ -403,6 +403,7 @@ export default function PricingGame({ locale, onExit }: { locale: Locale; onExit
 
   return (
     <GameShell
+      name="pricing"
       game={shell}
       locale={locale}
       t={t}
