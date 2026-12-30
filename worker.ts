@@ -10,6 +10,9 @@ import { answerPrebuilt, type Assets } from './lib/prebuilt'
 import { answerScore } from './lib/score-page'
 import { joinWaitlist, type Mailer } from './lib/waitlist-signup'
 
+// OpenNext's image code reads this, and only Next's own start sets it.
+Object.assign(globalThis, { __NEXT_BASE_PATH__: '' })
+
 // Cloudflare's own cache, one per data centre.
 declare const caches: { default: ImageCache }
 
