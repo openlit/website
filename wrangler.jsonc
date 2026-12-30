@@ -26,9 +26,6 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS",
   },
-  "images": {
-    "binding": "IMAGES",
-  },
   "send_email": [
     {
       // Waitlist sign-ups (lib/waitlist-signup.ts). Needs openlit.io in Email

@@ -67,16 +67,12 @@ const securityHeaders = [
 module.exports = () => {
   return {
     reactStrictMode: true,
+    // Pictures are resized when the site is built: see lib/image-loader.ts.
     images: {
-      formats: ['image/avif', 'image/webp'],
-      // Resized images are kept a week (4 hours by default): fewer paid resizes,
-      // faster repeat visits. A changed picture needs a new file name.
-      // On Cloudflare lib/image-cache.ts does it: OpenNext ignores this.
-      minimumCacheTTL: 604800,
-      remotePatterns: [
-        // The videos page's lead thumbnail (components/videos/video-card.tsx).
-        { protocol: 'https', hostname: '*.ytimg.com', pathname: '/vi/**' },
-      ],
+      loader: 'custom',
+      loaderFile: './lib/image-loader.ts',
+      deviceSizes: [640, 750, 828, 1200, 1920],
+      imageSizes: [48, 96, 384],
     },
     async redirects() {
       return Object.entries(REDIRECTS).map(([source, destination]) => ({

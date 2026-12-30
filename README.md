@@ -54,7 +54,7 @@ Removing or renaming a page? Add its old address to `data/redirects.js`.
 
 `wrangler.jsonc` puts the Worker on openlit.io, so `yarn deploy` publishes to the live site.
 
-`worker.ts` is the Worker's entry. Cloudflare's free plan allows 10 ms of CPU time a request, and starting Next takes far more, so it answers nearly everything itself: the waitlist form, built pages and their Markdown copies, redirects, missing pages, images (kept for a week) and shared game scores (`/play/<game>/<score>`). Only the API, OAuth and workers.dev reach Next.
+`worker.ts` is the Worker's entry. Cloudflare's free plan allows 10 ms of CPU time a request, and starting Next takes far more, so it answers nearly everything itself: the waitlist form, built pages and their Markdown copies, redirects, missing pages and shared game scores (`/play/<game>/<score>`). Only the API, OAuth and workers.dev reach Next.
 
 `scripts/prebuilt-pages.mjs` prepares those pages, and puts Next in a file of its own: a Worker reads its whole main file when it starts, so keep what `worker.ts` imports small. Wrangler runs it before every deploy and preview (`build` in `wrangler.jsonc`). The project's **Observability** tab shows how long each waitlist email took, and why one failed.
 

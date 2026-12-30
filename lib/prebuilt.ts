@@ -120,6 +120,14 @@ export async function answerPrebuilt(
     return stored.ok ? new Response(stored.body, { status, headers }) : null
   }
 
+  // Where pictures were resized before the build did it: search engines still know them.
+  if (pathname === '/_next/image') {
+    const picture = new URL(url.searchParams.get('url') ?? '', url)
+    if (picture.origin === url.origin && picture.pathname.startsWith('/static/images/')) {
+      return new Response(null, { status: 308, headers: { location: picture.pathname } })
+    }
+  }
+
   if (PLAIN_PATH.test(pathname)) {
     const moved = redirect(url, site.redirects)
     if (moved) return moved
