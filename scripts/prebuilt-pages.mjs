@@ -6,12 +6,15 @@
  * Writes:
  * - .open-next/assets/cdn-cgi/prebuilt/<hash>: the bodies. Only the Worker can read cdn-cgi/.
  * - .open-next/prebuilt.json: which file answers which path, and what is left to Next.
+ * - .open-next/next/worker.js: Next itself, for what is left.
  */
+import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { join, relative, sep } from 'node:path'
+import { join, relative, resolve, sep } from 'node:path'
 
 const OUT = '.open-next/assets/cdn-cgi/prebuilt'
+const NEXT = '.open-next/next'
 const read = (file) => readFileSync(file, 'utf8')
 const json = (file) => JSON.parse(read(file))
 
@@ -72,8 +75,6 @@ function headerSet(entry) {
 
 const pages = {}
 const missing = {}
-/** Built, but not as a page to send: a redirect. Next answers. */
-const other = []
 
 const cache = join('.open-next/cache', buildId, 'route-cache')
 for (const file of readdirSync(cache, { recursive: true })) {
@@ -89,12 +90,13 @@ for (const file of readdirSync(cache, { recursive: true })) {
   if (language) {
     if (status !== 404) throw new Error(`${path} was built with status ${status}, not 404`)
     missing[language[1] ?? ''] = { body: save(entry.html), headers: headerSet(entry) }
-  } else if (status !== 200) {
-    other.push(path)
+  } else if (status !== 200 && !entry.meta.headers?.location) {
+    throw new Error(`${path} was built with status ${status}`)
   } else if (entry.type === 'route') {
     pages[path] = { body: save(entry.body), headers: headerSet(entry) }
   } else {
     pages[path] = {
+      ...(status !== 200 && { status }),
       body: save(entry.html),
       headers: headerSet(entry),
       rsc: save(entry.rsc),
@@ -116,7 +118,7 @@ for (const { source, destination } of afterFiles) {
   }
 }
 
-// What Next still answers: redirects, rewrites, route handlers, its own files, and any
+// What Next still answers: rewrites, route handlers, and any
 // page not fully built. A path that is none of these, and not built, doesn't exist.
 const handlers = Object.entries(json('.next/app-path-routes-manifest.json'))
   .filter(([file]) => file.endsWith('/route'))
@@ -125,12 +127,16 @@ const isLeftToNext = ({ page }) =>
   handlers.includes(page) ||
   (page.includes('[') && !page.endsWith('/[...notFound]') && !prerendered[page])
 const next = [
-  ...routes.redirects,
   ...afterFiles,
   ...[...routes.staticRoutes, ...routes.dynamicRoutes].filter(isLeftToNext),
 ].map(({ regex }) => regex)
 
-for (const { regex } of routes.redirects) {
+const redirects = routes.redirects.map((redirect) => {
+  const { source, regex, destination, statusCode } = redirect
+  if (redirect.has || redirect.missing) throw new Error(`${source}: conditions are not handled`)
+  return { source, regex, destination, statusCode }
+})
+for (const { regex } of redirects) {
   const hidden = Object.keys(pages).find((path) => new RegExp(regex, 'i').test(path))
   if (hidden) throw new Error(`${hidden} is built, but next.config.js redirects it`)
 }
@@ -147,10 +153,33 @@ writeFileSync(
     headers: headers.map((text) => JSON.parse(text)),
     pages,
     missing,
-    next: `^/(_|cdn-cgi/)|${next.join('|')}`,
-    other,
+    redirects,
+    next: `^/_next/image$|^/cdn-cgi/|${next.join('|')}`,
   })
 )
+// Next in a file of its own, which worker.ts imports only when it needs it. Wrangler would
+// put both in one file of 14 MB, and a Worker that starts reads its whole file, even for a 404.
+const { unstable_readConfig: readConfig } = await import('wrangler')
+const { compatibility_date, compatibility_flags } = readConfig({ config: 'wrangler.jsonc' })
+writeFileSync(
+  '.open-next/wrangler.json',
+  JSON.stringify({ name: 'next', main: 'worker.js', compatibility_date, compatibility_flags })
+)
+execFileSync(
+  'node_modules/.bin/wrangler',
+  [
+    'deploy',
+    '--dry-run',
+    '--minify',
+    '--config',
+    '.open-next/wrangler.json',
+    '--outdir',
+    resolve(NEXT),
+  ],
+  // OPEN_NEXT_DEPLOY: wrangler would hand a deploy to OpenNext otherwise.
+  { env: { ...process.env, OPEN_NEXT_DEPLOY: 'true' }, stdio: ['ignore', 'ignore', 'inherit'] }
+)
+
 console.log(
   `prebuilt: ${Object.keys(pages).length} paths, ${Object.keys(missing).length} 404 pages`
 )

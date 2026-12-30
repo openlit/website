@@ -4,6 +4,15 @@
   "main": "worker.ts",
   // Turns the built pages into files worker.ts can send by itself.
   "build": { "command": "node scripts/prebuilt-pages.mjs" },
+  // Next stays a file of its own, read only when worker.ts imports it. The empty rules
+  // stop Wrangler from also uploading every .txt, .bin and .wasm file in the project.
+  "find_additional_modules": true,
+  "rules": [
+    { "type": "ESModule", "globs": ["**/.open-next/next/worker.js"], "fallthrough": false },
+    { "type": "Text", "globs": [], "fallthrough": false },
+    { "type": "Data", "globs": [], "fallthrough": false },
+    { "type": "CompiledWasm", "globs": [], "fallthrough": false },
+  ],
   "name": "website",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],

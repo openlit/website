@@ -1,8 +1,9 @@
-// The Worker's entry (wrangler.jsonc). It answers what it can by itself: the waitlist, the
-// www address, the pages built with the site and the images it has already resized, and the shared game scores. It
-// loads OpenNext's own only for the rest: starting Next's whole server takes far more CPU
-// time than Cloudflare's free plan allows.
+// The Worker's entry (wrangler.jsonc). It answers what it can by itself: the waitlist, shared
+// game scores, the www address, redirects, the pages built with the site, 404s and images.
+// Next, in a file of its own (scripts/prebuilt-pages.mjs), is read only for the rest: that
+// alone takes more CPU time than Cloudflare's free plan allows. So import nothing big here.
 // It imports what the build writes, so tsconfig.json leaves it out.
+import { handleImageRequest } from './.open-next/cloudflare/images.js'
 import prebuilt from './.open-next/prebuilt.json'
 import { answerImage, type ImageCache } from './lib/image-cache'
 import { answerPrebuilt, type Assets } from './lib/prebuilt'
@@ -27,11 +28,12 @@ const worker = {
     if (score) return score
     const page = await answerPrebuilt(request, env.ASSETS, prebuilt)
     if (page) return page
-    const next = async (): Promise<Response> => {
-      const { default: site } = await import('./.open-next/worker.js')
-      return site.fetch(request, env, ctx)
-    }
-    return (await answerImage(request, caches.default, ctx, next)) ?? next()
+    const image = await answerImage(request, caches.default, ctx, () =>
+      handleImageRequest(new URL(request.url), request.headers, env)
+    )
+    if (image) return image
+    const { default: site } = await import('./.open-next/next/worker.js')
+    return site.fetch(request, env, ctx)
   },
 }
 
