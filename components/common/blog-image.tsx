@@ -10,7 +10,7 @@ type ImgProps = ComponentPropsWithoutRef<'img'>
 /** The article column is at most 768px wide (prose in post-layout). */
 const ARTICLE_SIZES = '(min-width: 800px) 768px, 100vw'
 
-/** Raster files the image optimizer can shrink (SVG and GIF stay as they are). */
+/** Raster files the build resizes (SVG and GIF stay as they are). */
 const OPTIMIZABLE = /\.(png|jpe?g|webp|avif)$/i
 
 /**
@@ -18,9 +18,8 @@ const OPTIMIZABLE = /\.(png|jpe?g|webp|avif)$/i
  *
  * - Width and height come from constants/blog-image-sizes.json, so the
  *   browser reserves the right space before the file arrives (no layout shift).
- * - Local PNG/JPEG/WebP files go through the image optimizer (Cloudflare
- *   Images in production), as the cards and the post hero do: the browser
- *   gets an AVIF or WebP sized to the column instead of the full original.
+ * - Local PNG/JPEG/WebP files are resized by the build (lib/image-loader.ts), as
+ *   the cards and the post hero are: the browser gets a WebP sized to the column.
  * - `heroSrc` is the post's first image when it is near the top (see
  *   priorityBodyImage in the blog page): the likely LCP element, so it loads
  *   eagerly with fetchpriority="high". Every other image is lazy.

@@ -36,7 +36,7 @@ test('every code file is imported or run by another', () => {
 test('every public file is used by a page', () => {
   // Named by pattern (lib/new-page.test.ts checks the first two, lib/score.test.ts the scores), asked for by address, or built.
   const known =
-    /images\/og\/|features\/screens\/|trusted-by\/mono\/|images\/scores\/|favicon\.ico|funding|_headers|feed\.xml/
+    /images\/og\/|features\/screens\/|trusted-by\/mono\/|images\/scores\/|static\/resized\/|favicon\.ico|funding|_headers|feed\.xml/
   const dead = walk('public').filter((f) => !known.test(f) && !namedElsewhere(basename(f), f))
   assert.deepEqual(dead, [])
 })

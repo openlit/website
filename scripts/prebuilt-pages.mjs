@@ -154,7 +154,7 @@ writeFileSync(
     pages,
     missing,
     redirects,
-    next: `^/_next/image$|^/cdn-cgi/|${next.join('|')}`,
+    next: `^/cdn-cgi/|${next.join('|')}`,
   })
 )
 // Next in a file of its own, which worker.ts imports only when it needs it. Wrangler would

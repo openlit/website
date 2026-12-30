@@ -42,7 +42,7 @@ const site: Prebuilt = {
       statusCode: 308,
     },
   ],
-  next: '^/_next/image$|^/cdn-cgi/|^/api(?:/(.+?))?(?:/)?$',
+  next: '^/cdn-cgi/|^/api(?:/(.+?))?(?:/)?$',
 }
 const files = new Set(['html', 'flight', 'tree', 'md', 'llms', '404', '404-zh'])
 const assets = {
@@ -162,6 +162,22 @@ test('an address that moved is redirected, query and all', async () => {
   assert.equal(latest?.headers.get('location'), '/shorts/latest')
 })
 
+test("a picture's old resized address leads to the picture", async () => {
+  const old = (url: string) => `/_next/image?url=${encodeURIComponent(url)}&w=640&q=75`
+  const answer = await ask(old('/static/images/blogs/a/header.webp'))
+  assert.equal(answer?.status, 308)
+  assert.equal(answer?.headers.get('location'), '/static/images/blogs/a/header.webp')
+  // And to nothing else: not another site, not another part of this one.
+  for (const url of [
+    'https://example.com/a.png',
+    '//example.com/a.png',
+    '/static/../pricing',
+    '',
+  ]) {
+    assert.equal((await ask(old(url)))?.status, 404, url)
+  }
+})
+
 test('a form posted to a page or a missing one never starts Next', async () => {
   const page = await ask('/pricing', {}, 'POST')
   assert.equal(page?.status, 405)
@@ -173,14 +189,7 @@ test('a form posted to a page or a missing one never starts Next', async () => {
 
 test('what needs a decision is left to Next', async () => {
   // The API, images, odd spellings.
-  for (const path of [
-    '/api/v1/health',
-    '/_next/image',
-    '/pricing%5C',
-    '//pricing',
-    '//example.com/',
-    '/',
-  ]) {
+  for (const path of ['/api/v1/health', '/pricing%5C', '//pricing', '//example.com/', '/']) {
     assert.equal(await ask(path), null, path)
   }
   assert.equal(await ask('/nope', { rsc: '1' }), null)

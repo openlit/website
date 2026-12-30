@@ -76,7 +76,7 @@ function Thumb({
         preload={priority}
         fetchPriority={priority ? 'high' : undefined}
         // Only the lead image, the page's first big paint, comes from our own
-        // server, resized; the small lazy ones come straight from YouTube, free.
+        // site, resized; the small lazy ones come straight from YouTube, free.
         unoptimized={!priority}
         className="ease-(--ease-out) object-cover transition-transform duration-300 group-hover:scale-[1.02]"
       />
