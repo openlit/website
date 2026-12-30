@@ -29,6 +29,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
    - A section is a short title and at most two short sentences, then show it. If a sentence can go, it goes.
    - Run `humanizer` on new or changed English, `seo-page` and `aeo` on the page, then score it with the table in `.claude/skills/aeo/SKILL.md`. **It ships at 90 or more out of 100, and only if the design gate passes.** A lower score is never fixed by adding text.
 8. **Ready for agents.** AI crawlers may read, cite and train on every public page (`app/robots.txt`). Every English page and blog post has a Markdown copy (`<page>.md`, or `Accept: text/markdown`) and is reachable from `llms.txt`, except the blog list, the legal pages and single videos; content is in the server's HTML; missing pages are real 404s; controls work through the agent bridge. A new page or route gets a test in `lib/agent/agent-readiness.test.ts`.
+9. **Light on the Worker.** Cloudflare's free plan stops a request at 10 ms of CPU, and starting Next takes far more. Everything a visitor, crawler or bot can ask for is built ahead (`force-static`, no `revalidate`, no `cookies()` or `headers()` in a page) and sent by `worker.ts` without Next. Keep what `worker.ts` imports small: a Worker reads its whole main file when it starts.
 
 ## Adding a page
 
@@ -56,6 +57,29 @@ One entry in `data/` makes the page, and with it the metadata, JSON-LD, sitemap,
 3. **Images:** webp in `public/static/images/blogs/<slug>/`. `node scripts/blog-header.mjs` draws the header, which is also the share image; `node scripts/blog-screenshots.mjs` takes the product screenshots.
 4. **Links:** to the feature it's about, and from an older post on the same subject. A how-to also goes in `howToLinks` in `data/guides.ts`.
 
+**A comparison** (`/compare/<slug>`)
+
+1. **Words:** add it to `data/comparisons.ts`, slug `openlit-vs-<name>`. Check every row on the other tool's own site or docs, say plainly when to choose it, and leave out its prices.
+2. **Search:** name it in `COMPARE.meta` in `data/compare.ts`.
+3. **Languages:** all seven.
+
+**A picture or other file**
+
+1. **Where:** `public/static/images/`, a post's in `blogs/<slug>/`. Webp, or SVG for logos and icons. No wider than 2400 pixels. Delete the ones it replaces.
+2. **Show it** with `next/image`: a width and height (or `fill` in a sized box), `sizes` and alt text. Only the page's first big picture gets `preload`. In a post, a Markdown image with alt text is enough; `scripts/blog-image-sizes.mjs` finds its size.
+3. **Don't make smaller copies.** The build does (`scripts/resize-images.mjs`), as webp in `public/static/resized/`, which isn't committed. It reads the built HTML, so a picture that only appears after a click must be in the server's HTML too. `next dev` shows the originals. Feature screenshots are the exception: they come in two sizes, made by hand.
+4. **Changed a picture? Give it a new name.** Browsers keep the old one for days.
+5. **From another site?** Copy it here. Only YouTube thumbnails are fetched, by the build.
+
+**Another page or a route**
+
+1. **A page** has its words in `data/<page>.ts`, and two routes: `app/(en)/(wrapped)/` and `app/(intl)/[locale]/`. Copy the closest page there is, such as `about-us`.
+2. **A route** (`route.ts`) is `force-static`. One that must run on each request starts Next: answer it in `worker.ts` instead, as the waitlist is.
+
+**An address that changes or goes away**
+
+Add the old one to `data/redirects.js`, pointing at the page on the same subject, never the home page. Keep it for good.
+
 **Before any of them ships**
 
 1. `humanizer` on the words, then the page score: 90 or more, design gate passed (rule 7).
@@ -64,6 +88,18 @@ One entry in `data/` makes the page, and with it the metadata, JSON-LD, sitemap,
 4. Open `/<page>.md` and find the page in `/llms.txt` and `/sitemap.xml`.
 
 A new kind of page needs those four outputs wired up once (`lib/llms/pages.ts`, `app/sitemap.ts`, `lib/search-index.ts`, `next.config.js` for `.md`), with a test, and its own list here. Shared game scores (`/play/<game>/<score>`, `lib/score-page.ts`) are the exception: there's no end of them, so they're `noindex` and in none of the four.
+
+## Changing the Worker
+
+For `worker.ts`, `lib/prebuilt.ts`, `lib/image-loader.ts`, `next.config.js`, `proxy.ts`, `wrangler.jsonc` or the scripts that build them. `yarn dev` and `yarn lighthouse` don't run any of the Worker, so also:
+
+1. `yarn preview`, and ask for what you changed **first, on a Worker that has just started**. Once any request has started Next, code that quietly needs it works, and the bug only shows on the live site.
+2. Compare with the live site: status and headers for a browser, `Accept: text/markdown`, `HEAD`, `POST`, a missing page and a redirect.
+3. `npx wrangler deploy --dry-run` stays under 3 MB gzipped, the free plan's limit.
+
+## Shipping
+
+Pushing to `main` deploys to openlit.io in about three minutes. Then open the pages you changed, their pictures and their `.md` on the live site, and look for errors in the Worker's **Observability** tab. For the first half minute the old version still answers some requests.
 
 ## Working here
 
