@@ -95,7 +95,7 @@ For `worker.ts`, `lib/prebuilt.ts`, `lib/image-loader.ts`, `next.config.js`, `pr
 
 1. `yarn preview`, and ask for what you changed **first, on a Worker that has just started**. Once any request has started Next, code that quietly needs it works, and the bug only shows on the live site.
 2. Compare with the live site: status and headers for a browser, `Accept: text/markdown`, `HEAD`, `POST`, a missing page and a redirect.
-3. `npx wrangler deploy --dry-run` stays under 3 MB gzipped, the free plan's limit.
+3. Keep the upload small. `npx wrangler deploy --dry-run` shows its size: about 2.5 MB gzipped in December 2026. If it grows, find out why before you ship.
 
 ## Shipping
 
