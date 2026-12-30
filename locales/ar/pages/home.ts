@@ -99,21 +99,21 @@ export const HOME_SECTIONS: typeof EnSections = {
 
 export const HOME_STATS: typeof EnStats = [
   {
-    value: '47%',
+    value: '52%',
     tag: 'العائد',
-    meter: 47,
+    meter: 52,
     label: 'زيادة في عائد كل وكيل بعد ربط كل تشغيل بنتيجة',
   },
   {
-    value: '24%',
+    value: '40%',
     tag: 'التكلفة',
-    meter: 24,
+    meter: 40,
     label: 'انخفاض في تكلفة كل تشغيل بعد الجولة الأولى من الخفض',
   },
   {
-    value: '86%',
+    value: '85%',
     tag: 'الهدر',
-    meter: 86,
+    meter: 85,
     label: 'انخفاض في الإنفاق المهدر على عمليات تشغيل بلا مردود',
   },
 ]

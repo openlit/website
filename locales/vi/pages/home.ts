@@ -100,21 +100,21 @@ export const HOME_SECTIONS: typeof EnSections = {
 
 export const HOME_STATS: typeof EnStats = [
   {
-    value: '47%',
+    value: '52%',
     tag: 'ROI',
-    meter: 47,
+    meter: 52,
     label: 'ROI tăng thêm trên mỗi AI agent khi mọi lượt chạy được gắn với kết quả',
   },
   {
-    value: '24%',
+    value: '40%',
     tag: 'Chi phí',
-    meter: 24,
+    meter: 40,
     label: 'mức giảm chi phí mỗi lượt chạy sau đợt cắt giảm đầu tiên',
   },
   {
-    value: '86%',
+    value: '85%',
     tag: 'Lãng phí',
-    meter: 86,
+    meter: 85,
     label: 'mức giảm chi tiêu AI lãng phí cho những lượt chạy không mang lại gì',
   },
 ]

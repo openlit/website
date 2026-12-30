@@ -3,7 +3,7 @@
  * `dateModified`, the visible "Updated" line, and the sitemap lastmod.
  * Bump it only when homepage content actually changes.
  */
-export const HOME_UPDATED = '2026-12-29'
+export const HOME_UPDATED = '2026-12-30'
 
 /** Last real content change to data/comparisons.ts (the /compare/* pages). */
 export const COMPARE_UPDATED = '2026-12-29'

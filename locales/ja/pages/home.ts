@@ -100,21 +100,21 @@ export const HOME_SECTIONS: typeof EnSections = {
 
 export const HOME_STATS: typeof EnStats = [
   {
-    value: '47%',
+    value: '52%',
     tag: 'ROI',
-    meter: 47,
+    meter: 52,
     label: '全実行を成果に結び付けた後の、AIエージェントごとのROI向上',
   },
   {
-    value: '24%',
+    value: '40%',
     tag: 'コスト',
-    meter: 24,
+    meter: 40,
     label: '最初の見直し後の、エージェント実行1回あたりのコスト減',
   },
   {
-    value: '86%',
+    value: '85%',
     tag: 'ムダ',
-    meter: 86,
+    meter: 85,
     label: '何も生まない実行に使っていたAI支出の削減',
   },
 ]

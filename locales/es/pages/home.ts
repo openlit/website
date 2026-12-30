@@ -100,21 +100,21 @@ export const HOME_SECTIONS: typeof EnSections = {
 
 export const HOME_STATS: typeof EnStats = [
   {
-    value: '47%',
+    value: '52%',
     tag: 'ROI',
-    meter: 47,
+    meter: 52,
     label: 'más ROI por agente de IA cuando cada ejecución se vincula con un resultado',
   },
   {
-    value: '24%',
+    value: '40%',
     tag: 'Costo',
-    meter: 24,
+    meter: 40,
     label: 'menos costo por ejecución de agente tras la primera ronda de recortes',
   },
   {
-    value: '86%',
+    value: '85%',
     tag: 'Derroche',
-    meter: 86,
+    meter: 85,
     label: 'menos gasto de IA perdido en ejecuciones que no aportan nada',
   },
 ]
