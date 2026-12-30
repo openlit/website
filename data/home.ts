@@ -109,21 +109,21 @@ export const HOME_SECTIONS = {
 /** Measured outcomes from OpenLIT teams. */
 export const HOME_STATS: StatItem[] = [
   {
-    value: '47%',
+    value: '52%',
     tag: 'ROI',
-    meter: 47,
+    meter: 52,
     label: 'higher ROI per AI agent once every run is tied to an outcome',
   },
   {
-    value: '24%',
+    value: '40%',
     tag: 'Cost',
-    meter: 24,
+    meter: 40,
     label: 'lower cost per agent run after the first round of cuts',
   },
   {
-    value: '86%',
+    value: '85%',
     tag: 'Waste',
-    meter: 86,
+    meter: 85,
     label: 'less wasted AI spend on runs that bring nothing back',
   },
 ]

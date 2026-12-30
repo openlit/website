@@ -99,21 +99,21 @@ export const HOME_SECTIONS: typeof EnSections = {
 
 export const HOME_STATS: typeof EnStats = [
   {
-    value: '47%',
+    value: '52%',
     tag: 'ROI',
-    meter: 47,
+    meter: 52,
     label: '每次运行都挂钩成果后，每个 AI 智能体的 ROI 提升',
   },
   {
-    value: '24%',
+    value: '40%',
     tag: '成本',
-    meter: 24,
+    meter: 40,
     label: '第一轮削减之后，每次智能体运行的成本下降',
   },
   {
-    value: '86%',
+    value: '85%',
     tag: '浪费',
-    meter: 86,
+    meter: 85,
     label: '花在毫无回报的运行上的 AI 开销减少',
   },
 ]

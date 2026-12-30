@@ -100,21 +100,21 @@ export const HOME_SECTIONS: typeof EnSections = {
 
 export const HOME_STATS: typeof EnStats = [
   {
-    value: '47%',
+    value: '52%',
     tag: 'ROI',
-    meter: 47,
+    meter: 52,
     label: '모든 실행을 성과와 연결한 뒤 높아진 AI 에이전트별 ROI',
   },
   {
-    value: '24%',
+    value: '40%',
     tag: '비용',
-    meter: 24,
+    meter: 40,
     label: '첫 번째 절감 작업 후 줄어든 에이전트 실행당 비용',
   },
   {
-    value: '86%',
+    value: '85%',
     tag: '낭비',
-    meter: 86,
+    meter: 85,
     label: '아무 성과 없는 실행에 낭비되던 AI 지출 감소',
   },
 ]

@@ -100,21 +100,21 @@ export const HOME_SECTIONS: typeof EnSections = {
 
 export const HOME_STATS: typeof EnStats = [
   {
-    value: '47%',
+    value: '52%',
     tag: 'ROI',
-    meter: 47,
+    meter: 52,
     label: 'زیادہ ROI ہر AI ایجنٹ پر، جب ہر رن اپنے نتیجے سے جڑ جائے',
   },
   {
-    value: '24%',
+    value: '40%',
     tag: 'لاگت',
-    meter: 24,
+    meter: 40,
     label: 'کم لاگت ہر ایجنٹ رن پر، کٹوتی کے پہلے دور کے بعد',
   },
   {
-    value: '86%',
+    value: '85%',
     tag: 'ضیاع',
-    meter: 86,
+    meter: 85,
     label: 'کم فالتو AI خرچ ان رنز پر جن سے کچھ حاصل نہیں ہوتا',
   },
 ]
